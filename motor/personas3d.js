@@ -28,14 +28,35 @@ export class Personas {
     try {
       const gl = await this.cargar(ARCHIVO[o.modelo] || ARCHIVO['hombre-a']);
       const m = SkeletonUtils.clone(gl.scene);
-      // tamaño real: la figura de Kenney mide ~1 unidad; se escala a la estatura pedida
-      const b = new THREE.Box3().setFromObject(m), h = b.max.y - b.min.y || 1, s = (o.alto || 1.62) / h;
-      m.scale.setScalar(s); m.position.y = -b.min.y * s;
       m.traverse(x => { if (x.isMesh) { x.castShadow = true; x.receiveShadow = false; x.frustumCulled = false; if (x.material) x.material.side = THREE.FrontSide; } });
-      g.add(m); p.modelo = m; p.escala = s;
+      m.visible = false;
+      g.add(m); p.modelo = m;
       p.mixer = new THREE.AnimationMixer(m); p.clips = Object.fromEntries(gl.animations.map(a => [a.name, a]));
-      if (o.silla) { try { const sr = await this.cargar('wheelchair'); const w = sr.scene.clone(true); w.scale.setScalar(s); w.traverse(x => { if (x.isMesh) x.castShadow = true; }); g.add(w); p.silla = w; } catch (e) { } }
+      if (o.silla) { try { const sr = await this.cargar('wheelchair'); const w = sr.scene.clone(true); w.visible = false; w.traverse(x => { if (x.isMesh) x.castShadow = true; }); g.add(w); p.silla = w; } catch (e) { } }
       p.anim(o.anim || (o.silla ? 'wheelchair-sit' : 'idle'));
+      // LA ESTATURA SE MIDE EN EL PRIMER CUADRO (corregido 03/12/2026; mismo arreglo que en motor/gente.js).
+      // Box3.setFromObject() sobre una malla con esqueleto mide la GEOMETRÍA en espacio de enlace (bind), no la
+      // pose real: en estos personajes da 0.723 cuando de pie miden ~1.02. Con ese número las personas salían
+      // un 40% más altas de lo pedido y con los pies hundidos en el piso, en todos los mundos que usan este
+      // módulo. computeBoundingBox() de SkinnedMesh sí toma los huesos, pero recién llamado play() el peso de
+      // la acción todavía es 0 y el esqueleto sigue en pose de enlace, así que se mide cuando el mundo ya
+      // movió el mixer. Hasta entonces la persona va oculta para que no se vea el salto de tamaño.
+      p.escalar = () => {
+        m.scale.setScalar(1); m.position.y = 0; m.updateMatrixWorld(true);
+        const b = new THREE.Box3();
+        m.traverse(x => {
+          if (!x.isMesh) return;
+          if (x.isSkinnedMesh) { x.computeBoundingBox(); if (x.boundingBox) b.union(x.boundingBox.clone().applyMatrix4(x.matrixWorld)); }
+          else b.expandByObject(x);
+        });
+        p.escalar = null;
+        if (!b.isEmpty()) {
+          const h = (b.max.y - b.min.y) || 1, s = (o.alto || 1.62) / h;
+          m.scale.setScalar(s); m.position.y = -b.min.y * s; p.escala = s;
+          if (p.silla) p.silla.scale.setScalar(s);
+        }
+        m.visible = true; if (p.silla) p.silla.visible = true;
+      };
     } catch (e) {
       // reemplazo simple (cápsula) si el modelo no está disponible
       const c = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.9, 6, 12), new THREE.MeshStandardMaterial({ color: o.color || 0x5B6B7C })); c.position.y = 0.75; g.add(c);
@@ -49,7 +70,7 @@ export class Personas {
 }
 
 class Persona {
-  constructor(THREE, grupo, P) { this.THREE = THREE; this.grupo = grupo; this.P = P; this.mixer = null; this.clips = {}; this.accion = null; this.ruta = []; this.vel = 1.4; }
+  constructor(THREE, grupo, P) { this.THREE = THREE; this.grupo = grupo; this.P = P; this.mixer = null; this.clips = {}; this.accion = null; this.ruta = []; this.vel = 1.4; this.escalar = null; this.escala = 1; }
   anim(nombre, fundido = 0.25) {
     if (!this.mixer) return; const clip = this.clips[nombre] || this.clips.idle; if (!clip) return;
     const a = this.mixer.clipAction(clip); if (a === this.accion) return;
@@ -65,6 +86,7 @@ class Persona {
   mirarA(x, z) { this.grupo.rotation.y = Math.atan2(x - this.grupo.position.x, z - this.grupo.position.z); }
   actualizar(dt) {
     if (this.mixer) this.mixer.update(dt);
+    if (this.escalar && dt > 0) this.escalar();   // primera pasada con el esqueleto posado: ya se puede medir (ver crear())
     if (this.ruta.length) {
       const d = this.ruta[0].clone().sub(this.grupo.position); d.y = 0; const L = d.length();
       if (L < 0.06) { this.ruta.shift(); if (!this.ruta.length && this._alLlegar) { const f = this._alLlegar; this._alLlegar = null; f(); } }
