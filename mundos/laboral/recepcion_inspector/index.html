@@ -12,6 +12,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { Gente } from '../../../motor/gente.js';
 
 // Fuentes verificadas (02_fuentes_verificadas/registro_fuentes.md, consulta 03/10/2026)
 const F = {
@@ -28,6 +29,11 @@ const W = MotorSim.crearMundo(THREE, OrbitControls, { titulo: 'Recepción del in
   vistas: [[[0.2, 3.2, 5.6], [0, 1.0, 0]], [[3.6, 2.4, 2.2], [0.6, 1.0, -0.6]], [[-3.4, 2.6, 2.4], [-1.6, 1, -1.4]]] });
 const { caja, cil, letrero, scene, tocable, M } = W;
 const { persona, decidir, ficha } = window.Laboral;
+
+// Personas con esqueleto (motor/gente.js, 03/12/2026). Se precargan aquí porque Laboral.persona() es síncrona;
+// si esta precarga falla, persona() vuelve sola a la figura de cápsulas de antes.
+W.gente = await new Gente(THREE, '../../../').precargar();
+W.cuadro.push(t => { const d = W._tg ? Math.min(0.05, t - W._tg) : 0; W._tg = t; W.gente.actualizar(d); });
 
 // ------------------------------------------------------------------ recepción de la empresa
 const piso = new THREE.Mesh(new THREE.PlaneGeometry(12, 10), M(0xD9DEE3)); piso.rotation.x = -Math.PI / 2; scene.add(piso);

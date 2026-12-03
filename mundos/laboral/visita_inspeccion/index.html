@@ -12,6 +12,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { Gente } from '../../../motor/gente.js';
 
 // Fuentes verificadas (02_fuentes_verificadas/registro_fuentes.md, consulta 03/10/2026)
 const F = {
@@ -32,6 +33,11 @@ const W = MotorSim.crearMundo(THREE, OrbitControls, { titulo: 'La visita de insp
   vistas: [[[0, 4.2, 6.2], [0, 0.8, -0.5]], [[-3.2, 2.6, 2.6], [-3.2, 0.9, -0.8]], [[3.4, 2.8, 2.8], [3.0, 0.9, -1.0]]] });
 const { caja, cil, letrero, scene, tocable, M } = W;
 const { persona, decidir, ficha } = window.Laboral;
+
+// Personas con esqueleto (motor/gente.js, 03/12/2026). Se precargan aquí porque Laboral.persona() es síncrona;
+// si esta precarga falla, persona() vuelve sola a la figura de cápsulas de antes.
+W.gente = await new Gente(THREE, '../../../').precargar();
+W.cuadro.push(t => { const d = W._tg ? Math.min(0.05, t - W._tg) : 0; W._tg = t; W.gente.actualizar(d); });
 
 // ------------------------------------------------------------------ Textiles del Altiplano [FICTICIO]
 const piso = new THREE.Mesh(new THREE.PlaneGeometry(14, 10), M(0xCDD5DB)); piso.rotation.x = -Math.PI / 2; scene.add(piso);

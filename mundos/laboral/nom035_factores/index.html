@@ -13,6 +13,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { Gente } from '../../../motor/gente.js';
 
 // Fuentes verificadas (02_fuentes_verificadas/registro_fuentes.md, consulta 05/10/2026)
 const N = 'NOM-035-STPS-2018';
@@ -22,6 +23,11 @@ const W = MotorSim.crearMundo(THREE, OrbitControls, { titulo: 'Detecta los facto
   vistas: [[[0, 1.7, 2.2], [0, 1.0, -2.6]], [[-1.2, 1.7, 0.8], [-3.2, 1.0, -1.0]], [[1.2, 1.7, 0.8], [3.2, 1.0, -1.0]]] });
 const { caja, cil, scene } = W;
 const { persona } = window.Laboral;
+
+// Personas con esqueleto (motor/gente.js, 03/12/2026). Se precargan aquí porque Laboral.persona() es síncrona;
+// si esta precarga falla, persona() vuelve sola a la figura de cápsulas de antes.
+W.gente = await new Gente(THREE, '../../../').precargar();
+W.cuadro.push(t => { const d = W._tg ? Math.min(0.05, t - W._tg) : 0; W._tg = t; W.gente.actualizar(d); });
 const { sala, escritorio, globo, situacion, encuentra, decide, tocaYDecide, con, PALETA } = window.Nom035;
 
 // ------------------------------------------------------------------ Distribuidora del Valle [FICTICIO]

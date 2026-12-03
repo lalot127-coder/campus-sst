@@ -57,15 +57,33 @@ const ALTO_BASE = 1.70;   // estatura de referencia de los desplazamientos de ZO
 
 export class Gente {
   constructor(THREE, base = '') {
-    this.THREE = THREE; this.base = base; this.cache = new Map(); this.lista = []; this.loader = new GLTFLoader();
+    this.THREE = THREE; this.base = base; this.cache = new Map(); this.listo = new Map();
+    this.lista = []; this.loader = new GLTFLoader();
   }
   cargar(arch) {
     if (!this.cache.has(arch)) {
-      this.cache.set(arch, new Promise((ok, no) => this.loader.load(`${this.base}assets/personas/${arch}.glb`, ok, undefined, no)));
+      this.cache.set(arch, new Promise((ok, no) => this.loader.load(`${this.base}assets/personas/${arch}.glb`, ok, undefined, no))
+        .then(gl => { this.listo.set(arch, gl); return gl; }));
     }
     return this.cache.get(arch);
   }
+  // Deja los modelos en memoria para poder crear personas DESPUÉS sin esperar.
+  // Sirve para los mundos cuyo código ya existente crea gente de forma síncrona (p. ej. la función persona()
+  // de mundos/laboral/comun.js, que usan seis mundos y no se puede volver asíncrona sin tocar sus 20 llamadas):
+  // el mundo hace un solo `await G.precargar([...])` al arrancar y a partir de ahí usa crearYa() sin esperar.
+  async precargar(modelos = MODELOS) {
+    await Promise.all(modelos.map(k => this.cargar(ARCHIVO[k] || k).catch(e => {
+      console.warn(`[gente] No se pudo precargar "${k}".`, e); return null;
+    })));
+    return this;
+  }
   async crear(o = {}) {
+    const nombreArchivo = ARCHIVO[o.modelo] || ARCHIVO['hombre-a'];
+    try { await this.cargar(nombreArchivo); } catch (e) { /* crearYa deja la figura de reemplazo y avisa */ }
+    return this.crearYa(o);
+  }
+  // Versión síncrona: exige que el modelo ya esté precargado. Si no lo está, deja la figura de reemplazo y avisa.
+  crearYa(o = {}) {
     const THREE = this.THREE;
     const g = new THREE.Group();
     g.position.set(o.x || 0, o.y || 0, o.z || 0);
@@ -73,8 +91,9 @@ export class Gente {
     (o.padre || null)?.add(g);
     const p = new Figura(THREE, g, o.alto || 1.70);
     const nombreArchivo = ARCHIVO[o.modelo] || ARCHIVO['hombre-a'];
+    const gl = this.listo.get(nombreArchivo);
     try {
-      const gl = await this.cargar(nombreArchivo);
+      if (!gl) throw new Error('modelo no precargado');
       const m = SkeletonUtils.clone(gl.scene);
       g.add(m);
       p.modelo = m;
@@ -121,8 +140,8 @@ export class Gente {
         if (!p._cuerpo || (x.name || '').includes('body')) p._cuerpo = x;
       });
     } catch (e) {
-      console.warn(`[gente] No cargó el personaje "${nombreArchivo}" (${this.base}assets/personas/${nombreArchivo}.glb).`,
-        'Se deja una figura de reemplazo. Revisa que el archivo exista y que la ruta base sea la correcta.', e);
+      console.warn(`[gente] No se pudo armar el personaje "${nombreArchivo}" (${this.base}assets/personas/${nombreArchivo}.glb).`,
+        'Se deja una figura de reemplazo. Si usas crearYa(), llama antes a precargar().', e);
       p.reemplazo(o.color);
     }
     if (o.etiqueta) p.etiqueta(o.etiqueta, o.colorEtiqueta);
