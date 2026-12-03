@@ -11,6 +11,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { Gente } from '../../../motor/gente.js';
 
 // Fuentes verificadas (02_fuentes_verificadas/registro_fuentes.md y extractos/primeros_auxilios_AHA2025_IFRC2025.md, consulta 04/10/2026)
 const F = {
@@ -43,10 +44,17 @@ const sDea = letrero('DEA', 0.45, 0.18, '#2E7D32'); sDea.position.set(-2.4, 1.85
 const dea = new THREE.Group(); caja(0.34, 0.12, 0.28, 0xF2C200, 0, 0, 0, dea); caja(0.12, 0.02, 0.12, 0x2E7D32, 0, 0.07, 0, dea); dea.visible = false; scene.add(dea);
 // teléfono celular en el piso junto a ti
 const cel = caja(0.09, 0.015, 0.17, 0x14161C, 0.85, 0.01, 0.7); tocable(cel, 'cel', 0.45);
-// compañero/a que ayuda
-const comp = new THREE.Group(); comp.position.set(-1.6, 0, 0.6); comp.rotation.y = 2.2; scene.add(comp); const COMP0 = comp.position.clone();
-const cTor = capsula(0.17, 0.6, 0x0F7A8C); cTor.position.y = 1.0; comp.add(cTor); esfera(0.13, 0xC79B7A, 0, 1.55, 0, comp);
-const cPi = capsula(0.09, 0.7, 0x31394A); cPi.position.set(0, 0.42, 0); comp.add(cPi); tocable(cTor, 'comp', 0.6);
+// compañero/a que ayuda — personaje con esqueleto y animación (motor/gente.js, 03/12/2026).
+// Antes eran dos cápsulas y una esfera: sin brazos, sin piernas y sin cara. Los .glb son intercambiables:
+// ver el encabezado de motor/gente.js antes de cambiarlos.
+const Gente3D = new Gente(THREE, '../../../');
+const compP = await Gente3D.crear({ modelo: 'mujer-b', x: -1.6, z: 0.6, ry: 2.2, alto: 1.63, anim: 'idle', padre: scene });
+const comp = compP.grupo, COMP0 = comp.position.clone();
+const cTor = compP.cuerpo(), cCab = compP.zona('cabeza');
+tocable(cTor, 'comp', 0.6);
+// El motor pasa el tiempo transcurrido, no el delta: se saca aquí para mover las animaciones.
+let _tGente = 0;
+W.cuadro.push(t => { const dt = _tGente ? Math.min(0.05, t - _tGente) : 0; _tGente = t; Gente3D.actualizar(dt); });
 // víctima: adulto
 const adulto = new THREE.Group(); scene.add(adulto);
 const piel = 0xE0B48F, camisa = 0x8FA9C9;
@@ -108,7 +116,9 @@ async function comprimir(n, cuerpo = 'adulto', ms = 270) { const obj = cuerpo ==
     await A(ms / 2, k => { objMano[0].y = a0.y - h * k; objMano[1].y = b0.y - h * k; obj.scale.y = 1 - 0.18 * k; yoTronco.position.y = 0.42 - h * k; });
     await A(ms / 2, k => { objMano[0].y = a0.y - h * (1 - k); objMano[1].y = b0.y - h * (1 - k); obj.scale.y = 0.82 + 0.18 * k; yoTronco.position.y = 0.42 - h * (1 - k); }); } }
 async function manosEnPecho() { const c = enAdulto(-0.12, 0.47, 0); await manosA(c.clone().add(new THREE.Vector3(0, 0, -0.03)), c.clone().add(new THREE.Vector3(0, 0.03, 0.03)), 600, 0.55); }
-async function caminarComp(dest, ms = 1400) { const o = comp.position.clone(); comp.lookAt(dest.x, 0, dest.z); await A(ms, k => { comp.position.lerpVectors(o, dest, k); comp.position.y = Math.abs(Math.sin(k * Math.PI * 6)) * 0.03; }); comp.position.y = 0; }
+// El brinquito de antes (position.y senoidal) imitaba el caminar porque la figura no tenía piernas. Ahora
+// camina la animación del personaje y el cuerpo solo se traslada.
+async function caminarComp(dest, ms = 1400) { const o = comp.position.clone(); comp.lookAt(dest.x, 0, dest.z); compP.anim('walk'); await A(ms, k => { comp.position.lerpVectors(o, dest, k); }); comp.position.y = 0; compP.anim('idle'); }
 // regla visual de profundidad
 function regla(texto, pos) { const r = new THREE.Group(); const barra = caja(0.02, 0.12, 0.02, 0x0E3A6B, 0, 0, 0, r); const g = W.globo(texto, null, 0); g.scale.multiplyScalar(0.6); scene.remove(g); g.position.set(0.18, 0.06, 0); r.add(g); r.position.copy(pos); scene.add(r); return r; }
 const parches = new THREE.Group(); scene.add(parches); parches.visible = false;
@@ -163,7 +173,7 @@ function descargaPaso({ titulo, texto, fuente }) {
   return { titulo, texto, fuente,
     async iniciar() { ocupado = true; const i0 = objMano[0].clone(), d0 = objMano[1].clone();
       await A(600, k => { yoTronco.rotation.x = 0.4 * (1 - k) - 0.15 * k; objMano[0].y = i0.y + 0.4 * k; objMano[1].y = d0.y + 0.4 * k; });
-      W.globo('¡Nadie lo toque!', yoCab, 2200); W.globo('¡Me alejo!', cTor, 1800); await A(600, k => { comp.position.x -= 0.004; }); ocupado = false;
+      W.globo('¡Nadie lo toque!', yoCab, 2200); W.globo('¡Me alejo!', cCab, 1800); await A(600, k => { comp.position.x -= 0.004; }); ocupado = false;
       const btn = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.03, 20), new THREE.MeshStandardMaterial({ color: 0xFF6D00, emissive: 0xFF3D00, emissiveIntensity: 0.6 })); btn.position.set(0.08, 0.075, 0.06); dea.add(btn);
       const parpadeo = () => { btn.material.emissiveIntensity = 0.3 + 0.7 * Math.abs(Math.sin(performance.now() / 180)); }; W.cuadro.push(parpadeo);
       W.$('pTxt').innerHTML = texto + '<div style="margin-top:6px">El botón de descarga <b style="color:#E65100">parpadea</b>. Verifica que <b>nadie</b> toque a la persona y presiónalo.</div>';
@@ -184,7 +194,7 @@ const ADULTO = () => [
     p: 'No responde y solo jadea (boquea). ¿Qué significa?', ops: ['Respira normal: lo dejo descansar', 'Es un paro cardíaco: hay que activar el 911 y empezar RCP', 'Busco su pulso durante 1 minuto'], ok: [1], retro: 'Jadear no es respirar: es paro.', antes: async () => { await manosA(objMano[0].clone(), objMano[1].clone(), 1, 0.6); for (let i = 0; i < 2; i++) { await A(900, k => { torso.scale.y = 1 + 0.08 * Math.sin(k * Math.PI); cabeza.rotation.z = 0.12 * Math.sin(k * Math.PI); }); await esperar(500); } }, anim: async () => { W.globo('¡Es un paro! Activo la ayuda', yoCab, 2000); await esperar(900); reposo(); } }),
   tocarPaso({ titulo: 'Activa la ayuda', texto: 'Toca a tu <b>compañera</b> para que llame al 911 y traiga el DEA (o toca tu celular y ponlo en altavoz).', fuente: F.act, objetivo: 'comp', resaltar: [cTor, cel],
     errores: { pecho: ['Antes de comprimir, activa la ayuda: son segundos y te traen el DEA.', F.act] },
-    anim: async () => { W.globo('¡Llama al 911 y trae el DEA!', yoCab, 1800); await esperar(600); W.globo('¡Voy! 911 en altavoz', cTor, 1800); await caminarComp(new THREE.Vector3(-2.3, 0, -2.3)); } }),
+    anim: async () => { W.globo('¡Llama al 911 y trae el DEA!', yoCab, 1800); await esperar(600); W.globo('¡Voy! 911 en altavoz', cCab, 1800); await caminarComp(new THREE.Vector3(-2.3, 0, -2.3)); } }),
   tocarPaso({ titulo: 'Posición de las manos', texto: 'Toca el lugar correcto para comprimir.', fuente: F.mano, objetivo: 'pecho', resaltar: [pecho, abdomen, cuello],
     errores: { abdomen: ['El abdomen no: talón de la mano en el centro del pecho (mitad inferior del esternón).', F.mano, true], cuello: ['El cuello no: centro del pecho.', F.mano, true] }, alAcertar: 'Talón de una mano en el centro del pecho y la otra encima.', anim: async () => { await manosEnPecho(); W.globo('Centro del pecho', pecho, 1500, 0.25); await esperar(500); } }),
   preguntaPaso({ titulo: 'Profundidad', texto: 'Antes de empezar…', fuente: F.cal, p: '¿Qué tan profundo comprimes en un adulto?', ops: ['1 a 2 cm', 'Al menos 5 cm sin pasar de 6 cm', '8 a 10 cm'], ok: [1], retro: 'Al menos 5 cm, sin pasar de 6, dejando que el pecho regrese.', anim: async () => { await manosEnPecho(); const r = regla('5 a 6 cm', enAdulto(-0.12, 0.5, 0.32)); await comprimir(4, 'adulto', 700); scene.remove(r); } }),
@@ -194,7 +204,7 @@ const ADULTO = () => [
       await A(300, k => { cabeza.rotation.z = -0.35 * (1 - k); }); await manosEnPecho(); await comprimir(3); } }),
   ritmoPaso({ titulo: 'Ciclo 30:2', texto: 'Haz un ciclo completo: toca <b>Comprimir</b> 30 veces al ritmo correcto (100 a 120 por minuto: casi 2 por segundo) y después da 2 ventilaciones.', fuente: `${F.cal}; ${F.vent}` }),
   tocarPaso({ titulo: 'Llegó el DEA', texto: 'Tu compañera trae el DEA. Toca el <b>gabinete del DEA</b> para abrirlo y encenderlo.', fuente: F.dea, objetivo: 'dea', resaltar: [gab],
-    alAcertar: 'DEA encendido: sigue sus indicaciones de voz.', anim: async () => { dea.visible = true; dea.position.set(-2.4, 1.1, -2.6); sonDea = W.sonido('dea', dea, { vol: 0.6, alcance: 8 }); W.globo('¡Aquí está el DEA!', cTor, 1500);
+    alAcertar: 'DEA encendido: sigue sus indicaciones de voz.', anim: async () => { dea.visible = true; dea.position.set(-2.4, 1.1, -2.6); sonDea = W.sonido('dea', dea, { vol: 0.6, alcance: 8 }); W.globo('¡Aquí está el DEA!', cCab, 1500);
       await caminarComp(new THREE.Vector3(-0.9, 0, -0.75)); const o = dea.position.clone(), d = enAdulto(-0.55, 0.06, -0.45); W.cuadro.push(() => {}); await A(500, k => dea.position.lerpVectors(o, d, k)); W.globo('Encendido: siga las instrucciones', dea, 1800, 0.3); await esperar(800); } }),
   preguntaPaso({ titulo: 'Parches', texto: 'El DEA dice: «Coloque los parches en el pecho desnudo del paciente».', fuente: F.dea, p: '¿Dónde van los parches de adulto?', ops: ['Como indica el dibujo: uno bajo la clavícula derecha y otro al costado izquierdo, bajo la axila (o adelante y atrás)', 'Ambos en el abdomen', 'Sobre la ropa, en los brazos'], ok: [0], retro: 'Anterolateral o anteroposterior, sobre el pecho descubierto.', anim: async () => { await manosA(enAdulto(-0.36, 0.46, 0.13), enAdulto(-0.1, 0.46, -0.2), 700, 0.5); pads.forEach(p => p.visible = true);
       W.globo('Parches colocados', pads[0], 1600, 0.3); await esperar(900); reposo(); } }),
