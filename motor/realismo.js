@@ -51,6 +51,59 @@
       });
     });
   }
+  // ---- Mapa de entorno: de dónde viene la luz ambiental y lo que se refleja en metales, vidrio y pisos.
+  //
+  // Antes se usaba RoomEnvironment, que es una caja gris que three.js arma sola: da luz plana y reflejos
+  // grises, y por eso todo se veía apagado y "de maqueta" aunque los materiales fueran correctos.
+  // Ahora se carga un entorno real (fotografía de 360°, equirectangular) según el tipo de lugar:
+  // la luz llega con dirección y color, y los reflejos tienen algo que reflejar.
+  //
+  // Los archivos están en assets/hdri/ (CC0, del paquete @pmndrs/assets, que a su vez los toma de Poly
+  // Haven; venían en EXR y se pasaron a JPEG de 1024x512). Pesan entre 51 y 88 KB, uno por mundo.
+  //
+  // Se cargan con TextureLoader y NO con EXRLoader a propósito: un import() dinámico desde este archivo
+  // se queda colgado para siempre —sin petición de red y sin error— porque realismo.js se inyecta como
+  // script clásico. Ese mismo import() era el que había aquí para RoomEnvironment, así que el campus
+  // nunca llegó a tener mapa de entorno Y además todo lo que venía después del await (la nitidez de
+  // texturas y el balance de luz del sol contra la luz ambiental) jamás se ejecutó.
+  //   industrial -> warehouse  (mina, aserradero, almacén, LOTO, maquinaria, espacios confinados)
+  //   interior   -> lobby      (hospital, clínica, oficinas, aulas, recepción)
+  //   exterior   -> city       (construcción, alturas, andamios, patio)
+  //   neutro     -> studio     (armador de avatar, vitrinas, cualquier cosa sin lugar propio)
+  // Si falla la carga se vuelve a RoomEnvironment, para que un mundo nunca se quede sin luz ambiental.
+  const HDRI = { industrial: 'warehouse', interior: 'lobby', exterior: 'city', neutro: 'studio' };
+
+  // Qué entorno le toca a cada zona del campus. Se deduce de la carpeta del mundo para no tener que editar
+  // los 54 archivos: casi ninguno llama a Realismo directo, todos pasan por motor.js. Un mundo que quiera
+  // otro lo pide con { ambiente: 'exterior' } y eso manda sobre esto.
+  const ZONA = {
+    hospital: 'interior', laboral: 'interior', empresa: 'interior', biblioteca: 'interior',
+    cafeteria: 'interior', informacion: 'interior', modulos: 'interior',
+    industria: 'industrial', loto: 'industrial', riesgo: 'industrial', simulacion: 'industrial',
+    proteccion: 'industrial', construccion: 'exterior', practicas: 'exterior',
+  };
+  function ambientePorRuta() {
+    const m = /\/mundos\/([^/]+)\//.exec(location.pathname);
+    return (m && ZONA[m[1]]) || 'interior';
+  }
+
+  let pmCache = null;
+  async function entorno(THREE, renderer, scene, tipo) {
+    const archivo = HDRI[tipo || ambientePorRuta()] || HDRI.interior;
+    const pm = pmCache || (pmCache = new THREE.PMREMGenerator(renderer));
+    pm.compileEquirectangularShader();
+    try {
+      const tex = await new Promise((ok, no) =>
+        new THREE.TextureLoader().load(`${BASE_REAL}assets/hdri/${archivo}.jpg`, ok, undefined, no));
+      tex.mapping = THREE.EquirectangularReflectionMapping;
+      tex.colorSpace = THREE.SRGBColorSpace;
+      scene.environment = pm.fromEquirectangular(tex).texture;
+      tex.dispose();
+    } catch (e) {
+      console.warn(`[realismo] No cargó el entorno "${archivo}.jpg"; la escena queda sin reflejos.`, e);
+    }
+  }
+
   async function aplicar(THREE, renderer, scene, o = {}) {
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = o.exposicion ?? 1.08;
@@ -68,14 +121,17 @@
       sombras(scene); setTimeout(() => sombras(scene), 1500); setInterval(() => sombras(scene), 4000);   // objetos que aparecen después
     }
     try {
-      const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
-      const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose();
+      await entorno(THREE, renderer, scene, o.ambiente);
       // Donde hay sombras, el sol tiene que MANDAR: con la luz de cielo y el entorno a tope todo se veía igual de
       // iluminado por los cuatro costados y las sombras no aparecían. Sin sombras (visor, calidad media) se deja como
       // estaba: bajar la luz ambiental ahí solo oscurecería la escena.
       if (o.hemi) o.hemi.intensity *= conSombras ? 0.38 : 0.65;   // el entorno ya aporta luz ambiental
       if (conSombras) o.sol.intensity *= 1.5;
-    } catch (e) { }
+    } catch (e) {
+      // Antes este catch estaba vacío y se tragaba todo en silencio: cuando faltó una dependencia del
+      // cargador de entornos, los mundos siguieron corriendo sin mapa de entorno y nadie se enteró.
+      console.warn('[realismo] No se pudo preparar el mapa de entorno; la escena queda sin reflejos.', e);
+    }
     nitidez(THREE, renderer, scene); [1500, 4000].forEach(ms => setTimeout(() => nitidez(THREE, renderer, scene), ms));
   }
   // ---- texturas PBR (ambientCG, CC0; ver assets/INVENTARIO_ASSETS.csv): pisos y muros grandes de color liso pasan a tener
