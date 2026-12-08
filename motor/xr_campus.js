@@ -27,7 +27,7 @@ window.CampusXR = window.CampusXR || (() => { const ua = navigator.userAgent || 
 //                        libre: (x, z) => bool, alBoton: 'menu' | 'atras' => {} })
 //   xr.activo() · xr.panel(titulo, texto) · xr.menu(titulo, [[texto, fn], ...], pie) · xr.colocar(pos, ry) · xr.salir()
 export function crearXR(o) {
-  const { THREE, renderer, camera } = o; let sesion = null;
+  const { THREE, renderer, camera } = o; let sesion = null, modo = 'vr', fondoPrev = null, nieblaPrev = null, soporteMR = false;
   const rig = new THREE.Group(); rig.name = 'rig_xr'; const ray = new THREE.Raycaster(), mtx = new THREE.Matrix4();
   renderer.xr.enabled = true; renderer.xr.setReferenceSpaceType('local-floor');
   const retic = new THREE.Mesh(new THREE.RingGeometry(.22, .3, 32), new THREE.MeshBasicMaterial({ color: 0x3FA7C6, transparent: true, opacity: .9 })); retic.rotation.x = -Math.PI / 2; retic.visible = false;
@@ -74,17 +74,29 @@ export function crearXR(o) {
   const btn = document.createElement('button'); btn.className = 'sec'; btn.id = 'bVR'; btn.textContent = '🥽 VR'; btn.title = 'Entrar en realidad virtual (Meta Quest)'; btn.style.display = 'none';
   if (o.contenedor) o.contenedor.prepend(btn);
   if (navigator.xr && navigator.xr.isSessionSupported && window.CampusXR.permitir) navigator.xr.isSessionSupported('immersive-vr').then(ok => { if (ok) { btn.style.display = ''; window.CampusXR.continuar && window.CampusXR.continuar(entrarVR); } }).catch(() => { });
+  const btnMR = document.createElement('button'); btnMR.className = 'sec'; btnMR.id = 'bMR'; btnMR.textContent = '🌐 Realidad mixta'; btnMR.title = 'Ver el simulador sobre tu entorno real (passthrough, Meta Quest 3/3S)'; btnMR.style.display = 'none';
+  if (o.contenedor) o.contenedor.prepend(btnMR);
+  if (navigator.xr && navigator.xr.isSessionSupported) navigator.xr.isSessionSupported('immersive-ar').then(ok => { soporteMR = !!ok; if (ok) btnMR.style.display = ''; }).catch(() => { });
   let pidiendo = false;
-  async function entrarVR() { if (sesion || pidiendo) return; pidiendo = true;
+  async function entrarVR() { if (sesion || pidiendo) return; pidiendo = true; modo = 'vr';
     try { sesion = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking'] });
       sesion.addEventListener('end', () => { sesion = null; });
       try { sessionStorage.setItem('campus_vr', '1'); } catch (e) { }
       await renderer.xr.setSession(sesion); renderer.xr.setFoveation && renderer.xr.setFoveation(1); } catch (e) { sesion = null; alert('No se pudo iniciar la realidad virtual: ' + e.message); } finally { pidiendo = false; } }
+  async function entrarMR() { if (sesion || pidiendo) return; pidiendo = true; modo = 'ar';
+    try { sesion = await navigator.xr.requestSession('immersive-ar', { optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking'] });
+      sesion.addEventListener('end', () => { sesion = null; });
+      await renderer.xr.setSession(sesion); renderer.xr.setFoveation && renderer.xr.setFoveation(1); } catch (e) { sesion = null; modo = 'vr'; alert('No se pudo iniciar la realidad mixta: ' + e.message); } finally { pidiendo = false; } }
+  btnMR.onclick = () => { if (sesion) salir(); else entrarMR(); };
   btn.onclick = () => { if (sesion) salir(); else entrarVR(); };
   renderer.xr.addEventListener('sessionstart', () => { const yo = o.yo(); montar(); camera.position.set(0, 0, 0); camera.rotation.set(0, 0, 0); rig.add(camera);
-    colocar(yo.position, yo.rotation.y + Math.PI); yo.visible = false; if (o.controls) o.controls.enabled = false; btn.textContent = '🥽 Salir VR'; o.alCambiar && o.alCambiar(true); });
+    colocar(yo.position, yo.rotation.y + Math.PI); yo.visible = false; if (o.controls) o.controls.enabled = false;
+    if (modo === 'ar') { const sc = o.escena(); fondoPrev = sc.background; nieblaPrev = sc.fog; sc.background = null; sc.fog = null; renderer.setClearAlpha(0); btnMR.textContent = '🌐 Salir'; btn.style.display = 'none'; }
+    else { btn.textContent = '🥽 Salir VR'; btnMR.style.display = 'none'; }
+    o.alCambiar && o.alCambiar(true); });
   renderer.xr.addEventListener('sessionend', () => { sesion = null; const yo = o.yo(); rig.remove(camera); o.escena().add(camera); yo.visible = true; cerrarPanel(); retic.visible = false;
-    if (o.controls) o.controls.enabled = true; btn.textContent = '🥽 VR'; o.alCambiar && o.alCambiar(false); });
+    if (modo === 'ar') { const sc = o.escena(); sc.background = fondoPrev; sc.fog = nieblaPrev; renderer.setClearAlpha(1); }
+    modo = 'vr'; if (o.controls) o.controls.enabled = true; btn.textContent = '🥽 VR'; btn.style.display = ''; btnMR.style.display = soporteMR ? '' : 'none'; o.alCambiar && o.alCambiar(false); });
   // ---------------- panel 3D (sustituye a las ventanas HTML dentro del visor)
   function lienzo(W, Hh, titulo) { const cv = document.createElement('canvas'); cv.width = W; cv.height = Hh; const g = cv.getContext('2d');
     g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, Hh); g.fillStyle = '#0E3A6B'; g.fillRect(0, 0, W, 96); g.fillStyle = '#fff'; g.font = '900 46px Arial'; g.fillText(String(titulo).slice(0, 40), 28, 64); return { cv, g }; }

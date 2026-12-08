@@ -285,7 +285,7 @@ if (!QA) INICIO.x += (Math.random() - 0.5) * 4;   // para que en multijugador no
 const rad = THREE.MathUtils.degToRad, polar = (a, r) => new THREE.Vector3(Math.sin(rad(a)) * r, 0, Math.cos(rad(a)) * r);
 
 // ============================================================================ ESCENA
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight);
 document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0xBFE0F0); scene.fog = new THREE.Fog(0xBFE0F0, 80, 300);
