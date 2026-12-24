@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Simulación inmersiva · Primeros auxilios</title>
+<script type="importmap">{"imports":{"three":"../../../motor/vendor/three/build/three.module.js","three/addons/":"../../../motor/vendor/three/examples/jsm/"}}</script>
+<script src="../../../motor/realismo.js"></script>
+<script src="../../../motor/motor.js"></script>
+<script src="../../../motor/manos.js"></script>
+<script src="../../../motor/avatar.js"></script>
+<script src="../../riesgo/comun.js"></script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { Kit3D } from '../../../motor/kit3d.js';
+
+// =====================================================================================================
+// CELDA INMERSIVA DE PRIMEROS AUXILIOS — Edificio de Simulación Inmersiva (17/11/2026)
+//
+// Qué la hace distinta de mundos/hospital/rcp_dea (que sigue existiendo y NO se tocó): allá todo se resuelve
+// TOCANDO y decidiendo. Aquí las cosas que se hacen con el cuerpo se hacen con el cuerpo:
+//   · llevar la MANO al punto correcto del pecho (el error clásico es comprimir sobre la boca del estómago),
+//   · COMPRIMIR de verdad: 30 compresiones al ritmo correcto y 2 ventilaciones (26/11/2026),
+//   · ir por el DEA y traerlo junto a la persona,
+//   · abrirlo, sacar de dentro los DOS parches y colocarlos, cada uno en su sitio.
+// Lo que es decisión (seguridad de la escena, ritmo y profundidad, qué hacer al indicar descarga) sigue siendo
+// decisión: no todo se gana convirtiéndolo en gesto.
+//
+// (19/12/2026) En el Quest «seguía fallando al agarrar el DEA». Causas, todas corregidas:
+//   · Para colocar el DEA y los parches había que bajar la pieza a 40 cm de un punto PEGADO AL PISO: de pie nunca
+//     pasaba nada. Ahora basta con llegar junto a la persona (DEA) o ponerse sobre el aro (parche, hasta 90 cm de alto).
+//   · Con algo en la mano el gatillo no servía para nada más: ni para apuntar al panel (✋ Soltar) ni a la persona.
+//     Ahora vuelve al rayo (motor/manos.js) y se puede colocar apuntando y apretando.
+//   · Lo que se tomaba con el rayo aparecía en la OTRA mano. Ahora en la que apuntó.
+//   · Los parches estaban en espejo: el «derecho» iba sobre el lado izquierdo de la persona. La derecha de la persona
+//     (boca arriba, cabeza hacia +z) es +x.
+//   · Con las dos manos sobre el pecho cada compresión contaba doble y el ritmo salía «demasiado rápido».
+// Y la escena dejó de ser de cajas: la persona es la figura del avatar del campus, acostada; el DEA, su gabinete
+// y la oficina (techo, ventanas, puerta, escritorios, librero, pizarrón) son nuevos. Sombras de contacto para el
+// visor, donde no hay sombras de verdad (motor/realismo.js).
+//
+// FUENTES: NO se inventó nada. Las citas son las MISMAS que ya estaban verificadas en mundos/hospital/rcp_dea
+// (02_fuentes_verificadas/registro_fuentes.md y extractos/primeros_auxilios_AHA2025_IFRC2025.md, consulta
+// 04/10/2026). No existe una NOM mexicana exclusiva de primeros auxilios: se enseña con las guías AHA/IFRC.
+//
+// PENDIENTE DE CALIBRAR EN EL VISOR: la pose con la que los parches y el DEA quedan sujetos en la mano, igual
+// que en las otras celdas. El radio para colocar se probó con el Quest el 17/11/2026.
+// =====================================================================================================
+const F = {
+  seg: 'IFRC 2025, p. 114 (seguridad)',
+  eval: 'IFRC 2025, p. 153 (responde/respira, máx. 10 s)',
+  act: 'AHA 2025, Parte 7 (activar emergencias y empezar RCP)',
+  mano: 'AHA 2025, Parte 7 (talón de la mano, mitad inferior del esternón)',
+  cal: 'AHA 2025, Parte 7 (100-120/min, 5-6 cm, reexpansión)',
+  vent: 'AHA 2025, Parte 7 (30:2, 1 s por ventilación)',   // misma cita verificada de mundos/hospital/rcp_dea
+  dea: 'AHA 2025, Parte 7 (algoritmo para legos: parches, indicaciones, reanudar RCP 2 min)',
+};
+const FIC = 'Escena, oficina y personas ficticias, para ejercicio didáctico.';
+const POSE_DEA = [0, -0.08, -0.16, -0.35, 0, 0], POSE_PARCHE = [0, -0.03, -0.08, -0.2, 0, 0];
+const R_AGARRE = 0.38;
+
+// celular en vertical: el campo de visión horizontal es angosto y la escena no cabía; cada vista se aleja de su objetivo
+const VERT = innerHeight > innerWidth * 1.1;
+const lejos = ([p, t]) => VERT ? [p.map((v, n) => t[n] + (v - t[n]) * 1.6), t] : [p, t];
+// vista de RCP y parches: en pantalla ancha, desde el costado izquierdo (cabeza a la derecha, DEA detrás, lejos del
+// panel de abajo a la izquierda); en celular vertical, desde los pies y alta, para que el cuerpo quede a lo largo y
+// el pecho arriba del panel, que ocupa la mitad de abajo
+const V_RCP = VERT ? [[0, 2.5, -1.55], [0, 0.15, -0.2]] : [[-1.2, 1.4, 0.35], [0.1, 0.18, 0.05]];
+const W = MotorSim.crearMundo(THREE, OrbitControls, {
+  titulo: 'Primeros auxilios: atiendo a la persona', icono: '⛑️', clave: 'sim_primeros_auxilios',
+  criterio: { pct: 80, sinCriticos: true }, fondo: 0xE9EEF2, piso: 'alfombra', xr: false,   // la escena es una oficina, no una nave
+  campus: '../../../index.html?mundo=loto',   // el edificio sigue teniendo el id 'loto' (ver index.html)
+  vistas: [[[2.3, 2.0, 2.2], [0, 0.3, -0.25]], [[0, 2.3, 0.8], [0, 0.28, 0]],
+    [[-2.4, 1.75, 0.4], [-3.4, 1.15, -3.2]], null, [[0.9, 1.85, 0.2], [2.9, 0.85, -2.3]]].map(v => v ? lejos(v) : V_RCP),
+  radioSombra: 10 });
+const { scene, camera, renderer, caja, cil, capsula, tocable, letrero, M } = W;
+const { decidir, intro } = window.Riesgo;
+W.controls.maxDistance = 12;
+
+// ------------------------------------------------------------------ lienzos (texturas dibujadas, sin archivos)
+const lienzo = (w, h, dibujar) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; dibujar(cv.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+const plano = (w, h, map, x, y, z, padre, o = {}) => {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), o.basico ? new THREE.MeshBasicMaterial({ map, transparent: !!o.transp })
+    : new THREE.MeshStandardMaterial({ map, roughness: o.rugoso ?? 0.6, transparent: !!o.transp }));
+  m.position.set(x, y, z); m.rotation.set(o.rx || 0, o.ry || 0, 0); m.userData.sinTextura = true; padre.add(m); return m; };
+function corazon(g, cx, cy, s, cCor, cRayo) {   // corazón con rayo: el símbolo de los DEA
+  g.fillStyle = cCor; g.beginPath(); g.moveTo(cx, cy + s * 0.42);
+  g.bezierCurveTo(cx - s * 0.75, cy - s * 0.05, cx - s * 0.42, cy - s * 0.62, cx, cy - s * 0.24);
+  g.bezierCurveTo(cx + s * 0.42, cy - s * 0.62, cx + s * 0.75, cy - s * 0.05, cx, cy + s * 0.42); g.fill();
+  g.fillStyle = cRayo; g.beginPath();
+  [[0.06, -0.46], [-0.14, 0.03], [-0.01, 0.03], [-0.08, 0.44], [0.15, -0.08], [0.02, -0.08]].forEach(([a, b], i) => g[i ? 'lineTo' : 'moveTo'](cx + a * s, cy + b * s));
+  g.closePath(); g.fill(); }
+const VERDE = '#00843D';   // verde de seguridad de las señales
+const SENAL_DEA = lienzo(256, 256, (g, w, h) => {   // señal del DEA (ISO 7010 E010): corazón con rayo y cruz
+  g.fillStyle = VERDE; g.fillRect(0, 0, w, h); g.strokeStyle = '#fff'; g.lineWidth = 10; g.strokeRect(9, 9, w - 18, h - 18);
+  corazon(g, w * 0.46, h * 0.56, w * 0.62, '#FFFFFF', VERDE);
+  g.fillStyle = '#fff'; g.fillRect(w * 0.745, h * 0.13, w * 0.06, h * 0.22); g.fillRect(w * 0.665, h * 0.21, w * 0.22, h * 0.06); });
+// sombra de contacto: en el visor no hay sombras de verdad y todo parecía flotar
+const SOMBRA = lienzo(128, 128, g => { const r = g.createRadialGradient(64, 64, 6, 64, 64, 63);
+  r.addColorStop(0, 'rgba(0,0,0,0.6)'); r.addColorStop(0.6, 'rgba(0,0,0,0.25)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); });
+const sombra = (w, d, x, z, op = 0.45, padre) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d),
+    new THREE.MeshBasicMaterial({ map: SOMBRA, transparent: true, opacity: op, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2; m.position.set(x, 0.004, z); m.userData.sinTextura = m.userData.sinSombra = true; m.renderOrder = 1; (padre || entorno).add(m); return m; };
+
+// ------------------------------------------------------------------ oficina
+const entorno = new THREE.Group(); scene.add(entorno);
+const piso = new THREE.Mesh(new THREE.PlaneGeometry(11, 9), M(0xC9D3DB)); piso.rotation.x = -Math.PI / 2; entorno.add(piso);
+// cuarto cerrado (19/12/2026): en el visor se veía el vacío detrás de la persona. En pantalla, motor.js vuelve
+// transparente el muro que se interpone entre la cámara y la escena.
+const MURO = 0xF1EEE8;
+caja(11, 3, 0.12, MURO, 0, 1.5, -4.5, entorno); caja(11, 3, 0.12, MURO, 0, 1.5, 4.5, entorno);
+caja(0.12, 3, 9, MURO, -5.5, 1.5, 0, entorno); caja(0.12, 3, 9, MURO, 5.5, 1.5, 0, entorno);
+[[11, 0, -4.43, 0], [11, 0, 4.43, 0], [9, -5.43, 0, Math.PI / 2], [9, 5.43, 0, Math.PI / 2]]
+  .forEach(([l, x, z, ry]) => { caja(l, 0.1, 0.025, 0x59626B, x, 0.05, z, entorno).rotation.y = ry; });   // zoclo
+// techo sin luz propia (MeshBasic): el sol y el cielo lo alumbran por arriba y desde dentro salía casi negro
+const techo = new THREE.Mesh(new THREE.PlaneGeometry(11, 9), new THREE.MeshBasicMaterial({ color: 0xE2E5E8 })); techo.rotation.x = Math.PI / 2; techo.position.y = 3;
+techo.userData.sinTextura = techo.userData.sinSombra = true; entorno.add(techo);   // mira hacia abajo: desde arriba no se ve
+for (const x of [-3, 0, 3]) for (const z of [-2.2, 1.8]) {   // lámparas del techo
+  const l = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.6), new THREE.MeshBasicMaterial({ color: 0xFFFFFF })); l.rotation.x = Math.PI / 2; l.position.set(x, 2.99, z); entorno.add(l); }
+
+// ventanas (muro derecho), con la ciudad dibujada
+const CIUDAD = lienzo(512, 320, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#7FB8E0'); gr.addColorStop(0.75, '#DCEEF7');
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  [[0, 150, 70], [64, 112, 56], [124, 182, 92], [222, 96, 58], [284, 148, 80], [368, 124, 66], [438, 170, 74]].forEach(([x, alto, an], k) => {
+    g.fillStyle = k % 2 ? '#93A8B8' : '#A7B9C6'; g.fillRect(x, h - alto, an, alto); g.fillStyle = '#D3E0E9';
+    for (let yy = h - alto + 12; yy < h - 10; yy += 18) for (let xx = x + 8; xx < x + an - 12; xx += 15) g.fillRect(xx, yy, 7, 9); }); });
+function ventana(z) { const G = new THREE.Group(); G.position.set(5.43, 1.65, z); G.rotation.y = -Math.PI / 2; entorno.add(G);
+  plano(1.6, 1.3, CIUDAD, 0, 0, 0, G, { basico: true });
+  [[1.72, 0.06, 0, 0.68], [1.72, 0.06, 0, -0.68], [0.06, 1.42, -0.83, 0], [0.06, 1.42, 0.83, 0], [0.04, 1.3, 0, 0]].forEach(([w, h, x, y]) => caja(w, h, 0.05, 0xE1E5E8, x, y, 0.02, G));
+  caja(1.82, 0.04, 0.16, 0xE1E5E8, 0, -0.7, 0.07, G); }
+ventana(-2.3); ventana(1.5);
+// puerta con letrero de salida (muro del frente)
+const PUERTA = new THREE.Group(); PUERTA.position.set(0.9, 0, 4.43); PUERTA.rotation.y = Math.PI; entorno.add(PUERTA);
+caja(0.95, 2.1, 0.04, 0x8A6A4C, 0, 1.05, 0, PUERTA);
+[[0.08, 2.2, -0.515, 1.1], [0.08, 2.2, 0.515, 1.1], [1.11, 0.08, 0, 2.18]].forEach(([w, h, x, y]) => caja(w, h, 0.06, 0xD5D9DC, x, y, 0.01, PUERTA));
+cil(0.018, 0.12, 0xB0B6BB, 0.36, 1.0, 0.05, PUERTA).rotation.z = Math.PI / 2;
+const SALIDA = lienzo(256, 96, (g, w, h) => { g.fillStyle = VERDE; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = '900 54px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('SALIDA', w / 2, h / 2 + 3); });
+plano(0.5, 0.19, SALIDA, 0, 2.42, 0.01, PUERTA, { basico: true });
+const RUTA = lienzo(384, 128, (g, w, h) => { g.fillStyle = VERDE; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = '900 30px Arial'; g.textBaseline = 'middle';
+  g.fillText('RUTA DE', 124, 44); g.fillText('EVACUACIÓN', 124, 86);
+  g.beginPath(); [[18, 64], [60, 22], [60, 46], [104, 46], [104, 82], [60, 82], [60, 106]].forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x, y)); g.closePath(); g.fill(); });
+plano(0.6, 0.2, RUTA, -0.7, 1.8, 4.43, entorno, { ry: Math.PI, basico: true });   // la flecha apunta a la puerta
+// pizarrón, reloj y cuadros
+const PIZARRON = lienzo(512, 288, (g, w, h) => { g.fillStyle = '#FAFBFC'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#1565C0'; g.font = '700 30px Arial'; g.fillText('Plan semanal', 26, 46);
+  g.fillStyle = '#C62828'; g.font = '600 22px Arial'; g.fillText('• Junta lunes 9:00', 300, 46); g.fillText('• Entrega viernes', 300, 76);
+  g.strokeStyle = '#555'; g.lineWidth = 3; g.beginPath(); g.moveTo(36, 100); g.lineTo(36, 250); g.lineTo(490, 250); g.stroke();
+  g.strokeStyle = '#2E7D32'; g.lineWidth = 5; g.beginPath(); [[40, 230], [130, 186], [210, 204], [300, 128], [380, 146], [470, 92]].forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x, y)); g.stroke(); });
+const PZ = new THREE.Group(); PZ.position.set(1.9, 1.6, -4.43); entorno.add(PZ);
+caja(1.84, 1.04, 0.03, 0xB8BEC3, 0, 0, 0, PZ); plano(1.76, 0.98, PIZARRON, 0, 0, 0.017, PZ, { rugoso: 0.25 }); caja(1.6, 0.03, 0.07, 0xB8BEC3, 0, -0.54, 0.04, PZ);
+const RELOJ = lienzo(256, 256, g => { g.fillStyle = '#fff'; g.beginPath(); g.arc(128, 128, 124, 0, 7); g.fill(); g.strokeStyle = '#222'; g.lineWidth = 10; g.stroke();
+  for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; g.lineWidth = i % 3 ? 4 : 9; g.beginPath(); g.moveTo(128 + Math.sin(a) * 98, 128 - Math.cos(a) * 98); g.lineTo(128 + Math.sin(a) * 114, 128 - Math.cos(a) * 114); g.stroke(); }
+  g.lineCap = 'round'; g.lineWidth = 9; g.beginPath(); g.moveTo(128, 128); g.lineTo(176, 98); g.stroke(); g.lineWidth = 6; g.beginPath(); g.moveTo(128, 128); g.lineTo(110, 42); g.stroke(); });
+cil(0.17, 0.04, 0x2B2F33, -0.6, 2.35, -4.42, entorno).rotation.x = Math.PI / 2;
+plano(0.32, 0.32, RELOJ, -0.6, 2.35, -4.397, entorno, { transp: true });
+const CUADRO = (c1, c2, c3) => lienzo(256, 192, (g, w, h) => { g.fillStyle = '#F4F1EA'; g.fillRect(0, 0, w, h);
+  g.fillStyle = c1; g.beginPath(); g.arc(w * 0.34, h * 0.45, 52, 0, 7); g.fill(); g.fillStyle = c2; g.fillRect(w * 0.5, h * 0.18, 90, 112); g.fillStyle = c3; g.fillRect(w * 0.1, h * 0.76, w * 0.8, 16); });
+function cuadro(tex, x, z) { const G = new THREE.Group(); G.position.set(x, 1.7, z); G.rotation.y = Math.PI / 2; entorno.add(G);
+  caja(0.86, 0.66, 0.03, 0x2B2F33, 0, 0, 0, G); plano(0.78, 0.58, tex, 0, 0, 0.017, G); }
+cuadro(CUADRO('#E07A1F', '#3FA7C6', '#0E3A6B'), -5.43, 1.2); cuadro(CUADRO('#2E7D32', '#F2C230', '#5B6B7C'), -5.43, 3.0);
+const rot = letrero('OFICINA · PISO 2 [FICTICIO]', 1.5, 0.2, '#0E3A6B'); rot.position.set(-1.2, 2.6, -4.43); entorno.add(rot);
+
+// Muebles del kit de oficina que YA existe (assets/oficina/oficina.glb, el mismo de mundos/riesgo/analisis). Si el
+// kit no está (copias parciales del simulador) la escena sigue funcionando sin ellos. Nada estorba a la persona.
+const kit = new Kit3D(THREE, '../../../');
+const pon = (clave, x, z, ry = 0, y = 0) => kit.poner({ kit: 'oficina', clave, x, z, ry, padre: entorno })
+  .then(g => { if (g) g.position.y = y; return g; }).catch(() => null);
+pon('escritorio', -1.2, -3.85); pon('monitor', -1.2, -4.05, 0, 0.76); pon('teclado', -1.2, -3.72, 0, 0.76); pon('silla', -1.2, -3.1, Math.PI);
+pon('escritorio', 2.4, -2.4); pon('monitor', 2.2, -2.6, 0, 0.76); pon('teclado', 2.15, -2.26, 0, 0.76); pon('silla', 2.3, -1.7, Math.PI);
+pon('escritorio', 4.6, -0.3, -Math.PI / 2); pon('monitor', 4.8, -0.3, -Math.PI / 2, 0.76); pon('teclado', 4.48, -0.3, -Math.PI / 2, 0.76); pon('silla', 3.95, -0.3, Math.PI / 2);
+pon('mesa', 3.5, 2.5); [[3.0, 1.85, 0], [4.0, 1.85, 0], [3.0, 3.15, Math.PI], [4.0, 3.15, Math.PI]].forEach(([x, z, r]) => pon('silla', x, z, r));
+pon('librero_abierto', -5.12, -1.6, Math.PI / 2).then(carpetas);
+pon('planta', 5.0, -4.0); pon('planta', -5.0, 4.0); pon('planta', 0.55, -4.1); pon('bote', -0.25, -4.1); pon('bote', 3.3, -2.95); pon('caja', -4.95, -3.9);
+[[-1.2, -3.75, 1.8, 1.1], [2.4, -2.3, 1.8, 1.1], [4.55, -0.3, 1.1, 1.8], [3.5, 2.5, 2.4, 1.6], [-5.05, -1.6, 0.8, 1.1], [5.0, -4.0, 0.6, 0.6],
+  [-5.0, 4.0, 0.6, 0.6], [0.55, -4.1, 0.6, 0.6], [-5.1, -0.3, 0.55, 0.55]].forEach(([x, z, w, d]) => sombra(w, d, x, z, 0.4));
+function carpetas(g) {   // el librero venía vacío y parecía una escalera: carpetas en una sola malla (1 dibujo en el visor)
+  if (!g) return; const C = [0x1565C0, 0xC62828, 0x2E7D32, 0xF2C230, 0x5B6B7C, 0x0E3A6B].map(c => new THREE.Color(c)), lista = [];
+  [0.281, 0.799, 1.317].forEach((y, n) => { let x = -0.37, k = n * 3; while (x < 0.33) { const a = 0.27 + (k * 7 % 5) * 0.025; lista.push([x + 0.025, y + a / 2, a, k]); x += 0.056; k++; if (k % 6 === 0) x += 0.1; } });
+  const im = new THREE.InstancedMesh(new THREE.BoxGeometry(0.05, 1, 0.24), M(0xFFFFFF, { roughness: 0.7 }), lista.length), o = new THREE.Object3D();
+  lista.forEach(([x, y, a, k], i) => { o.position.set(x, y, 0.02); o.scale.set(1, a, 1); o.updateMatrix(); im.setMatrixAt(i, o.matrix); im.setColorAt(i, C[k % C.length]); });
+  g.add(im); }
+// garrafón de agua
+const AG = new THREE.Group(); AG.position.set(-5.1, 0, -0.3); entorno.add(AG);
+caja(0.32, 0.95, 0.32, 0xEDEFF1, 0, 0.475, 0, AG); cil(0.05, 0.05, 0x1565C0, 0, 0.975, 0, AG);
+const bot = cil(0.13, 0.42, 0x7FC4E8, 0, 1.2, 0, AG); Object.assign(bot.material, { transparent: true, opacity: 0.6, roughness: 0.1 });
+[[0.06, 0xC62828], [-0.06, 0x1565C0]].forEach(([z, c]) => { cil(0.015, 0.05, c, 0.17, 0.78, z, AG).rotation.z = Math.PI / 2; });
+
+// teléfono del escritorio: desde ahí se activan las emergencias
+const tel = new THREE.Group(); tel.position.set(2.95, 0.76, -2.3); tel.rotation.y = -0.35; entorno.add(tel);
+caja(0.2, 0.05, 0.18, 0x2B2F33, 0, 0.025, 0, tel);
+const TECLAS = lienzo(128, 128, g => { g.fillStyle = '#3A3F44'; g.fillRect(0, 0, 128, 128); g.fillStyle = '#D9DDE0';
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) g.fillRect(20 + c * 34, 14 + r * 28, 24, 18); });
+plano(0.09, 0.09, TECLAS, 0.045, 0.051, 0.03, tel, { rx: -Math.PI / 2 });
+const auricular = capsula(0.022, 0.13, 0x23272B); auricular.rotation.z = Math.PI / 2; auricular.position.set(-0.05, 0.07, -0.03); tel.add(auricular);
+tocable(tel, 'telefono', 0.45);
+const rotT = letrero('TELÉFONO', 0.36, 0.09, '#0E3A6B'); rotT.position.set(2.95, 1.02, -2.3); entorno.add(rotT);
+
+// ------------------------------------------------------------------ la persona, tendida boca arriba (19/12/2026)
+// Antes era de cajas. Ahora es la figura del avatar del campus (motor/avatar.js), acostada: cabeza hacia +z y cara
+// arriba, así que su DERECHA queda en +x (a la derecha de quien la ve desde la cabeza). Con proporciones de adulto:
+// cabeza más chica y tronco menos ancho que el avatar del campus. Las alturas de los puntos del pecho, de los
+// parches y de la cabeza se MIDEN sobre el modelo con rayos, no se ponen a ojo.
+const V = new THREE.Group(); scene.add(V);
+const PIEL = '#D39F77';
+const fig = Avatar.construir(THREE, { sexo: 'm', piel: PIEL, cabello: '#2B1E16', superior: 'playera', colorSup: '#4F7DB3', pantalon: '#3A4048', zapatos: '#1B2633' });
+const cuerpo = fig.grupo; fig.animar(0, false);
+const CAB_G = cuerpo.userData.cabeza; CAB_G.position.set(0, 1.6, -0.035);
+cuerpo.scale.set(0.84, 1, 0.78); CAB_G.scale.set(0.52 / 0.84, 0.52, 0.52 / 0.78);
+// ojos cerrados: está inconsciente (se ocultan esclerótica, iris, pupila y brillo y se dibujan los párpados)
+CAB_G.children.forEach(m => { const r = m.geometry && m.geometry.parameters && m.geometry.parameters.radius; if ([0.04, 0.024, 0.012, 0.006].includes(r)) m.visible = false;
+  if (r === 0.045 && m.geometry.type === 'CapsuleGeometry') m.visible = false; });   // y sin el fleco, que acostada parecía un tubo
+cuerpo.traverse(m => { const q = m.isMesh && m.geometry.type === 'BoxGeometry' && m.geometry.parameters; if (q && q.width === 0.15 && q.depth === 0.29) m.material.color.set(0x2B2E31); });   // suelas oscuras
+[-1, 1].forEach(sx => { const p = new THREE.Mesh(new THREE.CapsuleGeometry(0.007, 0.05, 4, 8), M(0x6B4A36)); p.rotation.z = Math.PI / 2; p.position.set(sx * 0.078, 0.015, 0.2); CAB_G.add(p); });
+cuerpo.traverse(m => { if (m.isMesh) m.userData.sinCara = true; });   // motor.js pone caras a las esferas color piel
+const acostada = new THREE.Group(); acostada.rotation.x = -Math.PI / 2; acostada.add(cuerpo);
+const giro = new THREE.Group(); giro.rotation.y = Math.PI; giro.position.set(0, 0.146, -1.13); giro.add(acostada); V.add(giro);
+const TORSO = cuerpo.children.find(m => m.isMesh && m.geometry.type === 'CapsuleGeometry'), Z_TORSO = TORSO.scale.z;
+sombra(0.95, 2.3, 0, -0.28, 0.55, V);
+V.updateMatrixWorld(true);
+const rayo = new THREE.Raycaster(), ABAJO = new THREE.Vector3(0, -1, 0);
+const sobre = (x, z) => { rayo.set(new THREE.Vector3(x, 2, z), ABAJO); const h = rayo.intersectObject(cuerpo, true)[0]; return h ? h.point.y : 0.28; };
+// zona para tocar a la persona (todo el cuerpo, más baja que los puntos del pecho para que esos ganen)
+const zonaV = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.3, 1.85), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+zonaV.position.set(0, 0.15, -0.28); zonaV.userData = { tipo: 'victima', ref: V }; V.userData.tipo = 'victima'; V.add(zonaV);
+
+// Los tres puntos del pecho. Solo UNO es el correcto; los otros dos son los errores reales.
+const punto = (x, z, tipo, color) => { const m = new THREE.Mesh(new THREE.CircleGeometry(0.06, 24), M(color));
+  m.rotation.x = -Math.PI / 2; m.position.set(x, sobre(x, z) + 0.006, z); m.material.transparent = true; m.material.opacity = 0.6;
+  m.userData.sinSombra = true; V.add(m); tocable(m, tipo, 0.3); return m; };
+const P_BIEN = punto(0, 0.02, 'p_esternon', 0x2E7D32);      // mitad inferior del esternón
+const P_ESTOMAGO = punto(0, -0.18, 'p_estomago', 0xB0BEC5);  // boca del estómago
+const P_COSTILLA = punto(0.15, 0.04, 'p_costilla', 0xB0BEC5); // costillas, a un lado del esternón
+const PUNTOS = [[P_BIEN, 'p_esternon'], [P_ESTOMAGO, 'p_estomago'], [P_COSTILLA, 'p_costilla']];
+const PECHO = [0, P_BIEN.position.y, 0.02], CAB = [0, 0.12, 0.47];
+const verPuntos = si => PUNTOS.forEach(([m]) => { m.visible = si; }); verPuntos(false);   // solo en los pasos 4 a 6
+// Dónde va cada parche (la persona está en el origen; su derecha es +x)
+const DEST_D = [0.11, sobre(0.11, 0.15) + 0.008, 0.15];      // bajo la clavícula derecha
+const DEST_I = [-0.19, sobre(-0.19, -0.06) + 0.006, -0.06];  // costado izquierdo, bajo la axila
+// aros en el piso para resaltar a la persona o su cabeza (resaltar la figura la deformaba)
+const aro = (rx, rz, x, z) => { const G = new THREE.Group(); G.position.set(x, 0.008, z); G.scale.set(rx, 1, rz); G.visible = false; scene.add(G);
+  const m = new THREE.Mesh(new THREE.RingGeometry(0.88, 1, 48), new THREE.MeshStandardMaterial({ color: 0x3FA7C6, transparent: true, opacity: 0.7, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2; m.userData.sinSombra = m.userData.sinTextura = true; G.add(m); G.userData.aro = m; return G; };
+const HALO_V = aro(0.55, 1.1, 0, -0.28), HALO_C = aro(0.22, 0.22, 0, 0.47);
+
+// ------------------------------------------------------------------ gabinete del DEA (pared del fondo)
+const GAB = new THREE.Group(); GAB.position.set(-3.4, 1.25, -4.44); entorno.add(GAB);
+caja(0.44, 0.56, 0.012, 0xDCE3E7, 0, 0, 0.006, GAB);
+[0.2725, -0.2725].forEach(y => caja(0.44, 0.015, 0.26, 0xF4F6F7, 0, y, 0.13, GAB));
+[0.2125, -0.2125].forEach(x => caja(0.015, 0.56, 0.26, 0xF4F6F7, x, 0, 0.13, GAB));
+const PUERTA_GAB = new THREE.Group(); PUERTA_GAB.position.set(-0.22, 0, 0.262); GAB.add(PUERTA_GAB);
+const vidrio = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.54), new THREE.MeshStandardMaterial({ color: 0xD6EEF5, transparent: true, opacity: 0.2, roughness: 0.05, depthWrite: false }));
+vidrio.position.x = 0.22; vidrio.userData.sinTextura = true; PUERTA_GAB.add(vidrio);
+[[0.44, 0.02, 0.22, 0.27], [0.44, 0.02, 0.22, -0.27], [0.02, 0.56, 0.01, 0], [0.02, 0.56, 0.43, 0]].forEach(([w, h, x, y]) => caja(w, h, 0.012, 0x00843D, x, y, 0, PUERTA_GAB));
+plano(0.28, 0.28, SENAL_DEA, 0, 0.52, 0.004, GAB, { basico: true });
+const rotG = letrero('DESFIBRILADOR (DEA)', 0.44, 0.07, VERDE); rotG.position.set(0, 0.315, 0.25); GAB.add(rotG);
+
+// ------------------------------------------------------------------ el DEA
+// (19/12/2026) Cuerpo redondeado, panel con los tres pasos (encender, parches, descarga), botones con relieve y la
+// tapa del compartimento de los parches, que se ABRE. Del tamaño de uno real: unos 30 × 24 × 11 cm.
+function redondeado(w, h, d, r) { const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
+  s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
+  const g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.01, bevelSegments: 3, curveSegments: 6 }); g.translate(0, 0, -d / 2); return g; }
+const PANEL_DEA = lienzo(512, 400, (g, w, h) => {
+  g.fillStyle = '#2E3439'; g.beginPath(); g.roundRect(0, 0, w, h, 36); g.fill();
+  g.fillStyle = '#fff'; g.font = '900 60px Arial'; g.fillText('DEA', 26, 78); corazon(g, 446, 56, 74, '#E53935', '#FFD54F');
+  g.fillStyle = '#0F2A2E'; g.beginPath(); g.roundRect(150, 26, 214, 66, 10); g.fill(); g.fillStyle = '#4DD0C8'; g.font = '700 30px Arial'; g.textAlign = 'center'; g.fillText('LISTO', 257, 70);
+  g.fillStyle = '#2E7D32'; g.beginPath(); g.arc(96, 250, 62, 0, 7); g.fill();            // 1 · encender
+  g.strokeStyle = '#fff'; g.lineWidth = 10; g.lineCap = 'round'; g.beginPath(); g.arc(96, 254, 30, -1.1, 4.25); g.stroke(); g.beginPath(); g.moveTo(96, 214); g.lineTo(96, 250); g.stroke();
+  g.fillStyle = '#C9D2D8'; g.beginPath(); g.ellipse(256, 196, 18, 20, 0, 0, 7); g.fill(); g.beginPath(); g.roundRect(214, 218, 84, 92, 18); g.fill();   // 2 · parches
+  g.fillStyle = '#fff'; g.fillRect(222, 228, 28, 22); g.fillRect(268, 262, 22, 30);
+  g.fillStyle = '#EF6C00'; g.beginPath(); g.arc(416, 250, 62, 0, 7); g.fill();   // 3 · descarga
+  g.fillStyle = '#fff'; g.beginPath(); [[0.06, -0.46], [-0.14, 0.03], [-0.01, 0.03], [-0.08, 0.44], [0.15, -0.08], [0.02, -0.08]].forEach(([a, b], i) => g[i ? 'lineTo' : 'moveTo'](416 + a * 90, 252 + b * 90)); g.closePath(); g.fill();
+  g.font = '800 25px Arial'; [[96, 'ENCENDER'], [256, 'PARCHES'], [416, 'DESCARGA']].forEach(([x, t]) => g.fillText(t, x, 360));
+  g.font = '900 30px Arial'; [[30, '1'], [190, '2'], [350, '3']].forEach(([x, t]) => g.fillText(t, x, 196)); });
+const DEA_CASA = [-3.4, 1.105, -4.31], DEA_JUNTO = [0.55, 0.12, 0.62];
+const DEA = new THREE.Group(); DEA.position.set(...DEA_CASA); scene.add(DEA);
+DEA.add(new THREE.Mesh(redondeado(0.28, 0.22, 0.09, 0.035), M(0xF6B800, { roughness: 0.42 })));
+plano(0.25, 0.195, PANEL_DEA, 0, 0, 0.0556, DEA, { rugoso: 0.35 });
+[-0.078, 0.078].forEach(x => { const a = new THREE.Mesh(new THREE.TorusGeometry(0.031, 0.004, 8, 24), M(0x1E2226)); a.position.set(x, -0.024, 0.057); DEA.add(a); });
+const TAPA = new THREE.Group(); TAPA.position.set(0, 0.12, -0.05); DEA.add(TAPA);   // bisagra atrás: se abre hacia arriba
+caja(0.26, 0.014, 0.1, 0x3A4047, 0, 0.007, 0.05, TAPA); caja(0.06, 0.016, 0.012, 0xF6B800, 0, 0.008, 0.1, TAPA);
+const sombraDEA = sombra(0.42, 0.24, 0, 0, 0.5, DEA); sombraDEA.position.y = -0.117;
+tocable(DEA, 'dea', 0.42);
+
+// Los DOS parches vienen DENTRO del DEA (24/11/2026), bajo la tapa, y aparecen al abrirlo (paso 8). Cada uno trae
+// dibujado SU sitio, como los de verdad (en el dibujo, la derecha de la persona queda a la izquierda).
+const DIBUJO = der => lienzo(160, 128, (g, w, h) => { g.fillStyle = '#F7F9FA'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#C9D2D8'; g.beginPath(); g.ellipse(w / 2, 22, 16, 18, 0, 0, 7); g.fill(); g.beginPath(); g.roundRect(w / 2 - 44, 40, 88, 84, 18); g.fill();
+  g.fillStyle = '#E53935'; if (der) g.fillRect(w / 2 - 38, 48, 28, 22); else g.fillRect(w / 2 + 20, 76, 22, 30);
+  g.strokeStyle = '#90A4AE'; g.lineWidth = 4; g.strokeRect(2, 2, w - 4, h - 4); });
+const parche = (x, tipo, der) => { const g = new THREE.Group(); g.position.set(x, 0.127, 0); g.visible = false; DEA.add(g);
+  caja(0.12, 0.01, 0.095, 0xECEFF1, 0, 0, 0, g); plano(0.115, 0.09, DIBUJO(der), 0, 0.0052, 0, g, { rx: -Math.PI / 2, rugoso: 0.8 });
+  tocable(g, tipo, 0.26); return g; };
+const PAR_D = parche(0.07, 'parche_d', true);    // bajo la clavícula derecha
+const PAR_I = parche(-0.07, 'parche_i', false);  // costado izquierdo, bajo la axila
+// cable de cada parche al DEA (se recalcula solo mientras el parche se ve)
+const N_C = 14, cables = [PAR_D, PAR_I].map(p => { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array((N_C + 1) * 3), 3));
+  const l = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0x263238 })); l.frustumCulled = false; l.visible = false; scene.add(l); return { p, l }; });
+const cA = new THREE.Vector3(), cB = new THREE.Vector3(), cM = new THREE.Vector3(), cT = new THREE.Vector3(), curva = new THREE.QuadraticBezierCurve3(cA, cM, cB);
+W.cuadro.push(() => { sombraDEA.visible = !manos.enMano(DEA);
+  cables.forEach(({ p, l }) => { l.visible = p.visible; if (!p.visible) return;
+    DEA.localToWorld(cA.set(0, 0.1, -0.06)); p.getWorldPosition(cB); cM.addVectors(cA, cB).multiplyScalar(0.5); cM.y = Math.max(0.02, cM.y - 0.12);
+    const pos = l.geometry.attributes.position; for (let i = 0; i <= N_C; i++) { curva.getPoint(i / N_C, cT); pos.setXYZ(i, cT.x, cT.y, cT.z); } pos.needsUpdate = true; }); });
+// aros azules sobre el pecho: adonde va cada parche (también se pueden apuntar o tocar)
+const marcaDest = (p, tipo) => { const m = new THREE.Mesh(new THREE.RingGeometry(0.05, 0.068, 28), M(0x1565C0));
+  m.rotation.x = -Math.PI / 2; m.position.set(p[0], p[1] + 0.004, p[2]); m.material.transparent = true; m.material.opacity = 0.85;
+  m.userData.sinSombra = true; m.visible = false; scene.add(m); m.userData.tipo = tipo;
+  // zona para apuntar: alta (sobresale del cuerpo) para que el rayo que llega de lado no choque antes con la persona
+  const z = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.24, 0.42), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+  z.position.z = 0.14; z.userData = { tipo, ref: m }; m.add(z); return m; };
+const MK_D = marcaDest(DEST_D, 'aro_d'), MK_I = marcaDest(DEST_I, 'aro_i');
+MK_I.rotation.y = 0.45;   // el costado está inclinado
+
+// ------------------------------------------------------------------ manos
+const manos = Manos.activar(W);
+manos.agarrable(DEA, { r: R_AGARRE, pose: POSE_DEA });
+manos.agarrable(PAR_D, { r: R_AGARRE, pose: POSE_PARCHE });
+manos.agarrable(PAR_I, { r: R_AGARRE, pose: POSE_PARCHE });
+
+const vO = new THREE.Vector3();
+const xz = (v, p) => Math.hypot(v.x - p[0], v.z - p[2]);
+// En el VISOR: cuando la pieza que traes cumple `cerca(posición)`, se coloca sola. Se mide sobre el piso (x, z) con
+// una altura máxima generosa: la persona está en el suelo y antes había que bajar la pieza hasta el piso.
+// En PANTALLA se coloca tocando el destino: la pieza cuelga de la cámara y se colocaría al moverse sin querer.
+function alLlevar(obj, cerca, fn) {
+  let hecho = false;
+  W.cuadro.push(() => {
+    if (hecho || !renderer.xr.isPresenting || !manos.enMano(obj)) return;
+    obj.getWorldPosition(vO); if (!cerca(vO)) return;
+    hecho = true; fn();
+  });
+}
+const junto = v => v.y < 1.7 && Math.abs(v.x) < 1.0 && v.z > -1.5 && v.z < 1.1;   // a un brazo de la persona, a cualquier altura
+// La MANO desnuda sobre uno de los tres puntos del pecho, 0.35 s (así no cuenta pasar por encima sin querer).
+// fn(tipo) devuelve true si ya terminó; si fue un error, hay que retirar la mano para intentar otra vez.
+function manoAlPecho(fn) {
+  let hecho = false; const est = [{}, {}];
+  W.cuadro.push(() => {
+    if (hecho || !renderer.xr.isPresenting) return;
+    for (const i of [0, 1]) {
+      const c = renderer.xr.getController(i), e = est[i]; c.getWorldPosition(vO);
+      const p = vO.y < 0.65 ? PUNTOS.find(([q]) => xz(vO, [q.position.x, 0, q.position.z]) < 0.085) : null;
+      if (e.usado) { if (!p) e.usado = false; continue; }
+      if (!p) { e.p = null; continue; }
+      if (e.p !== p) { e.p = p; e.t = performance.now(); continue; }
+      if (performance.now() - e.t < 350) continue;
+      if (fn(p[1])) { hecho = true; return; } e.usado = true; e.p = null;
+    }
+  });
+}
+let guiada = true;
+const setModo = sel => { if (sel === 'evaluacion') { guiada = false; W.resaltar = () => { }; } };
+const verAro = (a, si) => { a.visible = si && guiada; W.resaltar(si ? [a.userData.aro] : []); };
+const estado = { dea: false, parches: 0 };
+
+function dejarDEA() { manos.soltar(DEA, scene); DEA.position.set(...DEA_JUNTO); DEA.rotation.set(0, Math.PI / 4, 0); }
+// Devuelve a su sitio lo que se traiga en la mano. Con algo en la mano el gatillo apunta al panel, así que el botón
+// sirve también en el visor (con mandos y con manos libres).
+function soltarEnSuSitio() {
+  const g = manos.activa(); if (!g) return W.toast('info', 'No traes nada en la mano.');
+  if (g === DEA && estado.dea) dejarDEA(); else manos.soltar(g);   // sin destino, manos.js lo regresa a donde nació
+  W.toast('ok', 'Lo dejaste en su sitio. Vuelve a intentarlo.');
+}
+const BOTON_SOLTAR = ['✋ Soltar lo que traigo', () => soltarEnSuSitio(), 'sec'];
+function abrirDEA() {   // tapa arriba, parches a la vista y pecho descubierto (los parches van sobre la piel)
+  W.animar(500, k => { TAPA.rotation.x = -1.9 * k; }); PAR_D.visible = PAR_I.visible = true;
+  const ropa = TORSO.material, c0 = ropa.color.clone(), c1 = new THREE.Color(PIEL); W.animar(600, k => ropa.color.lerpColors(c0, c1, k)); }
+
+// ------------------------------------------------------------------ RCP de verdad (26/11/2026)
+// El paso de antes solo DECIDE cómo se comprime; aquí se COMPRIME: 30 compresiones al ritmo de 100 a 120 por minuto
+// y 2 ventilaciones de 1 segundo. El criterio y las citas son los que ya estaban verificados en el mundo de preguntas
+// (mundos/hospital/rcp_dea, 14/10/2026): AHA 2025, Parte 7 → 30:2, 5-6 cm, reexpansión y 1 s por ventilación.
+// En el VISOR se hace con el cuerpo: las manos bajan y suben sobre el pecho, y una mano a la cabeza ventila. Los
+// botones del panel siguen ahí (es lo que se usa en pantalla y lo que salva si el gesto no se detecta).
+// (19/12/2026) La compresión se cuenta por el MOVIMIENTO (bajar 4 cm y volver a subir), no por alturas fijas pegadas
+// al piso, y las dos manos juntas cuentan UNA (antes cada mano contaba la suya y el ritmo salía al doble).
+const N_COMP = 30, N_VENT = 2;
+function pasoRCP() {
+  const base = 'Comprime <b>30 veces</b> en el punto del pecho, de <b>100 a 120 por minuto</b>, dejando que el pecho vuelva a subir. ' +
+    'Después, abre la vía aérea y da <b>2 ventilaciones</b> de 1 segundo.<br>' +
+    '<small>En el visor: hínchate junto a la persona y baja y sube las manos sobre el punto verde; para ventilar, lleva una mano a la cabeza. En pantalla, con los botones.</small>';
+  let t = [], v = 0, fRit = 0, fin = false, ocupado = false, tUlt = 0;
+  const est = [{ alto: -1 }, { alto: -1 }], enCab = [false, false];
+  const marcador = () => {
+    const u = t.slice(-6).map((x, i, a) => (i ? x - a[i - 1] : 0)).slice(1);
+    const f = u.length ? Math.round(60000 / (u.reduce((a, b) => a + b, 0) / u.length)) : 0;
+    W.$('pTxt').innerHTML = base +
+      `<div style="display:flex;gap:10px;align-items:center;margin-top:6px"><b style="font-size:1.6rem;color:#0E3A6B">${t.length}/${N_COMP}</b>` +
+      `<span>compresiones${f ? ` · ritmo <b style="color:${f >= 100 && f <= 120 ? '#2E7D32' : '#C62828'}">${f}/min</b>` : ''}</span></div>` +
+      `<div>Ventilaciones: <b>${v}/${N_VENT}</b></div>`;
+  };
+  const comprimir = () => {
+    if (fin || ocupado || t.length >= N_COMP) return;
+    t.push(performance.now()); W.efecto('compresion');
+    TORSO.scale.z = Z_TORSO * 0.8; setTimeout(() => { TORSO.scale.z = Z_TORSO; }, 150);
+    if (t.length === N_COMP) {
+      const u = t.slice(1).map((x, i) => x - t[i]), f = Math.round(60000 / (u.reduce((a, b) => a + b, 0) / u.length));
+      if (f < 95 || f > 125) {
+        W.mal(`Tu ritmo promedio fue de ${f} por minuto y debe ser de 100 a 120: ${f < 100 ? 'más rápido' : 'más lento'}. Repite las ${N_COMP} compresiones.`, F.cal);
+        t = []; marcador(); return;
+      }
+      fRit = f; CAB_G.rotation.x = -0.4;   // vía aérea abierta: cabeza atrás, mentón arriba
+      W.toast('ok', `${N_COMP} compresiones a ${f} por minuto. Ahora ${N_VENT} ventilaciones de 1 segundo.`, F.vent);
+      verAro(HALO_C, true); W.botones([['🌬️ Ventilar (1 segundo)', ventilar]]);
+    }
+    marcador();
+  };
+  async function ventilar() {
+    if (fin || ocupado || t.length < N_COMP || v >= N_VENT) return;
+    ocupado = true;
+    await W.animar(1000, k => { TORSO.scale.z = Z_TORSO * (1 + 0.16 * Math.sin(k * Math.PI)); });
+    TORSO.scale.z = Z_TORSO; v++; ocupado = false; marcador();
+    if (v < N_VENT) return;
+    fin = true; CAB_G.rotation.x = 0; verAro(HALO_C, false); W.botones([]);
+    W.bien(`Ciclo 30:2 completo: ${N_COMP} compresiones a ${fRit} por minuto y ${N_VENT} ventilaciones de 1 segundo.`, F.vent);
+    W.siguiente();
+  }
+  return { titulo: '6 · Da RCP: 30 compresiones y 2 ventilaciones', puntos: 10, fuente: `${F.cal}; ${F.vent}`, texto: base,
+    iniciar() {
+      t = []; v = 0; fin = false; CAB_G.rotation.x = 0; W.irVista(3); W.resaltar([P_BIEN]);
+      marcador(); W.botones([['💓 Comprimir', comprimir]]);
+      W.cuadro.push(() => {
+        if (fin || !renderer.xr.isPresenting) return;
+        const ahora = performance.now();
+        for (const i of [0, 1]) {
+          const c = renderer.xr.getController(i), e = est[i]; c.getWorldPosition(vO);
+          if (t.length < N_COMP) {   // compresiones: la mano baja 4 cm sobre el pecho y vuelve a subir
+            if (xz(vO, PECHO) > 0.28 || vO.y > PECHO[1] + 0.5) { e.alto = -1; e.abajo = false; continue; }
+            if (!e.abajo) { e.alto = Math.max(e.alto, vO.y);
+              if (vO.y < e.alto - 0.04) { e.abajo = true; e.bajo = vO.y; if (ahora - tUlt > 280) { tUlt = ahora; comprimir(); } } }
+            else { e.bajo = Math.min(e.bajo, vO.y); if (vO.y > e.bajo + 0.025) { e.abajo = false; e.alto = vO.y; } }
+          } else {                   // ventilaciones: una mano llega a la cabeza
+            const cerca = xz(vO, CAB) < 0.25 && vO.y < 0.75;
+            if (cerca && !enCab[i]) { enCab[i] = true; ventilar(); } else if (!cerca) enCab[i] = false;
+          }
+        }
+      });
+    },
+    tocar(o) { const tp = o.userData.tipo || ''; if (tp === 'victima' || tp.startsWith('p_')) (t.length < N_COMP ? comprimir() : ventilar()); } };
+}
+
+// ------------------------------------------------------------------ pasos
+function pasos() {
+  return [
+    intro(W, `<h2>⛑️ Atiendo a la persona</h2>
+      <p>Una persona se desploma en la oficina. Tú eres quien está más cerca.</p>
+      <p><b>En el visor:</b> acerca la mano a lo que quieras tomar y aprieta el <b>gatillo</b> o el botón lateral
+      (con manos libres, <b>pellizca</b>). Con algo en la mano, el gatillo sirve para <b>apuntar</b>: a la persona o al
+      aro donde va la pieza, y al panel (<b>✋ Soltar lo que traigo</b>). Para comprimir, <b>hínchate</b> y baja y sube
+      las manos sobre el pecho; para ventilar, lleva una mano a la cabeza.</p>
+      <p><b>En pantalla:</b> toca para tomar y vuelve a tocar donde va; para la RCP, usa los botones del panel.</p>
+      <p>No existe una NOM mexicana exclusiva de primeros auxilios: esto se enseña con las guías
+      <b>AHA 2025</b> e <b>IFRC 2025</b>, que son las que cita cada paso.</p>`, FIC),
+
+    { titulo: '1 · Antes de acercarte', texto: 'Lo primero no es la víctima.', fuente: F.seg,
+      iniciar() { W.irVista(0);
+        decidir(W, '¿Qué haces ANTES de acercarte a la persona?', [
+          { t: 'Compruebo que la escena sea segura para mí y para los demás', ok: true, fb: 'Si te lesionas, dejas de poder ayudar y aumentas el número de víctimas.', f: F.seg },
+          { t: 'Corro a ver qué tiene: cada segundo cuenta', ok: false, crit: true, fb: 'Sí cuentan los segundos, pero entrar a una escena insegura convierte al auxiliador en la segunda víctima.', f: F.seg },
+          { t: 'Busco primero a alguien con más experiencia', ok: false, fb: 'Se pide ayuda, pero sin dejar de actuar: tú ya estás ahí.', f: F.act },
+        ], () => W.siguiente()); } },
+
+    { titulo: '2 · ¿Responde? ¿Respira?', texto: 'Toca a la persona para comprobarlo. Son <b>10 segundos como máximo</b>: no más.',
+      fuente: F.eval,
+      iniciar() { W.irVista(0); verAro(HALO_V, true); },
+      tocar(o) { if (o.userData.tipo !== 'victima' && !(o.userData.tipo || '').startsWith('p_')) return W.toast('info', 'Comprueba primero a la persona.');
+        verAro(HALO_V, false);
+        W.bien('No responde y no respira con normalidad: para quien da primeros auxilios, eso es un paro cardiaco.', F.eval);
+        W.siguiente(); } },
+
+    { titulo: '3 · Pide ayuda', texto: 'Activa los servicios de emergencia y que alguien traiga el DEA. Toca el <b>teléfono</b> del escritorio.',
+      fuente: F.act,
+      iniciar() { W.irVista(4); W.resaltar([tel]); },
+      tocar(o) { if (o.userData.tipo !== 'telefono') return W.toast('info', 'Activa las emergencias desde el teléfono.');
+        W.resaltar([]); W.globo('Van en camino', tel, 2400, 0.5);
+        W.bien('Emergencias activadas y alguien va por el DEA. Ahora empiezas tú: no esperes al DEA para comprimir.', F.act);
+        W.siguiente(); } },
+
+    { titulo: '4 · Dónde van tus manos', fuente: F.mano,
+      texto: 'Lleva la <b>mano</b> al punto donde se comprime. Hay tres marcados; solo uno es el correcto.<br><small>En el visor: agáchate y deja la mano sobre el punto, o apúntale y aprieta el gatillo.</small>',
+      iniciar() { W.irVista(1); verPuntos(true); W.resaltar([P_BIEN, P_ESTOMAGO, P_COSTILLA]);
+        manoAlPecho(t => this.poner(t)); },
+      poner(t) {
+        if (this._listo) return true;
+        if (t === 'p_estomago') { W.mal('Ahí está la boca del estómago. Comprimir ahí no bombea sangre y puede dañar el hígado o provocar vómito.', F.mano, true); return false; }
+        if (t === 'p_costilla') { W.mal('Estás sobre las costillas, a un lado del esternón. La compresión pierde eficacia y aumenta el riesgo de fractura.', F.mano, true); return false; }
+        this._listo = true; W.resaltar([]); P_BIEN.material.opacity = 0.9;
+        W.bien('Correcto: el talón de la mano en la mitad inferior del esternón, al centro del pecho.', F.mano);
+        W.siguiente(); return true; },
+      tocar(o) { const t = o.userData.tipo; if (t && t.startsWith('p_')) this.poner(t); } },
+
+    { titulo: '5 · Cómo se comprime', texto: 'Ya con las manos en su sitio, decide cómo.', fuente: F.cal,
+      iniciar() { decidir(W, '¿A qué ritmo y profundidad comprimes en una persona adulta?', [
+          { t: 'De 100 a 120 por minuto, de 5 a 6 cm, dejando que el pecho vuelva a subir del todo', ok: true, fb: 'Y lo que más se olvida es dejar que el pecho se reexpanda: si no sube, el corazón no se vuelve a llenar.', f: F.cal },
+          { t: 'Lo más rápido y fuerte que pueda', ok: false, fb: 'Más rápido no es mejor: por encima de 120 no da tiempo a que el corazón se llene.', f: F.cal },
+          { t: 'Unas 60 por minuto, suave para no lastimar', ok: false, crit: true, fb: 'Demasiado lento y superficial no hace circular la sangre. El daño por no comprimir es mayor que el de una costilla rota.', f: F.cal },
+        ], () => W.siguiente()); } },
+
+    pasoRCP(),
+
+    { titulo: '7 · Trae el DEA', fuente: F.dea,
+      texto: 'Ya llegó el DEA al <b>gabinete verde</b> de la pared. <b>Tómalo y llévalo junto a la persona.</b><br><small>En el visor: toma el aparato con el gatillo y camina hasta la persona; se coloca solo al llegar a su lado (o apúntale a la persona y aprieta el gatillo).</small>',
+      iniciar() { W.irVista(2); verPuntos(false); W.resaltar([DEA]); W.botones([BOTON_SOLTAR]);
+        W.animar(700, k => { PUERTA_GAB.rotation.y = -1.9 * k; });   // se abre la puerta del gabinete
+        alLlevar(DEA, junto, () => this.traer()); },
+      traer() { if (this._listo) return; this._listo = true;
+        dejarDEA(); estado.dea = true; W.resaltar([]);
+        W.bien('DEA junto a la persona. En cuanto esté encendido, hay que seguir lo que va diciendo.', F.dea);
+        W.siguiente(); },
+      tocar(o) { const t = o.userData.tipo || '';
+        if (t === 'dea' && !manos.enMano(DEA)) { manos.tomar(DEA); return W.toast('ok', 'DEA en la mano: llévalo junto a la persona.'); }
+        if ((t === 'victima' || t.startsWith('p_')) && manos.enMano(DEA)) return this.traer();
+        if (t === 'victima') W.toast('info', 'Primero ve por el DEA al gabinete verde.'); } },
+
+    { titulo: '8 · Saca los parches del DEA y colócalos', puntos: 20, fuente: F.dea,
+      texto: 'El DEA ya está abierto y el pecho descubierto: <b>los parches vienen dentro del aparato</b>. Cada uno trae dibujado <b>su</b> sitio, en el pecho desnudo: uno bajo la clavícula derecha y el otro en el costado izquierdo, bajo la axila. Llévalos a los aros azules.<br><small>En el visor: toma un parche y ponlo sobre su aro (se pega solo), o apúntale al aro y aprieta el gatillo.</small>',
+      // El DEA deja de poder agarrarse: está a diez centímetros de los parches y en el visor la mano tomaba el
+      // aparato en vez del parche (26/11/2026, probado con el Quest).
+      iniciar() { W.irVista(3); abrirDEA(); manos.fijar(DEA, true); W.botones([BOTON_SOLTAR]); W.resaltar([PAR_D, PAR_I, MK_D, MK_I]);
+        MK_D.visible = MK_I.visible = true;
+        alLlevar(PAR_D, v => xz(v, DEST_D) < 0.15 && v.y < 0.9, () => this.pegar(PAR_D));
+        alLlevar(PAR_I, v => xz(v, DEST_I) < 0.15 && v.y < 0.9, () => this.pegar(PAR_I));
+        let tAviso = 0;   // en el visor, sobre el aro equivocado: se avisa (sin castigo, solo pasó por ahí)
+        W.cuadro.push(() => { if (estado.parches === 2 || !renderer.xr.isPresenting) return;
+          for (const [g, otro] of [[PAR_D, DEST_I], [PAR_I, DEST_D]]) { if (!manos.enMano(g)) continue; g.getWorldPosition(vO);
+            if (xz(vO, otro) < 0.12 && vO.y < 0.9 && performance.now() - tAviso > 4000) { tAviso = performance.now(); W.toast('info', 'Ese parche no va ahí: mira su dibujo.'); } } }); },
+      puesto: g => !!g.userData.puesto,
+      pegar(g) {
+        if (g.userData.puesto) return; g.userData.puesto = true;
+        const der = g === PAR_D, d = der ? DEST_D : DEST_I;
+        manos.soltar(g, scene); g.position.set(d[0], d[1], d[2]); g.rotation.set(0, Math.PI, der ? 0 : -0.45);
+        g.children.forEach(c => { if (c.userData.ref === g) c.visible = false; });   // ya puesto: su zona no debe tapar el otro aro
+        (der ? MK_D : MK_I).visible = false; estado.parches++;
+        W.bien(der ? 'Parche derecho colocado bajo la clavícula.' : 'Parche izquierdo colocado en el costado, bajo la axila.', F.dea);
+        if (estado.parches === 2) { W.resaltar([]); W.siguiente(); } },
+      tocar(o) { const t = o.userData.tipo || '';
+        if (t === 'parche_d' || t === 'parche_i' || t === 'dea') {   // tomar un parche (apuntar al DEA da el que falte)
+          const g = t === 'parche_d' ? PAR_D : t === 'parche_i' ? PAR_I : [PAR_D, PAR_I].find(x => !this.puesto(x) && !manos.enMano(x));
+          if (!g || this.puesto(g) || manos.enMano(g)) return;
+          manos.tomar(g); return W.toast('ok', 'Parche en la mano: mira su dibujo y llévalo a su aro azul.'); }
+        const g = manos.activa();
+        if (g !== PAR_D && g !== PAR_I) return (t === 'victima' || t.startsWith('p_') || t.startsWith('aro')) && W.toast('info', 'Toma primero un parche del DEA.');
+        if (t === 'aro_d' || t === 'aro_i') {
+          if ((t === 'aro_d') === (g === PAR_D)) return this.pegar(g);
+          return W.mal('Ese no es su sitio: mira el dibujo del parche. El derecho va bajo la clavícula derecha y el izquierdo en el costado, bajo la axila.', F.dea); }
+        if (t === 'victima' || t.startsWith('p_')) W.toast('info', 'Apunta (o toca) el aro azul donde va ese parche.'); } },
+
+    { titulo: '9 · El DEA dice: descarga indicada', texto: 'El aparato ya analizó. Última decisión.', fuente: F.dea,
+      iniciar() { W.irVista(0);
+        decidir(W, 'El DEA indica descarga. ¿Qué haces?', [
+          { t: 'Aviso en voz alta, compruebo que nadie toque a la persona, aprieto el botón y reanudo las compresiones enseguida', ok: true, fb: 'Y se sigue dos minutos antes de que el DEA vuelva a analizar.', f: F.dea },
+          { t: 'Aprieto el botón de inmediato para no perder tiempo', ok: false, crit: true, fb: 'Sin apartar a todos, la descarga puede alcanzar a quien esté tocando a la persona.', f: F.dea },
+          { t: 'Espero a que llegue la ambulancia para que lo hagan ellos', ok: false, crit: true, fb: 'Cada minuto sin desfibrilar reduce mucho la probabilidad de sobrevivir. El DEA está hecho para que lo use cualquiera.', f: F.dea },
+        ], () => W.siguiente()); } },
+
+    { titulo: 'Caso terminado', texto: 'Revisa lo que hiciste.', sinPuntos: true,
+      iniciar() { W.resaltar([]);
+        W.aviso(`<h2>⛑️ Celda terminada</h2>
+          <p>Comprobaste la escena, reconociste el paro, activaste emergencias, pusiste <b>la mano en la mitad
+          inferior del esternón</b>, diste un ciclo completo de <b>30 compresiones y 2 ventilaciones</b>, trajiste el DEA
+          y sacaste de dentro <b>los dos parches</b> para ponerlos en su sitio.</p>
+          <p>Después de la descarga se <b>reanudan las compresiones enseguida</b> y se sigue en ciclos de 30:2 durante
+          dos minutos, hasta que el DEA vuelva a analizar o llegue la ambulancia.</p>
+          <p>Lo que más se falla en la realidad es justo lo que aquí hiciste con la mano: comprimir demasiado abajo,
+          sobre la boca del estómago, y no dejar que el pecho vuelva a subir entre compresión y compresión.</p>
+          <p class="ficticio">${FIC} Guías AHA 2025 e IFRC 2025. No existe una NOM mexicana exclusiva de primeros
+          auxilios; la LFT obliga a tener material de curación y personal adiestrado.</p>`, () => W.siguiente(), 'Ver resultado'); } },
+  ];
+}
+
+W.inicio([{ id: 'practica', txt: '🧑‍🏫 <b>Práctica guiada:</b> el panel resalta en azul lo que toca' },
+  { id: 'evaluacion', txt: '📝 <b>Evaluación:</b> sin ayudas en pantalla; tú decides qué hacer' }],
+  sel => { setModo(sel); return pasos(); },
+  'Documento interno de capacitación: no es un DC-3 ni una certificación oficial. Basado en las guías AHA 2025 (Parte 7) e IFRC 2025. No existe una NOM mexicana exclusiva de primeros auxilios. Escena y personas ficticias. ' +
+  'Esta celda está hecha para el Meta Quest 3S: ábrela en el navegador del visor y entra con 🥽 VR.');
+
+W.activarXR({ inicio: [0, 1.3], piso, entorno: entorno.children });
+
+if (location.search.includes('qa')) window.__qa = { W, V, DEA, PAR_D, PAR_I, P_BIEN, P_ESTOMAGO, P_COSTILLA, MK_D, MK_I, DEST_D, DEST_I, PECHO, CAB,
+  manos, estado, cuerpo, TORSO, tocar: W.tocar, qa: W.qa };
+</script>
+</body>
+</html>

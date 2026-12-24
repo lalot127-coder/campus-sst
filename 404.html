@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Página no encontrada · Campus de Simulación SST</title>
+<!-- (22/12/2026) Con este archivo en la raíz, Cloudflare Pages contesta 404 cuando algo no existe. Sin él contestaba la
+     portada con código 200 y las puertas rotas no se veían. Enlaces absolutos: esta página se muestra en cualquier carpeta. -->
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#F4F7FB;color:#1B2633;
+font-family:Arial,Helvetica,sans-serif;line-height:1.5;text-align:center;padding:20px;box-sizing:border-box}
+main{background:#fff;border-radius:18px;padding:28px 24px;max-width:460px;box-shadow:0 4px 18px rgba(31,78,121,.14)}
+h1{color:#1F4E79;font-size:1.4rem;margin:0 0 8px}a{display:inline-block;margin-top:14px;background:#1F4E79;color:#fff;
+text-decoration:none;font-weight:700;border-radius:12px;padding:12px 20px}
+</style>
+</head>
+<body>
+<main>
+<h1>Esta página no existe</h1>
+<p>La dirección está mal escrita o el contenido cambió de lugar.</p>
+<a id="ir" href="/">Ir al Campus de Simulación SST</a>
+</main>
+<script>
+// En GitHub Pages el campus vive en /campus-sst/; en Cloudflare, en la raíz.
+if (/github\.io$/.test(location.hostname)) document.getElementById('ir').href = '/campus-sst/';
+</script>
+</body>
+</html>

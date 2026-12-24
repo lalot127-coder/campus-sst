@@ -1,0 +1,870 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Campus de Simulación SST</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0E3A6B"><link rel="icon" href="recursos/icono_192.png">
+<script>// app instalable (APK del Meta Quest / "Agregar a inicio"): copia local en https; nunca en la red local ni en esta computadora
+if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { }));</script>
+<style>
+:root{--navy:#0E3A6B;--azul:#154F90;--cian:#3FA7C6;--cielo:#8CCDE0;--hielo:#E8F5F9;--texto:#1B2633;--tenue:#5B6B7C}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;font-family:Calibri,"Segoe UI",system-ui,sans-serif;background:#cfe3ee;color:var(--texto);-webkit-user-select:none;user-select:none}
+canvas{display:block;touch-action:none}
+#barra{position:fixed;top:0;left:0;right:0;display:flex;gap:8px;align-items:center;padding:7px 10px;background:rgba(14,58,107,.95);color:#fff;z-index:6}
+#barra .logos{display:flex;gap:5px}#barra .logos img{height:38px;border-radius:7px;background:#fff;padding:2px}
+#barra b{font-size:1.02rem;line-height:1.1}#barra small{display:block;color:var(--cielo);font-size:.76rem}
+#barra .der{margin-left:auto;display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+button{font-family:inherit;cursor:pointer}.sec{background:var(--hielo);color:var(--navy);border:0;border-radius:11px;padding:7px 10px;font-size:.92rem;font-weight:700;white-space:nowrap}
+.sec.rojo{background:#C62828;color:#fff}.sec.verde{background:#2E7D32;color:#fff}
+.etq{position:fixed;left:0;top:0;transform:translate(-50%,-100%);z-index:4;pointer-events:auto;text-align:center;cursor:pointer;white-space:nowrap}
+.etq.edif{background:#fff;color:var(--navy);border-radius:999px;padding:6px 13px;font-weight:900;font-size:1.05rem;letter-spacing:.2px;box-shadow:0 4px 14px rgba(14,58,107,.3);border:3px solid var(--c,#154F90)}
+.etq.jug{pointer-events:none;background:rgba(14,58,107,.92);color:#fff;border-radius:999px;padding:3px 10px;font-size:.88rem;font-weight:900}
+.etq.puerta{white-space:normal;width:var(--w,110px);background:#fff;border-radius:12px;padding:6px 6px 7px;box-shadow:0 4px 14px rgba(14,58,107,.3);border:3px solid var(--azul);font-size:var(--fs,.95rem);line-height:1.15;color:#0A2240;font-weight:900;font-family:Arial,Helvetica,sans-serif}
+.etq.puerta .i{font-size:1.5em;display:block;line-height:1.1}.etq.puerta .t{display:block;margin-top:3px;font-size:.76em;font-weight:900;border-radius:999px;padding:1px 6px;color:#fff;background:var(--azul)}
+.etq.puerta.juego{border-color:var(--cian)}.etq.puerta.juego .t{background:var(--cian)}
+.etq.puerta.pronto{opacity:.6;border-color:#9AA9B8}.etq.puerta.pronto .t{background:#9AA9B8}
+.etq.puerta.candado{border-color:#E0A82E;background:#FFFBEF}.etq.puerta.candado .t{background:#B7791F}
+#dentro{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:6;display:none;flex-direction:column;align-items:center;gap:6px;width:min(560px,calc(100vw - 20px))}
+#dentro .tit{background:rgba(255,255,255,.96);color:var(--navy);border-radius:14px;padding:8px 14px;font-weight:800;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.15);width:100%}
+#dentro .tit small{display:block;color:var(--tenue);font-weight:600}
+#dentro .fila{display:flex;gap:6px;width:100%}
+#bSalirEdif{flex:1;background:#C62828;color:#fff;border:0;border-radius:14px;padding:13px 16px;font-size:1.05rem;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+#bCompEdif{background:#fff;color:var(--navy);border:0;border-radius:14px;padding:13px 14px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+#ayuda{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:5;background:rgba(255,255,255,.96);border-radius:14px;padding:10px 16px;box-shadow:0 4px 14px rgba(0,0,0,.15);color:var(--navy);font-weight:700;text-align:center;width:min(560px,calc(100vw - 24px))}
+#ayuda small{display:block;color:var(--tenue);font-weight:500}
+/* celular: la ayuda y el recuadro del edificio se recorren a la izquierda para no quedar debajo del botón 🔊 (abajo a la derecha) */
+@media (max-width:700px){#ayuda{left:12px;transform:none;width:calc(100vw - 82px)}#dentro{left:10px;transform:none;width:calc(100vw - 78px)}}
+#chat{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:8;background:#fff;border-radius:16px;box-shadow:0 8px 26px rgba(0,0,0,.3);padding:10px;width:min(460px,94vw);display:none}
+#chat .emos{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}#chat .emos button{font-size:1.45rem;border:0;background:#EEF5F8;border-radius:10px;width:42px;height:42px;cursor:pointer}
+#chat form{display:flex;gap:6px}#chat input{flex:1;font:700 1rem Arial,sans-serif;padding:9px 10px;border:2px solid #8CCDE0;border-radius:10px}
+#chat .hist{max-height:110px;overflow:auto;font:700 .82rem Arial,sans-serif;color:#2F3E4E;margin-bottom:6px}#chat .hist b{color:#0E3A6B}
+#bChat{display:none}
+#aviso{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:var(--azul);color:#fff;padding:10px 16px;border-radius:14px;z-index:7;display:none;max-width:92vw;text-align:center}
+#fundido{position:fixed;inset:0;background:#0E3A6B;opacity:0;pointer-events:none;transition:opacity .45s;z-index:9}
+.modal{position:fixed;inset:0;background:rgba(14,58,107,.72);display:none;align-items:center;justify-content:center;z-index:20;padding:14px}
+.caja{background:#fff;border-radius:18px;padding:18px;max-width:560px;width:100%;max-height:92vh;overflow:auto;color:var(--texto);-webkit-user-select:text;user-select:text}
+.caja h2{margin:.1rem 0 .4rem;color:var(--navy)}.caja .fuente{font-size:.86rem;color:var(--tenue);font-style:italic}
+.caja img.senal{width:150px;display:block;margin:6px auto}.prim{background:var(--azul);color:#fff;border:0;border-radius:12px;padding:11px 18px;font-size:1.02rem;font-weight:800}
+/* pantalla de inicio */
+#inicio{position:fixed;inset:0;z-index:30;background:linear-gradient(160deg,#0E3A6B,#154F90 55%,#3FA7C6);display:none;overflow:auto;padding:14px}
+#inicio .marco{max-width:980px;margin:0 auto;background:#fff;border-radius:22px;padding:18px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+#inicio .logos{display:flex;gap:10px;align-items:center;flex-wrap:wrap}#inicio .logos img{height:64px;border-radius:10px}
+#inicio h1{color:var(--navy);margin:.4rem 0 .2rem;font-size:1.7rem;line-height:1.1}#inicio p{margin:.3rem 0;color:var(--tenue)}
+#prev{width:100%;height:330px;border-radius:16px;background:linear-gradient(#E8F5F9,#cfe3ee);display:block}
+#inicio .acc{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#inicio .estado{font-size:.88rem;background:var(--hielo);border-radius:10px;padding:8px 10px;margin-top:10px;color:var(--navy)}
+#inicio input[type=text]{font-size:1.05rem;padding:10px;border-radius:10px;border:1px solid var(--cielo);width:100%}
+#editorAv{max-height:none}
+@media (max-width:760px){#inicio .marco{grid-template-columns:1fr}#prev{height:250px}#barra small,.txt{display:none}#barra .logos img{height:32px}.sec{padding:7px 9px}}
+@media (max-width:420px){#barra b{font-size:.9rem}}
+</style>
+<script src="motor/avatar.js"></script>
+<script src="motor/senales.js"></script>
+<script src="motor/compartir.js"></script>
+<script src="motor/acceso.js"></script>
+<script src="motor/sala_en_linea.js"></script>
+<script src="motor/barco.js"></script>
+<script src="motor/sonido.js"></script>
+<script src="motor/realismo.js"></script>
+<script src="motor/vista1a.js"></script>
+<script type="importmap">{"imports":{"three":"./motor/vendor/three/build/three.module.js","three/addons/":"./motor/vendor/three/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="cargando" style="position:fixed;inset:0;z-index:40;background:linear-gradient(160deg,#0E3A6B,#154F90 55%,#3FA7C6);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-family:Calibri,Arial,sans-serif;text-align:center;padding:20px">
+<div style="font-size:2.6rem">🏗️</div><b style="font-size:1.5rem">Cargando el Campus de Simulación SST…</b><small id="cargaTxt">Preparando el mundo 3D</small>
+<button id="cargaRe" style="display:none;font:800 1.1rem Arial;padding:12px 22px;border:0;border-radius:14px;background:#fff;color:#0E3A6B" onclick="location.reload()">↻ Volver a cargar</button></div>
+<script>// (18/10/2026) si el arranque falla o tarda, se ofrece recargar en lugar de quedarse en blanco (Quest/celular)
+(function () { function fallo(m) { var c = document.getElementById('cargando'); if (!c || c.dataset.ok) return; document.getElementById('cargaTxt').textContent = m; document.getElementById('cargaRe').style.display = 'inline-block'; }
+  addEventListener('error', function (e) { fallo('No se pudo cargar una parte del campus (' + (e.message || 'archivo') + '). Revisa tu conexión y vuelve a cargar.'); }, true);
+  setTimeout(function () { fallo('Está tardando más de lo normal. Si no avanza, vuelve a cargar.'); }, 30000); })();</script>
+<div id="barra"><div class="logos"><img src="recursos/logo_cers.png" alt="CERS"></div>
+<div><b>Campus de Simulación SST</b><small>Aprende haciendo · computadora, tablet, celular y visor</small></div>
+<div class="der"><button class="sec" id="bAtras" title="Regresar al lugar anterior">⬅<span class="txt"> Atrás</span></button><button class="sec" id="bReiniciar" title="Volver al inicio del campus">↺<span class="txt"> Inicio</span></button>
+<button class="sec" id="bAvatar" title="Cambiar mi avatar">👤<span class="txt"> Avatar</span></button><button class="sec" id="bJug" title="Jugadores en el campus">👥 <span id="nJug">1</span></button><button class="sec" id="bChat" title="Mensajes y emojis para los demás jugadores">💬<span class="txt"> Chat</span></button>
+<button class="sec" id="bComp" title="Compartir">🔗<span class="txt"> Compartir</span></button><button class="sec" id="bInfo" title="Información, contacto y guía de uso">ℹ️<span class="txt"> Info</span></button><button class="sec" id="bAyuda" title="Ayuda">❔</button><button class="sec rojo" id="bSalir" title="Salir del campus">🚪<span class="txt"> Salir</span></button></div></div>
+<div id="ayuda">Toca el piso para caminar o toca un edificio para entrar<small>También: flechas o W A S D en computadora · arrastra para girar la vista · toca las señales para saber qué significan</small></div>
+<div id="dentro"><div class="tit" id="dTit"></div><div class="fila"><button id="bCompEdif">🔗 Compartir</button><button id="bSalirEdif">⬅ Salir del edificio</button></div></div>
+<div id="etiquetas"></div><div id="aviso"></div><div id="fundido"></div>
+<div class="modal" id="modal"><div class="caja" id="mCont"></div></div>
+<div id="inicio"><div class="marco">
+  <div><div class="logos"><img src="recursos/logo_cers.png" alt="CERS"></div>
+    <h1>Campus de Simulación en Seguridad y Salud en el Trabajo</h1>
+    <p>Elige tu nombre y arma tu avatar. Recorre los edificios: simuladores 3D, biblioteca normativa y cafetería con juegos.</p>
+    <canvas id="prev"></canvas>
+    <div class="acc"><button class="prim" id="bEntrar">Entrar al campus ▶</button><button class="sec" id="bAleatorio">🎲 Avatar al azar</button><button class="sec" id="bCodigo">🔑 Tengo un código</button><button class="sec" id="bInfo2">ℹ️ Información</button></div>
+    <div class="estado" id="accEstado">Revisando tu acceso…</div>
+    <div class="estado" id="mpEstado">Buscando el servidor de aula para jugar en grupo…</div></div>
+  <div id="editorAv"></div>
+</div></div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { FontLoader } from 'three/addons/loaders/FontLoader.js';
+import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
+import { Kit3D } from './motor/kit3d.js';
+import { Props } from './motor/props.js';
+import { Navegacion } from './motor/navegacion.js';
+import { construirInterior } from './motor/interior.js';
+import { construirZonas, HUECOS } from './motor/zonas.js';
+import { crearXR } from './motor/xr_campus.js';
+import { letreroTextura } from './motor/letreros.js';
+document.head.insertAdjacentHTML('beforeend', `<style>${Avatar.CSS}</style>`);
+
+// ============================================================================ CONFIGURACIÓN DEL MUNDO
+// Para agregar un sub-mundo: añadir una entrada en "modulos" del área. tipo: '3d' | 'juego'; estado: 'pronto' si aún no existe.
+// ang = posición del edificio alrededor de la plaza (grados; 0 = entrada al sur). senales = señales del poste de su fachada.
+const AREAS = [
+  { id: 'cafeteria', nombre: 'Cafetería', icono: '☕', color: 0xB8662E, ang: 60, desc: 'Juegos para repasar: memorama, adivina quién, serpientes y escaleras, ruleta', senales: ['salida', 'no_fumar'],
+    modulos: [
+      { titulo: 'Análisis de riesgo del edificio', icono: '🔎', tipo: '3d', url: 'mundos/riesgo/analisis/index.html?e=cafeteria' },
+      { titulo: 'Memorama de señales', icono: '🧩', tipo: 'juego', url: 'mundos/cafeteria/memorama.html' },
+      { titulo: 'Adivina quién: las NOM', icono: '🕵️', tipo: 'juego', url: 'mundos/cafeteria/adivina_nom.html' },
+      { titulo: 'Serpientes y escaleras', icono: '🎲', tipo: 'juego', url: 'mundos/cafeteria/serpientes_escaleras.html' },
+      { titulo: 'Ruleta de preguntas', icono: '🎡', tipo: 'juego', url: 'mundos/cafeteria/ruleta.html' },
+    ] },
+  { id: 'hospital', nombre: 'Hospital', icono: '🏥', color: 0x154F90, ang: 100, desc: 'Movilización de pacientes, higiene de manos, control de infecciones, RPBI y primeros auxilios (RCP, DEA, atragantamiento y hemorragias)', senales: ['salida', 'primeros'],
+    modulos: [
+      { titulo: 'Análisis de riesgo del edificio', icono: '🔎', tipo: '3d', url: 'mundos/riesgo/analisis/index.html?e=hospital' },
+      { titulo: 'Camilleros: traslado seguro', icono: '🛏️', tipo: '3d', url: 'mundos/hospital/camilleros/index.html' },
+      { titulo: 'Los 5 momentos', icono: '🖐️', tipo: '3d', url: 'mundos/hospital/higiene_manos_5momentos/index.html' },
+      { titulo: 'Lavado de manos correcto', icono: '🧼', tipo: '3d', url: 'mundos/hospital/higiene_manos_tecnica/index.html' },
+      { titulo: 'Manos que salvan', icono: '🎮', tipo: 'juego', url: 'mundos/hospital/juegos/juego_higiene_manos.html' },
+      { titulo: '¿Camilla, silla o tabla?', icono: '🎮', tipo: 'juego', url: 'juegos/juego_decision_traslado.html' },
+      { titulo: 'Clasifica el RPBI', icono: '🎮', tipo: 'juego', url: 'juegos/juego_rpbi.html' },
+      { titulo: 'RCP y DEA: adulto y lactante', icono: '💓', tipo: '3d', url: 'mundos/hospital/rcp_dea/index.html' },
+      { titulo: 'Ritmo y profundidad (RCP por edad)', icono: '🎮', tipo: 'juego', url: 'juegos/juego_rcp_ritmo_profundidad.html' },
+      { titulo: 'Atragantamiento y hemorragia', icono: '🚨', tipo: '3d', url: 'mundos/hospital/atragantamiento_hemorragia/index.html' },
+      { titulo: '¡Se está atragantando!', icono: '😮‍💨', tipo: 'juego', url: 'juegos/juego_atragantamiento.html' },
+      { titulo: 'Escape room: Emergencia en la plaza', icono: '🔐', tipo: 'juego', url: 'juegos/juego_escape_room.html' },
+      { titulo: 'Memorama: sí se hace / no se hace', icono: '🧩', tipo: 'juego', url: 'juegos/juego_memorama_si_no.html' },
+      { titulo: 'Maratón de primeros auxilios', icono: '🏁', tipo: 'juego', url: 'juegos/BASE_primeros_auxilios_5h__juego_maraton_equipos.html' },
+      { titulo: '¿Qué lleva mi botiquín?', icono: '🧰', tipo: 'juego', url: 'juegos/juego_botiquin.html' },
+      { titulo: 'RPBI 3D: ruta de recolección', icono: '♻️', tipo: '3d', estado: 'pronto' },
+      { titulo: 'Primeros auxilios: equipo y botiquín', icono: '⛑️', tipo: 'sala', url: 'mundos/modulos/index.html?m=primeros-auxilios', nom: 'NOM-030-STPS-2009 · LFT 504', color: 'verde', senal: 'primeros' },
+      { titulo: 'Radiaciones ionizantes', icono: '☢️', tipo: '3d', estado: 'pendiente', nom: 'NOM-012-STPS', color: 'amarillo' },
+    ] },
+  { id: 'industria', nombre: 'Industria', icono: '🏭', color: 0x5B6B7C, ang: 140, desc: 'Mundos por norma STPS', senales: ['salida', 'casco', 'auditiva'],
+    modulos: [
+      { titulo: 'Riesgo 1: Normativa del análisis', icono: '📜', tipo: '3d', url: 'mundos/industria/riesgo_normativa/index.html' },
+      { titulo: 'Riesgo 2: ¿Es riesgo o no?', icono: '⚠️', tipo: '3d', url: 'mundos/industria/riesgo_es_riesgo/index.html' },
+      { titulo: 'Riesgo 3: Mitigación (controles)', icono: '🛡️', tipo: '3d', url: 'mundos/industria/riesgo_mitigacion/index.html' },
+      { titulo: 'Análisis de riesgo del edificio', icono: '🔎', tipo: '3d', url: 'mundos/riesgo/analisis/index.html?e=industria' },
+      { titulo: '¿Es riesgo o no? (juego)', icono: '🎮', tipo: 'juego', url: 'juegos/juego_riesgo_o_no.html' },
+      { titulo: 'Calcula el riesgo: matriz NOM-031', icono: '🧮', tipo: 'juego', url: 'juegos/juego_matriz_nom031.html' },
+      { titulo: 'Ordena los controles', icono: '🪜', tipo: 'juego', url: 'juegos/juego_ordena_controles.html' },
+      { titulo: '¿Qué método uso?', icono: '🧭', tipo: 'juego', url: 'juegos/juego_que_metodo.html' },
+      { titulo: 'Maratón de análisis de riesgo', icono: '🏁', tipo: 'juego', url: 'juegos/juego_maraton_equipos.html' },
+      { titulo: 'Trabajos en alturas', icono: '🪜', tipo: 'sala', url: 'mundos/modulos/index.html?m=alturas', nom: 'NOM-009-STPS-2011', color: 'amarillo', senal: 'caida' },
+      { titulo: 'Alturas 6: Escalera y plataforma de elevación', icono: '🛗', tipo: '3d', url: 'mundos/industria/alturas_escalera_plataforma/index.html', nom: 'NOM-009-STPS-2011', color: 'azul', senal: 'caida' },
+      { titulo: 'Alturas 7: Autorización por escrito', icono: '📝', tipo: '3d', url: 'mundos/industria/alturas_autorizacion/index.html', nom: 'NOM-009-STPS-2011', color: 'azul', senal: 'informacion' },
+      { titulo: 'Enfermería 1: Consultorio de la planta', icono: '🩺', tipo: '3d', url: 'mundos/industria/consultorio_planta/index.html', nom: 'LFT 504 · RFSST 49-50', color: 'verde', senal: 'primeros' },
+      { titulo: 'Enfermería 2: Normas de salud STPS', icono: '🏭', tipo: '3d', url: 'mundos/industria/normas_salud/index.html', nom: '10 NOM de salud STPS', color: 'azul', senal: 'informacion' },
+      { titulo: 'Química segura · NOM-005-STPS-2025', icono: '🧪', tipo: '3d', url: 'mundos/industria/quimicos/index.html', nom: 'NOM-005-STPS-2025 (vigor 24/11/2029)', color: 'amarillo', senal: 'inflamable' },
+      { titulo: '¿Qué NOM de salud aplica?', icono: '🧭', tipo: 'juego', url: 'juegos/juego_ei_que_nom.html' },
+      { titulo: 'Memorama de vigilancia de la salud', icono: '🧩', tipo: 'juego', url: 'juegos/juego_ei_memorama_vigilancia.html' },
+      { titulo: 'Enfermería ocupacional: ¿mito o realidad?', icono: '💬', tipo: 'juego', url: 'juegos/juego_ei_mito_realidad.html' },
+      { titulo: 'Maratón de enfermería ocupacional', icono: '🏁', tipo: 'juego', url: 'juegos/juego_ei_maraton.html' },
+      { titulo: 'Espacios confinados', icono: '🕳️', tipo: 'sala', url: 'mundos/modulos/index.html?m=espacios-confinados', nom: 'NOM-033-STPS-2015', color: 'amarillo', senal: 'prec_general' },
+      { titulo: 'Seguridad eléctrica', icono: '⚡', tipo: 'sala', url: 'mundos/modulos/index.html?m=seguridad-electrica', nom: 'NOM-029-STPS-2011', color: 'amarillo', senal: 'electrico' },
+      { titulo: 'Bloqueo y etiquetado (LOTO)', icono: '🔒', tipo: 'sala', url: 'mundos/modulos/index.html?m=loto', nom: 'NOM-004-STPS-1999 · NOM-029-STPS-2011', color: 'azul', senal: 'guantes' },
+      // (16/11/2026) Mudadas desde el edificio de simulación, que se vació para las prácticas inmersivas del Quest 3S.
+      // Son las mismas páginas de mundos/loto/: no se movió ningún archivo, solo la puerta de entrada.
+      { titulo: 'LOTO · Aula: energías y dispositivos', icono: '🎓', tipo: '3d', url: 'mundos/loto/aula/index.html', nom: 'NOM-004-STPS-1999 · NOM-029-STPS-2011', color: 'azul', senal: 'informacion' },
+      { titulo: 'LOTO · Celda 1: Aislamiento eléctrico', icono: '⚡', tipo: '3d', url: 'mundos/loto/electrica/index.html', nom: 'NOM-029-STPS-2011, 8.1 a) y 9.4 d) 2)', color: 'amarillo', senal: 'electrico' },
+      { titulo: 'LOTO · Celda 2: Neumático e hidráulico', icono: '🫧', tipo: '3d', url: 'mundos/loto/neumatica_hidraulica/index.html', nom: 'NOM-004-STPS-1999, 7.2.2 c)', color: 'amarillo', senal: 'guantes' },
+      { titulo: 'LOTO · Celda 3: Mecánico y energía almacenada', icono: '⚙️', tipo: '3d', url: 'mundos/loto/mecanica/index.html', nom: 'NOM-004-STPS-1999, 7.2.2 c)', color: 'amarillo', senal: 'prec_general' },
+      { titulo: 'LOTO · Bloqueo grupal y cambio de turno', icono: '👥', tipo: '3d', estado: 'pendiente', nom: 'Fuera de la versión 1', color: 'azul' },
+      { titulo: 'NOM-004-STPS Maquinaria', icono: '⚙️', tipo: '3d', estado: 'pronto', nom: 'NOM-004-STPS-1999', color: 'amarillo' },
+      { titulo: 'NOM-036-1-STPS Cargas', icono: '📦', tipo: '3d', estado: 'pronto', nom: 'NOM-036-1-STPS-2018', color: 'amarillo' },
+      { titulo: 'Sustancias químicas peligrosas', icono: '🧪', tipo: '3d', estado: 'pendiente', nom: 'NOM-005-STPS', color: 'amarillo' },
+      { titulo: 'Almacenamiento y montacargas', icono: '🏗️', tipo: '3d', estado: 'pendiente', nom: 'NOM-006-STPS-2023', color: 'amarillo', senal: 'montacargas' },
+      { titulo: 'Agentes químicos', icono: '⚗️', tipo: '3d', estado: 'pendiente', nom: 'NOM-010-STPS', color: 'amarillo' },
+      { titulo: 'Ruido', icono: '🔊', tipo: '3d', estado: 'pendiente', nom: 'NOM-011-STPS', color: 'azul', senal: 'auditiva' },
+      { titulo: 'Radiaciones no ionizantes', icono: '📡', tipo: '3d', estado: 'pendiente', nom: 'NOM-013-STPS', color: 'amarillo' },
+      { titulo: 'Presiones ambientales anormales', icono: '🌡️', tipo: '3d', estado: 'pendiente', nom: 'NOM-014-STPS', color: 'amarillo' },
+      { titulo: 'Condiciones térmicas', icono: '🔥', tipo: '3d', estado: 'pendiente', nom: 'NOM-015-STPS', color: 'amarillo' },
+      { titulo: 'Comunicación de peligros (químicos)', icono: '🏷️', tipo: '3d', estado: 'pendiente', nom: 'NOM-018-STPS', color: 'amarillo' },
+      { titulo: 'Recipientes sujetos a presión y calderas', icono: '🛢️', tipo: '3d', estado: 'pendiente', nom: 'NOM-020-STPS', color: 'amarillo' },
+      { titulo: 'Electricidad estática', icono: '⚡', tipo: '3d', estado: 'pendiente', nom: 'NOM-022-STPS', color: 'amarillo', senal: 'electrico' },
+      { titulo: 'Vibraciones', icono: '〰️', tipo: '3d', estado: 'pendiente', nom: 'NOM-024-STPS', color: 'amarillo' },
+      { titulo: 'Iluminación', icono: '💡', tipo: '3d', estado: 'pendiente', nom: 'NOM-025-STPS', color: 'amarillo' },
+      { titulo: 'Soldadura y corte', icono: '🧑‍🏭', tipo: '3d', estado: 'pendiente', nom: 'NOM-027-STPS', color: 'azul', senal: 'cara' },
+      { titulo: 'Procesos con sustancias químicas', icono: '🏭', tipo: '3d', estado: 'pendiente', nom: 'NOM-028-STPS', color: 'amarillo' },
+    ] },
+  { id: 'proteccion', nombre: 'Protección civil', icono: '🚨', color: 0xE07A1F, ang: 180, desc: 'Extintores (NOM-002-STPS-2010), evacuación por incendio y repliegue por sismo hasta el punto de reunión · con modo de realidad virtual y mixta', senales: ['salida', 'alarma', 'telefono'],
+    modulos: [
+      { titulo: 'Análisis de riesgo del edificio', icono: '🔎', tipo: '3d', url: 'mundos/riesgo/analisis/index.html?e=proteccion' },
+      { titulo: 'Uso de extintores: fuego real virtual', icono: '🧯', tipo: '3d', url: 'mundos/proteccion/extintores/index.html' },
+      { titulo: 'Evacuación al punto de reunión', icono: '🏃', tipo: '3d', url: 'mundos/proteccion/evacuacion/index.html' },
+      { titulo: 'Evacuación hospitalaria', icono: '🚪', tipo: '3d', estado: 'pronto' },
+      { titulo: 'Extintores y fuego: equipo', icono: '🧯', tipo: 'sala', url: 'mundos/modulos/index.html?m=extintores-fuego', nom: 'NOM-002-STPS-2010', color: 'rojo', senal: 'extintor' }] },
+  { id: 'laboral', nombre: 'Laboral STPS', icono: '⚖️', color: 0x1F4E79, ang: 220, desc: 'Inspecciones de la STPS (recepción, visita y acta) y NOM-035 de factores de riesgo psicosocial: 4 escenarios inmersivos con realidad virtual', senales: ['salida', 'informacion'],
+    modulos: [
+      { titulo: 'Análisis de riesgo del edificio', icono: '🔎', tipo: '3d', url: 'mundos/riesgo/analisis/index.html?e=laboral' },
+      { titulo: 'Recepción del inspector', icono: '🛎️', tipo: '3d', url: 'mundos/laboral/recepcion_inspector/index.html' },
+      { titulo: 'La visita de inspección', icono: '📋', tipo: '3d', url: 'mundos/laboral/visita_inspeccion/index.html' },
+      { titulo: 'Día D: ¿lo haces o no?', icono: '🎮', tipo: 'juego', url: 'juegos/juego_dia_d.html' },
+      { titulo: 'NOM-035: Detecta los factores de riesgo', icono: '🧭', tipo: '3d', url: 'mundos/laboral/nom035_factores/index.html' },
+      { titulo: 'NOM-035: Acontecimiento traumático severo', icono: '🚨', tipo: '3d', url: 'mundos/laboral/nom035_ats/index.html' },
+      { titulo: 'NOM-035: Construye un entorno favorable', icono: '🌱', tipo: '3d', url: 'mundos/laboral/nom035_entorno/index.html' },
+      { titulo: 'NOM-035: Requisitos y multas', icono: '⚖️', tipo: '3d', url: 'mundos/laboral/nom035_requisitos/index.html' },
+      { titulo: '¿Es factor de riesgo?', icono: '🧠', tipo: 'juego', url: 'juegos/BASE_nom035_trabajadores_4h__juego_riesgo_o_no.html' },
+      { titulo: '¿Violencia laboral? ¿Qué hago?', icono: '🛑', tipo: 'juego', url: 'juegos/juego_violencia_que_hago.html' },
+      { titulo: 'Escape room: la oficina en calma', icono: '🔐', tipo: 'juego', url: 'juegos/juego_escape_oficina.html' },
+      { titulo: 'Memorama: factor y medida', icono: '🧩', tipo: 'juego', url: 'juegos/juego_memorama_factor_medida.html' },
+      { titulo: '¿Qué me toca según mi tamaño?', icono: '🏢', tipo: 'juego', url: 'juegos/juego_que_me_toca.html' },
+      { titulo: 'Maratón NOM-035', icono: '🏁', tipo: 'juego', url: 'juegos/BASE_nom035_directivos_4h__juego_maraton_equipos.html' },
+    ] },
+  { id: 'empresa', nombre: 'Empresa · RH', icono: '🏢', color: 0x14284B, ang: 260, desc: 'Jornada laboral de 40 horas: auditoría, horarios y cumplimiento', senales: ['salida', 'no_fumar'],
+    modulos: [
+      { titulo: 'Análisis de riesgo del edificio', icono: '🔎', tipo: '3d', url: 'mundos/riesgo/analisis/index.html?e=empresa' },
+      { titulo: 'Oficina de RH: auditoría del checador', icono: '⏱️', tipo: '3d', url: 'mundos/empresa/rh_checador/index.html' },
+      { titulo: 'Mesa de ayuda: preguntas sobre horarios', icono: '❓', tipo: '3d', url: 'mundos/empresa/horarios_qa/index.html' },
+      { titulo: '¿Cumple o no cumple?', icono: '🎮', tipo: 'juego', url: 'juegos/juego_cumple_o_no.html' },
+      { titulo: 'Aula: Nueva Jornada Laboral (curso narrado)', icono: '🎓', tipo: '3d', url: 'mundos/empresa/aula_jornada40/index.html' },
+      { titulo: 'Edificios, locales e instalaciones', icono: '🏢', tipo: '3d', estado: 'pendiente', nom: 'NOM-001-STPS', color: 'amarillo' },
+      { titulo: 'Equipo de protección personal', icono: '🦺', tipo: '3d', estado: 'pendiente', nom: 'NOM-017-STPS-2024', color: 'azul', senal: 'casco' },
+      { titulo: 'Comisión de seguridad e higiene', icono: '👥', tipo: '3d', estado: 'pendiente', nom: 'NOM-019-STPS-2011', color: 'verde' },
+      { titulo: 'Colores y señales de seguridad', icono: '🚸', tipo: '3d', estado: 'pendiente', nom: 'NOM-026-STPS-2008', color: 'amarillo', senal: 'prec_general' },
+      { titulo: 'Servicios preventivos de SST', icono: '🩺', tipo: '3d', estado: 'pendiente', nom: 'NOM-030-STPS-2009', color: 'verde' },
+      { titulo: 'Trabajadores con discapacidad', icono: '♿', tipo: '3d', estado: 'pendiente', nom: 'NOM-034-STPS', color: 'azul', senal: 'accesible' },
+      { titulo: 'Teletrabajo', icono: '💻', tipo: '3d', estado: 'pendiente', nom: 'NOM-037-STPS', color: 'azul' },
+    ] },
+  { id: 'biblioteca', nombre: 'Biblioteca', icono: '📚', color: 0x5D4037, ang: 300, desc: 'Leyes, reglamentos, NOM y tratados por dependencia, con liga oficial y referencia APA', senales: ['salida', 'accesible'],
+    modulos: [
+      { titulo: 'Análisis de riesgo del edificio', icono: '🔎', tipo: '3d', url: 'mundos/riesgo/analisis/index.html?e=biblioteca' },
+      { titulo: 'Sala de lectura', icono: '📖', tipo: '3d', url: 'mundos/biblioteca/index.html' },
+      { titulo: 'Reto: encuentra la norma', icono: '🔎', tipo: '3d', url: 'mundos/biblioteca/index.html?reto' },
+      // (03/11/2026) Tres puertas de material multimedia, por decisión de Carlos.
+      //
+      // LIBROS INTERACTIVOS: la liga va DIRECTA al .html del curso, con la forma '../03_cursos/...'.
+      // Tiene que ser así: publicar_simulador.py solo busca ese patrón en index.html y en
+      // motor/zonas.js, y es lo que copia el libro a juegos/ al publicar. Un libro ligado desde
+      // otra página (una repisa, por ejemplo) NO se copiaría y la puerta daría 404 en el campus.
+      // Cuando haya un segundo libro: se agrega aquí su propia liga '../03_cursos/...' para que se
+      // publique, y entonces sí conviene una página-repisa que las agrupe.
+      //
+      // VIDEOS y PRESENTACIONES: esas dos páginas solo guardan ENLACES a YouTube, así que viven
+      // dentro de mundos/ y se publican con el simulador, sin depender del copiado de juegos/.
+      // Ningún MP4 entra aquí: 04_simulador se publica entero en GitHub.
+      { titulo: 'Libro interactivo: LOTO', icono: '📘', tipo: 'doc', url: 'juegos/libro3d_loto.html', nom: 'NOM-004-STPS-1999 · NOM-029-STPS-2011', color: 'azul' },
+      { titulo: 'Videos explicativos', icono: '🎬', tipo: 'doc', url: 'mundos/biblioteca/videos.html' },
+      { titulo: 'Presentaciones narradas', icono: '🎙️', tipo: 'doc', url: 'mundos/biblioteca/presentaciones.html' },
+    ] },
+  // Edificio de SIMULACIÓN INMERSIVA (16/11/2026). Carlos pidió prácticas en 3D lo más reales posible para el
+  // Meta Quest 3S, de siete temas. Lo que vivía aquí —el aula de LOTO y sus tres celdas, hechas para pantalla—
+  // se mudó a Industria, que ya tenía la sala de LOTO y las NOM-004 / NOM-029. Los archivos NO se movieron: siguen
+  // en mundos/loto/ y solo cambió de edificio la puerta. La puerta «Examen y constancia con folio» se borró.
+  // Cada celda nueva vive en mundos/simulacion/<tema>/ y se maneja con las manos (motor/manos.js).
+  // EL id SIGUE SIENDO 'loto' A PROPÓSITO: lo usan el análisis de riesgo (?e=loto), los permisos de acceso.js,
+  // SENAL_AREA, PISO_AREA y NOM_EDIFICIO. Cambiarlo rompe esas cinco cosas; el nombre que ve el participante es `nombre`.
+  { id: 'loto', nombre: 'Simulación Inmersiva', icono: '🥽', color: 0xB7791F, ang: 20, senales: ['salida', 'extintor', 'casco'],
+    desc: 'Prácticas inmersivas en 3D para visor Meta Quest 3S: se agarran las cosas con las manos y se evalúa lo que haces. Siete temas: extintores, primeros auxilios, LOTO, EPP, espacios confinados, trabajos en altura y comunicación de peligros (SGH)',
+    modulos: [
+      { titulo: 'Análisis de riesgo del edificio', icono: '🔎', tipo: '3d', url: 'mundos/riesgo/analisis/index.html?e=loto' },
+      { titulo: 'Extintores: fuego real en el visor', icono: '🧯', tipo: '3d', url: 'mundos/simulacion/extintores/index.html', nom: 'NOM-002-STPS-2010', color: 'amarillo', senal: 'extintor' },
+      { titulo: 'Primeros auxilios: atiendo a la persona', icono: '⛑️', tipo: '3d', url: 'mundos/simulacion/primeros_auxilios/index.html', nom: 'Primeros auxilios (AHA 2025)', color: 'azul', senal: 'primeros' },
+      { titulo: 'LOTO: bloqueo con las manos', icono: '🔒', tipo: '3d', url: 'mundos/simulacion/loto/index.html', nom: 'NOM-004-STPS-1999 · NOM-029-STPS-2011', color: 'amarillo', senal: 'electrico' },
+      { titulo: 'EPP: elijo y me lo pongo', icono: '🦺', tipo: '3d', url: 'mundos/simulacion/epp/index.html', nom: 'NOM-017-STPS-2024', color: 'azul', senal: 'casco' },
+      { titulo: 'Espacios confinados: entrada segura', icono: '🕳️', tipo: '3d', url: 'mundos/simulacion/espacios_confinados/index.html', nom: 'NOM-033-STPS-2015', color: 'amarillo', senal: 'respiratoria' },
+      { titulo: 'Trabajos en altura: arnés y anclaje', icono: '🪜', tipo: '3d', url: 'mundos/simulacion/alturas/index.html', nom: 'NOM-009-STPS-2011', color: 'amarillo', senal: 'arnes' },
+      { titulo: 'SGH: etiqueta y hoja de datos de seguridad', icono: '🏷️', tipo: '3d', url: 'mundos/simulacion/sgh/index.html', nom: 'NOM-018-STPS-2015', color: 'amarillo', senal: 'inflamable' },
+    ] },
+];
+// Práctica de cada edificio (14/10/2026): recorrido, peligros, inspección, emergencia y análisis (mundos/practicas/zona, datos_edificios.js).
+const NOM_EDIFICIO = { hospital: 'NOM-045-SSA2-2005 · NOM-002-STPS-2010', industria: 'NOM-004 · NOM-027 · NOM-029-STPS', proteccion: 'NOM-002-STPS-2010 · NOM-003-SEGOB-2011',
+  laboral: 'NOM-035-STPS-2018', empresa: 'NOM-001 · NOM-036-1-STPS · AHA 2025', cafeteria: 'NOM-002-STPS-2010 (clase K) · NOM-001-STPS', biblioteca: 'NOM-001-STPS · LGPC (sismo)',
+  loto: 'NOM-002 · NOM-009 · NOM-017 · NOM-018 · NOM-033-STPS' };
+AREAS.forEach(a => { if (!NOM_EDIFICIO[a.id]) return; const i = a.modulos.findIndex(m => /^Análisis de riesgo/.test(m.titulo));
+  a.modulos.splice(i + 1, 0, { titulo: 'Práctica del edificio: recorrido, peligros, inspección y emergencia', icono: '🎯', nom: NOM_EDIFICIO[a.id], tipo: '3d', url: `mundos/practicas/zona/index.html?z=${a.id}`, puerta: 'practicas/zona', color: 'amarillo', senal: 'prec_general' }); });
+// Industria por salas (19/12/2026): con 44 puertas su salón medía 40 m. Ahora el salón del edificio tiene una puerta por
+// sala y cada sala ('industria/riesgo') es otro salón cuadrado con sus puertas. La sala de cada módulo sale de su título
+// (`re`, probadas en este orden); el que no coincide va a la sala del anterior (la «Práctica del edificio» queda con riesgo).
+AREAS.find(a => a.id === 'industria').salas = [
+  { id: 'riesgo', nombre: 'Análisis de riesgo', icono: '🔎', color: 'azul', senal: 'prec_general', re: /riesgo|controles|método/i },
+  { id: 'alturas', nombre: 'Alturas y espacios confinados', icono: '🪜', color: 'amarillo', senal: 'caida', re: /altura|confinad/i },
+  { id: 'electrica', nombre: 'Electricidad y bloqueo (LOTO)', icono: '⚡', color: 'amarillo', senal: 'electrico', re: /eléctric|LOTO|bloqueo|estática/i },
+  { id: 'quimicos', nombre: 'Sustancias químicas', icono: '🧪', color: 'amarillo', senal: 'inflamable', re: /quími/i },
+  { id: 'maquinaria', nombre: 'Maquinaria, cargas y equipos', icono: '⚙️', color: 'amarillo', senal: 'montacargas', re: /maquinaria|cargas|recipientes|soldadura/i },
+  { id: 'higiene', nombre: 'Higiene industrial: agentes físicos', icono: '🔊', color: 'azul', senal: 'auditiva', re: /ruido|radiaciones|presiones|térmicas|vibraciones|iluminación/i },
+  { id: 'salud', nombre: 'Salud en el trabajo', icono: '🩺', color: 'verde', senal: 'primeros', re: /enfermer|salud/i },
+];
+AREAS.filter(a => a.salas).forEach(a => { let previa = a.salas[0].id; a.modulos.forEach(m => { const s = a.salas.find(t => t.re.test(m.titulo)); m.grupo = previa = s ? s.id : previa; }); });
+const POR_PISO = 4, ANCHO_PUERTA = 1.15, PASO_PUERTA = 1.75, ALTO_PISO = 2.7;
+const R_EDIF = 27, R_CAMINA = 23.6, R_PLAZA = 13;
+const INICIO = new THREE.Vector3(0, 0, 17);
+const QA = location.search.includes('qa');
+const P = new URLSearchParams(location.search);
+if (!QA) INICIO.x += (Math.random() - 0.5) * 4;   // para que en multijugador no aparezcan todos encimados
+const rad = THREE.MathUtils.degToRad, polar = (a, r) => new THREE.Vector3(Math.sin(rad(a)) * r, 0, Math.cos(rad(a)) * r);
+
+// ============================================================================ ESCENA
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight);
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xBFE0F0); scene.fog = new THREE.Fog(0xBFE0F0, 80, 300);
+const camera = new THREE.PerspectiveCamera(52, innerWidth / innerHeight, 0.1, 700);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.46; controls.minDistance = 4; controls.maxDistance = 38; controls.enablePan = false;
+const hemi = new THREE.HemisphereLight(0xffffff, 0x88a0b0, 1.2); scene.add(hemi);
+const sol = new THREE.DirectionalLight(0xffffff, 1.3); sol.position.set(10, 18, 12); scene.add(sol);
+// gráficos más realistas (motor/realismo.js): cielo con degradado, tono ACES, reflejos; sombras que siguen al avatar (solo
+// en computadora: en celular el mundo completo con sombras sería lento)
+if (window.Realismo) Realismo.aplicar(THREE, renderer, scene, { sol, hemi, radio: 34, cielo: true, soloAlta: true, exposicion: 0.95 });
+const MATS = {}; const M = (c, x) => x ? new THREE.MeshStandardMaterial({ color: c, roughness: .7, metalness: .05, ...x }) : (MATS[c] || (MATS[c] = new THREE.MeshStandardMaterial({ color: c, roughness: .7, metalness: .05 })));
+const caja = (w, h, d, c, x, y, z, p = scene) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(c)); m.position.set(x, y, z); p.add(m); return m; };
+const cil = (r, h, c, x, y, z, p = scene, rt) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(rt ?? r, r, h, 20), M(c)); m.position.set(x, y, z); p.add(m); return m; };
+const tex = src => { const t = new THREE.TextureLoader().load(src); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+function cartel(texto, w, h, fondo = '#154F90', color = '#fff', tam = 0.55) {
+  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = Math.round(1024 * h / w); const g = cv.getContext('2d');
+  g.fillStyle = fondo; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = color; g.font = `bold ${Math.round(cv.height * tam)}px Calibri, Segoe UI, sans-serif`;
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(texto, cv.width / 2, cv.height / 2);
+  const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4;
+  return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tx, side: THREE.DoubleSide }));
+}
+const logoCERS = tex('recursos/logo_cers.png'), banner = tex('recursos/banner_consultoria.jpg');
+const plano = (w, h, map, x, y, z, p = scene, ry = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map })); m.position.set(x, y, z); m.rotation.y = ry; p.add(m); return m; };
+const tocables = [], obstaculos = [];
+// Navegación del mundo exterior (rejilla de 1 m, radio 175 m): el avatar rodea obstáculos y prefiere plaza, anillo y caminos
+const R_MUNDO = 175, NAV = new Navegacion({ x0: -R_MUNDO, z0: -R_MUNDO, x1: R_MUNDO, z1: R_MUNDO, celda: 1, costoBase: 1 });
+for (let k = 0; k < NAV.nz; k++) for (let i = 0; i < NAV.nx; i++) { const p = NAV.centro(i, k), r = Math.hypot(p.x, p.z), j = NAV.idx(i, k);
+  if (r > R_MUNDO - 4) NAV.bloq[j] = 1; else if (r < 13 || (r > 20.5 && r < 24.9)) NAV.costo[j] = .45; }
+const obst = (x, z, r) => { obstaculos.push({ x, z, r }); NAV.bloquearCirculo(x, z, Math.max(.4, r * .85)); };
+const KIT = new Kit3D(THREE, ''), PROPS = Props(THREE);
+
+// ---------------------------------------------------------------- suelo, plaza, anillo y caminos
+const pisos = [];
+// texturas reales CC0 (motor/realismo.js): pasto, concreto y adoquín; las UV de círculos van de 0 a 1 → repetición según el radio
+const realPiso = (m, n, rx, ry) => { if (window.Realismo) m.material = Realismo.material(THREE, m.material, n, rx, ry ?? rx); return m; };
+const disco = (r0, r1, c, y, piso) => { const m = new THREE.Mesh(r0 ? new THREE.RingGeometry(r0, r1, 96) : new THREE.CircleGeometry(r1, 96), M(c)); m.rotation.x = -Math.PI / 2; m.position.y = y; m.userData.piso = true; scene.add(m); pisos.push(m); if (piso) realPiso(m, piso, r1 / 1.5); return m; };
+{ const forma = new THREE.Shape(); forma.absarc(0, 0, R_MUNDO + 30, 0, Math.PI * 2, false);
+  HUECOS.forEach(h => { const q = new THREE.Path(); q.absarc(h.x, -h.z, h.r, 0, Math.PI * 2, true); forma.holes.push(q); });   // -z: el plano se gira -90° en x
+  const suelo = new THREE.Mesh(new THREE.ShapeGeometry(forma, 96), M(0x9CC48E, { roughness: 1, metalness: 0 })); suelo.rotation.x = -Math.PI / 2; suelo.userData.piso = true; scene.add(suelo); pisos.push(suelo); realPiso(suelo, 'pasto', 1 / 3); } disco(0, R_PLAZA, 0xE9E4DA, 0.012, 'concreto_pulido'); disco(R_PLAZA - 0.35, R_PLAZA, 0xC9BFAF, 0.016);
+disco(20.5, 24.9, 0xE2DDD3, 0.012, 'concreto_pulido');
+for (let r = 3.5; r < R_PLAZA; r += 3) disco(r - 0.05, r, 0xD6CFC2, 0.014);   // juntas del adoquín
+function camino(a, r0, r1, ancho = 3) { const c = polar(a, (r0 + r1) / 2); const m = new THREE.Mesh(new THREE.PlaneGeometry(ancho, r1 - r0), M(0xE2DDD3));
+  m.rotation.x = -Math.PI / 2; m.rotation.z = -rad(a); m.position.set(c.x, 0.011, c.z); m.userData.piso = true; scene.add(m); pisos.push(m); realPiso(m, 'concreto_pulido', ancho / 2.5, (r1 - r0) / 2.5); NAV.camino(c.x, c.z, ancho, r1 - r0, rad(a), .45); }
+AREAS.forEach(a => camino(a.ang, R_PLAZA - 0.5, 21, 3)); camino(0, R_PLAZA - 0.5, 30, 4);
+
+// ---------------------------------------------------------------- fuente central con monolito de logos
+const fuente = new THREE.Group(); scene.add(fuente);
+cil(3.2, 0.55, 0xB8B2A6, 0, 0.27, 0, fuente); const agua = cil(2.9, 0.08, 0x6EC6E8, 0, 0.5, 0, fuente); agua.material = M(0x6EC6E8, { transparent: true, opacity: .85, roughness: .1 });
+caja(1.0, 3.0, 1.0, 0xffffff, 0, 1.6, 0, fuente); caja(1.25, 0.18, 1.25, 0x0E3A6B, 0, 3.15, 0, fuente);
+[0, Math.PI / 2, Math.PI, -Math.PI / 2].forEach(r => plano(0.85, 0.88, logoCERS, Math.sin(r) * 0.51, 2.2, Math.cos(r) * 0.51, fuente, r));
+// Escultura 3D del logo CERS (engrane + escudo con cruz + casco + letras) sobre la fuente
+const escultura = new THREE.Group(); escultura.position.set(0, 4.75, 0); fuente.add(escultura);
+{ const metal = new THREE.MeshStandardMaterial({ color: 0x0E3A6B, metalness: .55, roughness: .3 }), blanco = new THREE.MeshStandardMaterial({ color: 0xF4F7FA, metalness: .2, roughness: .4 });
+  const ext = (shape, prof, mat, z = 0) => { const geo = new THREE.ExtrudeGeometry(shape, { depth: prof, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.02, bevelSegments: 2, curveSegments: 24 }); geo.translate(0, 0, -prof / 2 + z); const m = new THREE.Mesh(geo, mat); escultura.add(m); return m; };
+  const engrane = new THREE.Shape(), D = 12;   // engrane de 12 dientes
+  for (let i = 0; i <= D * 4; i++) { const a = i / (D * 4) * Math.PI * 2, r = (i % 4 === 1 || i % 4 === 2) ? 1.3 : 1.1; i ? engrane.lineTo(Math.cos(a) * r, Math.sin(a) * r) : engrane.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
+  const hueco = new THREE.Path(); hueco.absarc(0, 0, 0.88, 0, Math.PI * 2, true); engrane.holes.push(hueco); ext(engrane, 0.22, metal);
+  const escudo = (s) => { const sh = new THREE.Shape(); sh.moveTo(-0.5 * s, 0.42 * s); sh.quadraticCurveTo(0, 0.56 * s, 0.5 * s, 0.42 * s); sh.lineTo(0.5 * s, -0.02 * s);
+    sh.quadraticCurveTo(0.46 * s, -0.42 * s, 0, -0.66 * s); sh.quadraticCurveTo(-0.46 * s, -0.42 * s, -0.5 * s, -0.02 * s); sh.closePath(); return sh; };
+  ext(escudo(1.12), 0.14, blanco, -0.02); ext(escudo(1), 0.2, metal, 0.02).position.y = 0.0;
+  const cruzV = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.5, 0.06), blanco), cruzH = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.16, 0.06), blanco);
+  [cruzV, cruzH].forEach(c => { c.position.set(0, 0.0, 0.15); escultura.add(c); });
+  const casco = new THREE.Mesh(new THREE.SphereGeometry(0.2, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), blanco); casco.position.set(0, 0.55, 0.02); escultura.add(casco);
+  const ala = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.03, 24), blanco); ala.position.set(0, 0.55, 0.02); escultura.add(ala);
+  new FontLoader().load('./motor/vendor/three/examples/fonts/helvetiker_bold.typeface.json', f => {
+    const g = new TextGeometry('CERS', { font: f, size: 0.2, height: 0.08, curveSegments: 6 }); g.computeBoundingBox(); g.translate(-(g.boundingBox.max.x - g.boundingBox.min.x) / 2, 0, 0);
+    [0, Math.PI].forEach(ry => { const t = new THREE.Mesh(g, blanco); t.rotation.y = ry; t.position.set(0, -0.84, ry ? -0.13 : 0.13); escultura.add(t); }); }); }
+const brilloEsc = new THREE.PointLight(0xffffff, 6, 8); brilloEsc.position.set(0, 5, 2.5); fuente.add(brilloEsc);
+const gotas = 220, gp = new Float32Array(gotas * 3), gfase = Array.from({ length: gotas }, () => Math.random()), gdir = Array.from({ length: gotas }, () => Math.random() * Math.PI * 2);
+const gGeo = new THREE.BufferGeometry(); gGeo.setAttribute('position', new THREE.BufferAttribute(gp, 3));
+const chorro = new THREE.Points(gGeo, new THREE.PointsMaterial({ color: 0xBFEAFB, size: 0.09, transparent: true, opacity: .9 })); chorro.position.y = 3.25; fuente.add(chorro);
+obst(0, 0, 3.4);
+
+// ---------------------------------------------------------------- mobiliario: bancas, árboles, luminarias, jardineras
+function banca(x, z, ry) { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g);
+  caja(1.8, 0.1, 0.5, 0x8B6B4A, 0, 0.47, 0, g); caja(1.8, 0.45, 0.08, 0x8B6B4A, 0, 0.8, -0.22, g);
+  [-0.75, 0.75].forEach(dx => caja(0.08, 0.47, 0.45, 0x37474F, dx, 0.235, 0, g)); obst(x, z, 1); }
+for (let k = 0; k < 8; k++) { const a = 22.5 + k * 45; if (Math.abs(((a + 180) % 360) - 180) < 15) continue; const p = polar(a, 6.4); banca(p.x, p.z, rad(a) + Math.PI); }
+const tronco = new THREE.CylinderGeometry(.14, .18, 1.2, 8), copa = new THREE.IcosahedronGeometry(1, 1), copa2 = new THREE.ConeGeometry(1, 2.4, 9);
+function arbol(x, z, s = 1, pino = false) { const t = new THREE.Group(); t.position.set(x, 0, z); t.scale.setScalar(s); scene.add(t);
+  const tr = new THREE.Mesh(tronco, M(0x7A5A3A)); tr.position.y = .6; t.add(tr);
+  const co = new THREE.Mesh(pino ? copa2 : copa, M(pino ? 0x3F7D4E : 0x5E9E6E)); co.position.y = pino ? 2.2 : 1.8; if (!pino) co.scale.set(1.1, 1, 1.1); t.add(co); obst(x, z, 0.7 * s); }
+AREAS.forEach((a, i) => { const m = a.ang + 20; [16.5, 19].forEach((r, k) => { const p = polar(m + (k ? 6 : -6), r); arbol(p.x, p.z, 1 + k * .2, k === 1); }); });
+[-14, 14].forEach(a => { const p = polar(a, 19); arbol(p.x, p.z, 1.2); });
+for (let i = 0; i < 46; i++) { const a = i * 7.83 + (i % 3) * 2, r = 33 + (i * 37 % 17); const p = polar(a, r); if (Math.abs(p.x) < 4 && p.z > 0) continue; arbol(p.x, p.z, 1.1 + (i % 4) * .2, i % 2 === 0); }
+function luminaria(x, z) { cil(0.06, 3.4, 0x37474F, x, 1.7, z); const l = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), M(0xFFF6D5, { emissive: 0xFFE9A8, emissiveIntensity: .6 })); l.position.set(x, 3.5, z); scene.add(l); obst(x, z, 0.3); }
+// la de 0° quedaba en medio del camino, justo frente al avatar al iniciar: va partida en dos, a los lados del camino (20/12/2026)
+for (let k = 0; k < 8; k++) (k ? [k * 45] : [-14, 14]).forEach(a => { const p = polar(a, R_PLAZA + 0.5); luminaria(p.x, p.z); });
+function jardinera(x, z) { cil(0.9, 0.45, 0xB8B2A6, x, 0.22, z); const f = new THREE.Mesh(new THREE.IcosahedronGeometry(0.75, 1), M(0x4E9A5A)); f.position.set(x, 0.65, z); f.scale.y = .55; scene.add(f);
+  [0xE53935, 0xFDD835, 0xAB47BC].forEach((c, i) => { const fl = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), M(c)); fl.position.set(x + Math.cos(i * 2) * .4, 0.95, z + Math.sin(i * 2) * .4); scene.add(fl); }); obst(x, z, 1); }
+[35, 145, 215, 325].forEach(a => { const p = polar(a, 10.6); jardinera(p.x, p.z); });
+
+// ---------------------------------------------------------------- terraza de la cafetería (mesas, sombrillas, sillas)
+const caf = AREAS.find(a => a.id === 'cafeteria');
+function mesa(c) { cil(0.55, 0.05, 0xffffff, c.x, 0.75, c.z); cil(0.05, 0.75, 0x5B6B7C, c.x, 0.37, c.z); cil(0.03, 2.2, 0xffffff, c.x, 1.1, c.z);
+  const s = new THREE.Mesh(new THREE.ConeGeometry(1.25, 0.5, 10, 1, true), M(0xC62828, { side: THREE.DoubleSide })); s.position.set(c.x, 2.2, c.z); scene.add(s);
+  for (let k = 0; k < 4; k++) { const g = new THREE.Group(); const a = k * Math.PI / 2; g.position.set(c.x + Math.cos(a) * 0.95, 0, c.z + Math.sin(a) * 0.95); g.rotation.y = -a - Math.PI / 2; scene.add(g);
+    caja(0.42, 0.05, 0.42, 0x3FA7C6, 0, 0.45, 0, g); caja(0.42, 0.45, 0.05, 0x3FA7C6, 0, 0.68, -0.2, g); [[-.18, -.18], [.18, -.18], [-.18, .18], [.18, .18]].forEach(([dx, dz]) => caja(0.04, 0.45, 0.04, 0x37474F, dx, 0.22, dz, g)); }
+  obst(c.x, c.z, 1.35); }
+{ const centro = polar(caf.ang, 17), tan = new THREE.Vector3(Math.cos(rad(caf.ang)), 0, -Math.sin(rad(caf.ang))), rad_ = polar(caf.ang, 1);
+  const patio = new THREE.Mesh(new THREE.CircleGeometry(5, 48), M(0xD9C7B0)); patio.rotation.x = -Math.PI / 2; patio.position.set(centro.x, 0.013, centro.z); patio.userData.piso = true; scene.add(patio); pisos.push(patio);
+  [[-3, -1.6], [3, -1.6], [-3, 1.6], [3, 1.6]].forEach(([t, r]) => mesa(centro.clone().addScaledVector(tan, t).addScaledVector(rad_, r))); }
+
+// ---------------------------------------------------------------- señales (NOM-026-STPS-2008 / NOM-003-SEGOB-2011)
+const texSenal = {};
+function senal(id, w, x, y, z, ry, p = scene) {
+  const cv = Senales.canvas(id, 256); const t = texSenal[id] || (texSenal[id] = new THREE.CanvasTexture(cv)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  const h = w * cv.height / cv.width, g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; p.add(g);
+  const cara = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true })); cara.position.z = 0.026; g.add(cara);
+  const atras = new THREE.Mesh(new THREE.PlaneGeometry(w * .96, h * .96), M(0x9AA9B8)); atras.rotation.y = Math.PI; atras.position.z = 0.02; g.add(atras);
+  cara.userData = { tipo: 'senal', id }; tocables.push(cara); return g;
+}
+function poste(ids, x, z, ry, w = 0.62) { cil(0.05, 2.6, 0x5B6B7C, x, 1.3, z); ids.forEach((id, i) => { const ancho = (Senales.POR_ID[id].ancho || 1) * w; senal(id, ancho, x, 2.25 - i * (w + 0.08), z, ry); }); obst(x, z, 0.35); }
+const dirRy = d => Math.atan2(-d.z, d.x);   // rotación para que la derecha de la señal apunte en la dirección d
+function extintor(x, z, ry) { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g);
+  caja(0.5, 0.06, 0.4, 0x5B6B7C, 0, 0.03, 0, g); const c = cil(0.13, 0.62, 0xD3122A, 0, 0.4, 0, g); cil(0.04, 0.12, 0x222222, 0, 0.77, 0, g);
+  c.userData = { tipo: 'senal', id: 'extintor' }; tocables.push(c); cil(0.04, 1.9, 0x5B6B7C, 0, 0.95, -0.15, g); senal('extintor', 0.5, 0, 1.75, -0.12, 0, g); obst(x, z, 0.45); }
+function hidrante(x, z, ry) { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g);
+  const b = cil(0.17, 0.75, 0xD3122A, 0, 0.38, 0, g); cil(0.2, 0.12, 0xD3122A, 0, 0.8, 0, g); const tapa = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), M(0xD3122A)); tapa.position.y = 0.86; g.add(tapa);
+  [-1, 1].forEach(s => { const n = cil(0.07, 0.18, 0xB0101F, s * 0.2, 0.5, 0, g); n.rotation.z = Math.PI / 2; });
+  b.userData = { tipo: 'senal', id: 'hidrante' }; tocables.push(b); cil(0.04, 2.3, 0x5B6B7C, 0.45, 1.15, 0, g); senal('hidrante', 0.55, 0.45, 2.0, 0.03, 0, g); obst(x, z, 0.6); }
+[20, 120, 240, 340].forEach(a => { const p = polar(a, 22.9); hidrante(p.x, p.z, rad(a) + Math.PI); });
+// Punto de reunión (zona abierta, lejos de edificios) y ruta de evacuación pintada en el anillo
+const ANG_REUNION = 332, pReunion = polar(ANG_REUNION, 16.8);
+{ const z = new THREE.Mesh(new THREE.CircleGeometry(2.3, 40), M(0x00995C)); z.rotation.x = -Math.PI / 2; z.position.set(pReunion.x, 0.02, pReunion.z); z.userData.piso = true; scene.add(z); pisos.push(z);
+  const cv = Senales.canvas('reunion', 256), t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+  const pl = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), new THREE.MeshBasicMaterial({ map: t, transparent: true })); pl.rotation.x = -Math.PI / 2; pl.position.set(pReunion.x, 0.03, pReunion.z); scene.add(pl);
+  const dentroPlaza = pReunion.clone().normalize().multiplyScalar(-1); poste(['reunion'], pReunion.x + 2.6, pReunion.z - 0.4, dirRy(new THREE.Vector3(dentroPlaza.z, 0, -dentroPlaza.x)) , 0.8); }
+const flechaPiso = (() => { const cv = document.createElement('canvas'); cv.width = 256; cv.height = 128; const g = cv.getContext('2d'); g.fillStyle = '#00995C'; g.beginPath(); g.roundRect ? g.roundRect(4, 4, 248, 120, 18) : g.rect(4, 4, 248, 120); g.fill();
+  g.fillStyle = '#fff'; g.beginPath(); g.moveTo(40, 50); g.lineTo(150, 50); g.lineTo(150, 22); g.lineTo(220, 64); g.lineTo(150, 106); g.lineTo(150, 78); g.lineTo(40, 78); g.closePath(); g.fill();
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+function flechaSuelo(p, d) { const g = new THREE.Group(); g.position.set(p.x, 0.025, p.z); g.rotation.y = dirRy(d); scene.add(g);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.55), new THREE.MeshBasicMaterial({ map: flechaPiso, transparent: true })); m.rotation.x = -Math.PI / 2; g.add(m); }
+for (let a = 10; a < 360; a += 15) { if (Math.abs(a - ANG_REUNION) < 8) continue; const sentido = ((ANG_REUNION - a + 540) % 360) - 180 > 0 ? 1 : -1;   // camino más corto al punto de reunión
+  const p = polar(a, 22.2), d = polar(a + sentido * 90, 1).normalize(); flechaSuelo(p, d);
+  if ([10, 85, 160, 235, 310].includes(a)) poste(['ruta'], polar(a, 24.4).x, polar(a, 24.4).z, dirRy(d), 0.42); }
+[22, 19.5].forEach(r => flechaSuelo(polar(ANG_REUNION, r), polar(ANG_REUNION, -1)));
+// Plaza: piso resbaloso junto a la fuente (caballete amarillo) y módulo de información en la entrada
+{ const p = polar(200, 4.2); const g = new THREE.Group(); g.position.set(p.x, 0, p.z); g.rotation.y = rad(200); scene.add(g);
+  [-1, 1].forEach(s => { const pl = caja(0.55, 0.85, 0.03, 0xFFD100, 0, 0.42, s * 0.12, g); pl.rotation.x = s * 0.25; });
+  senal('resbaloso', 0.48, 0, 0.5, 0.15, 0, g); obst(p.x, p.z, 0.5); }
+
+// ---------------------------------------------------------------- entrada: pórtico con logo y banner
+const portal = new THREE.Group(); portal.position.set(0, 0, 27.6); scene.add(portal);
+caja(0.4, 4, 0.4, 0x0E3A6B, -3.2, 2, 0, portal); caja(0.4, 4, 0.4, 0x0E3A6B, 3.2, 2, 0, portal); caja(6.8, 0.6, 0.45, 0x0E3A6B, 0, 4.1, 0, portal);
+const tC = cartel('CAMPUS DE SIMULACIÓN SST', 6.4, 0.5, '#0E3A6B'); tC.position.set(0, 4.1, -0.24); tC.rotation.y = Math.PI; portal.add(tC);
+const tC2 = cartel('CAMPUS DE SIMULACIÓN SST', 6.4, 0.5, '#0E3A6B'); tC2.position.set(0, 4.1, 0.24); portal.add(tC2);
+caja(4.2, 1.5, 0.1, 0xffffff, 0, 5.2, 0, portal);
+[-1, 1].forEach(s => plano(1.35, 1.4, logoCERS, 0, 5.2, s * 0.06, portal, s < 0 ? Math.PI : 0));
+senal('accesible', 0.6, 3.2, 1.7, -0.22, Math.PI, portal);
+// Banner de información (gran tótem) junto al módulo de información: al tocarlo abre la página de Información
+const INFO_URL = 'mundos/informacion/index.html';
+function totemBanner(x, z, ry, alto) { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g); const ancho = alto * 470 / 1037;
+  caja(ancho + 0.3, 0.25, 0.6, 0x0E3A6B, 0, 0.12, 0, g); caja(ancho + 0.16, alto + 0.16, 0.12, 0x0E3A6B, 0, alto / 2 + 0.3, -0.07, g);
+  const b = plano(ancho, alto, banner, 0, alto / 2 + 0.3, 0.0, g); b.userData = { tipo: 'info' }; tocables.push(b); obst(x, z, ancho / 2 + 0.4); }
+// (20/12/2026) Banner y módulo se movieron junto al pórtico, del lado izquierdo y mirando a la plaza: donde estaban quedaban
+// entre la cámara y el avatar al iniciar y tapaban media pantalla (y el toque al piso abría Información).
+totemBanner(-7.6, 25.4, 2.85, 4.6);
+{ const p = new THREE.Vector3(-5.0, 0, 26.2); const g = new THREE.Group(); g.position.copy(p); g.rotation.y = 2.46; scene.add(g);
+  const k = caja(1.6, 1.15, 0.8, 0x0D6EB8, 0, 0.57, 0, g); caja(1.75, 0.08, 0.95, 0xffffff, 0, 1.18, 0, g); cil(0.05, 1.5, 0x5B6B7C, 0, 1.9, -0.3, g);
+  const c = cartel('INFORMACIÓN · CONTACTO · ACCESO', 1.7, 0.28, '#0D6EB8'); c.position.set(0, 0.8, 0.41); g.add(c); c.userData = { tipo: 'info' }; tocables.push(c); k.userData = { tipo: 'info' }; tocables.push(k);
+  senal('informacion', 0.6, 0, 2.6, -0.28, 0, g); obst(p.x, p.z, 1.0); }
+
+// ============================================================================ EDIFICIOS (fachada con entrada; los módulos están ADENTRO)
+// Desde 05/10/2026 cada edificio tiene una entrada principal: el avatar entra físicamente a un interior caminable
+// (motor/interior.js) con las puertas de sus módulos. Agregar puertas: sigue siendo en "modulos" de AREAS.
+const ED = {}; const ANCHO_ED = 9, ALTO_ED = 6.4;
+const SENAL_AREA = { hospital: 'primeros', proteccion: 'extintor', industria: 'casco', laboral: 'informacion', empresa: 'informacion', cafeteria: 'informacion', biblioteca: 'informacion', loto: 'electrico' };
+const PISO_AREA = { industria: 'concreto', proteccion: 'placa_metal', biblioteca: 'tablones', cafeteria: 'tablones', laboral: 'concreto', empresa: 'concreto', hospital: 'concreto', loto: 'placa_metal' };
+AREAS.forEach(a => a.modulos.forEach(m => m.puerta = Acceso.idPuerta(a.id, m.url || '')));
+AREAS.forEach(a => {
+  const ancho = ANCHO_ED, alto = ALTO_ED, pos = polar(a.ang, R_EDIF), hex = '#' + a.color.toString(16).padStart(6, '0');
+  const g = new THREE.Group(); g.position.copy(pos); g.lookAt(0, 0, 0); scene.add(g); g.updateMatrixWorld();
+  const ry = Math.atan2(-pos.x, -pos.z);   // de frente hacia la plaza (no usar g.rotation.y: lookAt puede dar ángulos de Euler con x = z = π)
+  const tq = m => { m.userData = { tipo: 'edificio', area: a.id }; tocables.push(m); return m; };
+  tq(caja(ancho, alto, 6, a.color, 0, alto / 2, -3, g)); caja(ancho + 0.5, 0.35, 6.5, 0xffffff, 0, alto + 0.17, -3, g); caja(ancho + 0.3, 0.25, 0.3, 0xffffff, 0, 0.12, 0.1, g);
+  [-1, 1].forEach(s => [1.7, 4.6].forEach(y => { caja(1.7, 1.1, 0.06, 0xBFE3F2, s * 3.0, y, 0.02, g); for (let k = 0; k < 3; k++) caja(0.06, 1.1, 0.9, 0xBFE3F2, s * (ancho / 2 + 0.01), y, -1.2 - k * 1.7, g); }));
+  // entrada principal: marco, puerta (modelo 3D del kit "puertas"), marquesina, escalón y letrero SVG
+  caja(2.7, 2.95, 0.2, 0x37474F, 0, 1.47, 0.02, g); const hoja = tq(caja(2.3, 2.6, 0.08, 0xF4F7FA, 0, 1.3, 0.1, g));
+  KIT.pieza('puertas', ['industria', 'proteccion'].includes(a.id) ? 'porton' : 'puerta_doble').then(o => { const b = new THREE.Box3().setFromObject(o), s = b.getSize(new THREE.Vector3());
+    o.scale.multiply(new THREE.Vector3(2.3 / Math.max(s.x, .01), 2.6 / Math.max(s.y, .01), 1)); o.position.set(0, 0, 0.14); g.add(o); o.traverse(q => { if (q.isMesh) tq(q); }); hoja.visible = false; }).catch(() => { });
+  caja(3.8, 0.15, 1.7, 0xffffff, 0, 3.15, 0.8, g); [-1.7, 1.7].forEach(x => cil(0.05, 3.1, 0x5B6B7C, x, 1.55, 1.55, g)); caja(3.6, 0.12, 1.5, 0xC9C3B8, 0, 0.06, 0.85, g);
+  const rot = cartel(`${a.nombre.toUpperCase()}`, 6.2, 0.8, '#ffffff', hex, 0.6); rot.position.set(0, alto - 0.65, 0.03); g.add(rot);
+  const L = tq(new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.12), new THREE.MeshBasicMaterial({ map: letreroTextura(THREE, { titulo: 'ENTRADA', sub: a.salas ? `${a.salas.length} salas por tema` : `${a.modulos.length} puertas adentro`, estado: 'entrada', color: 'marino', senal: SENAL_AREA[a.id] }) })));
+  L.position.set(0, 3.85, 0.16); g.add(L);
+  // seguridad en la fachada: poste izquierdo con señales y extintor a la derecha
+  const izq = new THREE.Vector3(-ancho / 2 - 0.55, 0, 0.7).applyMatrix4(g.matrixWorld), der = new THREE.Vector3(ancho / 2 + 0.55, 0, 0.7).applyMatrix4(g.matrixWorld);
+  poste(a.senales, izq.x, izq.z, ry); extintor(der.x, der.z, ry);
+  const c = new THREE.Vector3(0, 0, -3).applyMatrix4(g.matrixWorld); NAV.bloquearRect(c.x, c.z, ancho + 0.8, 6.8, ry);
+  ED[a.id] = { a, g, ancho, alto, frente: new THREE.Vector3(0, 0, 3.0).applyMatrix4(g.matrixWorld), techo: new THREE.Vector3(0, alto + 0.9, -1) };
+});
+// cuarto de máquinas (prohibido el paso / riesgo eléctrico)
+{ const p = polar(162, 31); const g = new THREE.Group(); g.position.copy(p); g.lookAt(0, 0, 0); scene.add(g); caja(3, 2.6, 2.4, 0x90A4AE, 0, 1.3, 0, g);
+  senal('no_paso', 0.6, -0.6, 1.6, 1.22, 0, g); senal('electrico', 0.62, 0.6, 1.6, 1.22, 0, g); NAV.bloquearCirculo(p.x, p.z, 2.2); }
+// zonas alejadas: mina a cielo abierto, mina subterránea, obra, aserradero, ferrocarril y campo agrícola (motor/zonas.js)
+const Z = construirZonas({ THREE, escena: scene, kit: KIT, props: PROPS, nav: NAV, tocables, pisos, obst, cartel, poste, base: '' });
+// árboles del anillo exterior que quedan sobre un camino nuevo: se ocultan
+scene.children.filter(o => o.isGroup && o.children.length === 2 && o.children[1].geometry && ['IcosahedronGeometry', 'ConeGeometry'].includes(o.children[1].geometry.type)).forEach(o => {
+  const [i, k] = NAV.celda(o.position.x, o.position.z); if (NAV.dentro(i, k) && NAV.costo[NAV.idx(i, k)] < .5 && Math.hypot(o.position.x, o.position.z) > 26) { o.visible = false; NAV.liberarRect(o.position.x, o.position.z, 2, 2); } });
+
+// ============================================================================ AVATAR PROPIO
+let perfil = Avatar.cargar();
+let yo = null, animYo = null; const pecho = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.23), new THREE.MeshBasicMaterial({ map: logoCERS }));
+function vestir() { const pos = yo ? yo.position.clone() : INICIO.clone(), ry = yo ? yo.rotation.y : Math.PI, vis = yo ? yo.visible : true, padre = yo ? yo.parent : scene;
+  if (yo) yo.parent && yo.parent.remove(yo); const a = Avatar.construir(THREE, perfil); yo = a.grupo; animYo = a.animar; yo.position.copy(pos); yo.rotation.y = ry; yo.visible = vis;
+  if (!['saco', 'overol'].includes(perfil.superior)) { pecho.position.copy(yo.userData.pecho); pecho.position.x = 0.1; yo.add(pecho); } (padre || scene).add(yo); }
+vestir();
+const marca = new THREE.Mesh(new THREE.RingGeometry(0.35, 0.48, 32), new THREE.MeshBasicMaterial({ color: 0x3FA7C6, transparent: true, opacity: .9 }));
+marca.rotation.x = -Math.PI / 2; marca.visible = false; scene.add(marca);
+
+// ============================================================================ ESTADO Y NAVEGACIÓN
+const $ = s => document.querySelector(s);
+let ruta = [], alLlegar = null, dentro = null, I = null, escena = scene, camModo = 'seguir', fase = 0, pose, sentadoEn = -1; const pila = [], INTERIORES = {};
+const OFFSET = new THREE.Vector3(0, 8.5, 10), OFFSET_IN = new THREE.Vector3(0, 6.0, 7.0);
+const tweens = [];
+const mover = (v, a, ms) => new Promise(res => tweens.push({ v, de: v.clone(), a: a.clone(), t0: performance.now(), ms, res }));
+const navAct = () => I ? I.nav : NAV, tocAct = () => I ? I.tocables : tocables, pisAct = () => I ? I.pisos : pisos;
+// edificio con salas: 'industria' = salón con una puerta por sala; 'industria/riesgo' = la sala con sus módulos
+const salaDe = id => { const [b, s] = String(id).split('/'), a = AREAS.find(x => x.id === b); if (!a || !a.salas) return null; const de = t => a.modulos.filter(m => m.grupo === t.id);
+  if (!s) return { ...a, modulos: a.salas.map(t => ({ titulo: t.nombre, icono: t.icono, tipo: 'tema', sala: t.id, color: t.color, senal: t.senal, banda: `SALA · ${de(t).length} PUERTAS`,
+    nom: [...new Set(de(t).filter(m => !/practicas\/zona/.test(m.url || '')).map(m => ((m.nom || '').match(/NOM-\d{3}(-\d)?/) || [])[0]).filter(Boolean))].slice(0, 3).join(' · ') })) };
+  const t = a.salas.find(q => q.id === s); return t ? { ...a, nombre: `${a.nombre} · ${t.nombre}`, icono: t.icono, modulos: de(t) } : null; };
+const areaDe = id => salaDe(id) || AREAS.find(a => a.id === id) || (Z.ZONAS.find(z => z.id === id) || {}).area;
+function levantar() { if (pose === 'sentado' && I && sentadoEn >= 0) yo.position.copy(I.sillas[sentadoEn].frente); sentadoEn = -1; pose = undefined; yo.position.y = 0; }
+function recordar() { if (I) return; const u = pila[pila.length - 1]; if (!u || u.distanceTo(yo.position) > 2) pila.push(yo.position.clone()); if (pila.length > 20) pila.shift(); }
+const vertical = () => camera.aspect < 0.8;   // celular en vertical: vista más alta y campo de visión más amplio
+function ajustarFov() { const f = vertical() ? 66 : 52; if (camera.fov !== f) { camera.fov = f; camera.updateProjectionMatrix(); } }
+// (19/12/2026) Adentro la cámara se aleja según el tamaño del salón cuadrado: en el celular vertical solo caben ~11 m de ancho.
+const lejosIn = () => Math.min(2.6, Math.max(1, I.dims.L / 11));
+function colocarCamara() { ajustarFov(); const off = I ? (vertical() ? new THREE.Vector3(0, 15, 10.5) : OFFSET_IN.clone()).multiplyScalar(lejosIn()) : OFFSET; camera.position.copy(yo.position).add(off); controls.target.copy(yo.position).setY(1); }
+function caminarA(p, cb, guardar = true) {
+  // En el visor (VR) el avatar no recorre rutas: la posición la manda el casco. Antes la ruta nunca terminaba y el campus
+  // se "atoraba" (Atrás, edificios, puertas, sillas y señales no respondían). En VR se llega con teletransporte. (18/10/2026)
+  if (xr.activo()) { if (guardar) recordar(); return teletransportar(p, cb); }
+  levantar(); if (guardar) recordar(); const dest = new THREE.Vector3(p.x, 0, p.z); ruta = navAct().ruta(yo.position, dest); alLlegar = cb || null;
+  if (!ruta.length) { alLlegar = null; if (yo.position.distanceTo(dest) < 1.2) { cb && cb(); return; } if (cb) return teletransportar(dest, cb); return aviso('No hay paso por ahí: sigue los caminos.'); }
+  marca.position.set(dest.x, 0.03, dest.z); marca.visible = true; $('#ayuda').style.display = 'none'; }
+// teletransporte con fundido (evita mareo y recorridos largos; en el visor es la forma de moverse)
+function teletransportar(p, cb, ry) { levantar(); ruta = []; marca.visible = false; $('#fundido').style.opacity = 1;
+  setTimeout(() => { yo.position.set(p.x, 0, p.z); if (ry !== undefined) yo.rotation.y = ry; colocarCamara(); if (xr.activo()) xr.colocar(yo.position, yo.rotation.y + Math.PI);
+    $('#fundido').style.opacity = 0; cb && cb(); }, 420); }
+function irAEdificio(id) { if (dentro) return; const e = ED[id]; if (yo.position.distanceTo(e.frente) > 45) return teletransportar(e.frente, () => entrarEdificio(id));
+  caminarA(e.frente, () => entrarEdificio(id)); aviso(`Caminando a ${e.a.icono} ${e.a.nombre}…`); }
+function irAZona(id, entrarTambien) { const z = Z.ZONAS.find(q => q.id === id); if (!z || dentro) return; Z.cargar(id);
+  const dest = entrarTambien ? z.puertaMundo : z.entrada, cb = entrarTambien ? () => entrarEdificio(id) : () => aviso(`${z.icono} ${z.nombre}: toca los marcadores numerados y la caseta de acceso.`);
+  if (yo.position.distanceTo(dest) > 40) teletransportar(dest, cb, Math.atan2(z.centro.x - dest.x, z.centro.z - dest.z)); else caminarA(dest, cb); }
+function entrarEdificio(id, desdeSala) {   // desdeSala: se regresa de esa sala y aparece frente a su puerta
+  const a = areaDe(id); if (!a) return; $('#fundido').style.opacity = 1; window.Sonido && Sonido.una('puerta');
+  setTimeout(() => {
+    if (!INTERIORES[id]) INTERIORES[id] = construirInterior({ ...a, modulos: a.modulos.map(m => ({ ...m, senal: m.senal || SENAL_AREA[a.id] || 'informacion', puerta: m.puerta || `${a.id}/pendiente` })) },
+      { THREE, kit: KIT, props: PROPS, logo: logoCERS, piso: a.piso || PISO_AREA[a.id] || 'concreto', base: '' });
+    I = INTERIORES[id]; dentro = id; escena = I.escena; I.puertas.forEach(p => p.cerrar()); if (scene.environment && !escena.environment) escena.environment = scene.environment;   // mismos reflejos adentro
+    levantar(); ruta = []; alLlegar = null; escena.add(yo); escena.add(marca); marca.visible = false;
+    yo.position.copy(I.entrada); yo.rotation.y = Math.PI; colocarCamara(); controls.maxDistance = Math.max(26, camera.position.distanceTo(controls.target) + 6);
+    const pS = desdeSala && I.puertas.find(p => p.m.sala === desdeSala);
+    if (pS) { const d = pS.frente.clone().sub(pS.g.position); yo.position.copy(pS.frente); yo.rotation.y = Math.atan2(d.x, d.z); colocarCamara(); }
+    else { const hacia = new THREE.Vector3(0, 0, -Math.min(I.dims.L * 0.3, I.dims.L / 2 - 3, 8)); camera.position.add(hacia); controls.target.add(hacia); }   // encuadra el salón, no la puerta
+    const enSala = id.includes('/'); $('#bSalirEdif').textContent = enSala ? `⬅ Volver a ${areaDe(id.split('/')[0]).nombre}` : '⬅ Salir del edificio';
+    history.replaceState(null, '', '?mundo=' + id + (QA ? '&qa' : ''));
+    $('#dTit').innerHTML = `${a.icono} ${a.nombre}<small>${a.salas && !enSala ? 'Cada puerta es una sala por tema' : 'Camina por el salón y toca una puerta'} · siéntate en la sala de espera · toca las señales</small>`; $('#dentro').style.display = 'flex'; $('#ayuda').style.display = 'none';
+    crearEtiquetasPuertas(); if (xr.activo()) xr.colocar(yo.position, 0); $('#fundido').style.opacity = 0; }, 380);
+}
+function salirEdificio(rapido) {
+  if (!dentro) return; const [id, sala] = dentro.split('/');
+  if (sala && !rapido) return entrarEdificio(id, sala);   // de una sala por tema se vuelve al salón del edificio
+  const e = ED[id], z = Z.ZONAS.find(q => q.id === id), fuera = e ? e.frente : z.puertaMundo;
+  const go = () => { levantar(); I.puertas.forEach(p => p.cerrar()); dentro = null; I = null; escena = scene; scene.add(yo); scene.add(marca); limpiarEtiquetasPuertas();
+    $('#dentro').style.display = 'none'; controls.maxDistance = 38; history.replaceState(null, '', location.pathname + (QA ? '?qa' : ''));
+    yo.position.copy(fuera); const d = e ? fuera.clone().sub(e.g.position) : new THREE.Vector3(0, 0, 1); yo.rotation.y = Math.atan2(d.x, d.z); colocarCamara();
+    if (xr.activo()) xr.colocar(yo.position, yo.rotation.y + Math.PI); $('#fundido').style.opacity = 0; };
+  if (rapido) return go(); $('#fundido').style.opacity = 1; setTimeout(go, 380);
+}
+function reiniciar() { salirEdificio(true); tweens.length = 0; ruta = []; marca.visible = false; pila.length = 0; controls.enabled = !xr.activo(); camModo = 'seguir'; levantar();
+  yo.position.copy(INICIO); yo.rotation.y = Math.PI; colocarCamara(); if (xr.activo()) xr.colocar(yo.position, 0); $('#ayuda').style.display = 'block'; aviso('Regresaste al inicio del campus.'); }
+function atras() { if (dentro) return salirEdificio(); const p = pila.pop(); if (!p) return aviso('Ya estás en el punto de partida. Usa ↺ Inicio para reiniciar.'); caminarA(p, null, false); aviso('Regresando al lugar anterior…'); }
+// la puerta de entrada ya no saca del edificio con un toque accidental: pide confirmación
+function confirmarSalida() { if (xr.activo()) return salirEdificio();   // en el visor no hay botones HTML: la puerta verde saca directo
+  if (dentro.includes('/')) return caminarA(I.salida.frente, () => salirEdificio());   // de una sala se vuelve al salón: sin preguntar
+  modal(`<h2>🚪 ¿Salir del edificio?</h2><p>Tocaste la puerta de entrada. Si quieres seguir adentro, cierra este aviso.</p><button class="prim" id="mSiSalir">Sí, salir al campus</button>`);
+  $('#mSiSalir').onclick = () => { $('#modal').style.display = 'none'; caminarA(I.salida.frente, () => salirEdificio()); }; }
+function avisoVR(t, msg) { if (xr.activo()) xr.panel(t, msg); else aviso(msg); }
+function entrar(m) {
+  if (m.estado === 'pronto') return avisoVR(m.titulo, `🚧 "${m.titulo}"${m.nom ? ' (' + m.nom + ')' : ''} estará disponible cuando se imparta su curso.`);
+  if (m.estado === 'pendiente') return avisoVR(m.titulo, `📌 Puerta pendiente: ${m.nom || ''} · ${m.titulo}. Se habilitará cuando se cree su curso.`);
+  if (!Acceso.puede(m.puerta)) { if (xr.activo()) return xr.panel('Contenido con acceso', `"${m.titulo}" se abre con un código de acceso. Solicítalo por WhatsApp al +52 241 179 4542.`); return Acceso.bloquear({ titulo: `${m.icono} ${m.titulo}`, puerta: m.puerta }); }
+  $('#fundido').style.opacity = 1;
+  const destino = new URL(m.url, location.href), aqui = new URL(location.href.split('#')[0]); ['salir', 'plaza', 'zona', 'mundo'].forEach(k => aqui.searchParams.delete(k)); aqui.searchParams.set('mundo', dentro || '');
+  if (!destino.searchParams.has('volver')) destino.searchParams.set('volver', aqui.href);
+  setTimeout(() => location.href = destino.href, 450);
+}
+// puertas, sillas y señales del interior
+function irAPuerta(k) { const p = I && I.puertas[k]; if (!p) return; caminarA(p.frente, () => { yo.lookAt(p.g.position.x, 0, p.g.position.z); const m = p.m;
+  if (m.sala) { p.abrir(); window.Sonido && Sonido.una('puerta'); return setTimeout(() => entrarEdificio(dentro + '/' + m.sala), 500); }
+  if (m.estado === 'pronto' || m.estado === 'pendiente' || !Acceso.puede(m.puerta)) return entrar(m); p.abrir(); window.Sonido && Sonido.una('puerta'); setTimeout(() => entrar(m), 650); }); }
+function sentar(k) { const s = I && I.sillas[k]; if (!s) return; caminarA(s.frente, () => { yo.position.set(s.pos.x, Avatar.ALTO_SENTADO(s.asiento), s.pos.z); yo.rotation.y = s.ry; pose = 'sentado'; sentadoEn = k; }); }
+function verSenal(id, obj) { const wp = obj.getWorldPosition(new THREE.Vector3()), n = obj.getWorldDirection(new THREE.Vector3()); n.y = 0; n.normalize();
+  const de = wp.clone().addScaledVector(n, 1.7); de.y = 0; if (!navAct().libre(de.x, de.z)) return fichaSenal(id);
+  caminarA(de, () => { yo.lookAt(wp.x, 0, wp.z); pose = 'mirando'; mover(controls.target, wp.clone(), 600); fichaSenal(id); }); }
+const abrirInfo = () => { $('#fundido').style.opacity = 1; setTimeout(() => location.href = INFO_URL, 350); };
+function aviso(t) { const a = $('#aviso'); a.textContent = t; a.style.display = 'block'; clearTimeout(a._t); a._t = setTimeout(() => a.style.display = 'none', 2600); }
+function modal(html) { if (xr.activo()) { const t = (html.match(/<h2>(.*?)<\/h2>/) || [])[1] || 'Campus SST'; return xr.panel(t.replace(/<[^>]+>/g, ''), html.replace(/<h2>.*?<\/h2>/, '')); }
+  $('#mCont').innerHTML = html + '<br><button class="prim" id="mCerrar">Cerrar</button>'; $('#modal').style.display = 'flex'; $('#mCerrar').onclick = () => $('#modal').style.display = 'none'; }
+$('#modal').onclick = e => { if (e.target.id === 'modal') $('#modal').style.display = 'none'; };
+function fichaSenal(id) { const s = Senales.POR_ID[id];
+  modal(`<h2>${s.nombre}</h2><img class="senal" src="${Senales.dataURL(id, 256)}" alt="${s.nombre}"><p><b>Tipo:</b> ${s.tipo}</p><p>${s.significado}</p>
+    <p class="fuente">Fuente: ${s.norma}. Colores: rojo = alto, prohibición y equipo contra incendio; amarillo = precaución; verde = condición segura y primeros auxilios; azul = obligación (NOM-026-STPS-2008, Tabla 1; NOM-003-SEGOB-2011, 6.2).</p>`); }
+$('#bSalirEdif').onclick = () => salirEdificio();
+$('#bAtras').onclick = atras; $('#bReiniciar').onclick = reiniciar;
+$('#bInfo').onclick = abrirInfo;
+$('#bAyuda').onclick = () => modal(`<h2>❔ Cómo moverte</h2><p>• Toca el piso para caminar (el avatar sigue los caminos y rodea obstáculos); toca un edificio para ir y <b>entrar caminando</b>; adentro, toca una puerta.<br>• Toca una <b>silla</b> para sentarte y una <b>señal</b> para pararte frente a ella.<br>• En computadora: flechas o W A S D; arrastra para girar la vista y usa la rueda para acercar.<br>
+  • <b>🗺️ Mapa</b>: viaja (teletransporte) a cualquier edificio o zona: mina a cielo abierto, mina subterránea, obra, aserradero, ferrocarril, campo agrícola, prácticas (hidrocarburos), puerto y carretera en construcción. Cada zona tiene en su caseta la <b>práctica</b> (recorrido, peligros, inspección y emergencia) y su <b>análisis de riesgo</b>; cada edificio también tiene su puerta <b>🎯 Práctica del edificio</b>.<br>  • <b>💬 Chat</b> (con sala en línea o aula): escribe mensajes o manda emojis; aparecen en una nube sobre tu cabeza.<br>
+  • <b>⬅ Atrás</b> regresa al lugar anterior (o sale del edificio). <b>↺ Inicio</b> te lleva a la entrada. <b>🚪 Salir</b> vuelve a la pantalla de inicio.<br>• <b>🥽 VR</b> (visor Meta Quest): <b>joystick izquierdo = caminar</b>; joystick derecho = girar (hacia atrás = media vuelta); gatillo apuntando al piso = teletransporte, a puertas y objetos = tocarlos; <b>A/X = menú</b> (Atrás, Inicio, edificios, salir de VR); <b>B/Y = Atrás</b>. Al cambiar de página toca «Continuar en realidad virtual».<br>
+  • Sigue las flechas verdes del piso: llevan al <b>punto de reunión</b>.<br>• <b>🔗 Compartir</b> genera el enlace y el QR de este edificio o del campus.</p>`);
+$('#bComp').onclick = () => dentro ? compartirEdif() : Compartir.abrir(Compartir.url('index.html'), 'Campus de Simulación SST');
+const compartirEdif = () => { const a = areaDe(dentro); Compartir.abrir(Compartir.url('index.html?mundo=' + dentro), `${a.icono} ${a.nombre} · Campus de Simulación SST`); };
+$('#bCompEdif').onclick = compartirEdif;
+// mapa: viajar a edificios y zonas
+$('#barra .der').insertAdjacentHTML('afterbegin', '<button class="sec" id="bMapa" title="Mapa: viajar a edificios y zonas">🗺️<span class="txt"> Mapa</span></button>');
+$('#bMapa').onclick = () => { const b = (k, t) => `<button class="sec" data-ir="${k}" style="margin:3px">${t}</button>`;
+  modal(`<h2>🗺️ Mapa del campus</h2><p><b>Plaza y edificios</b><br>${b('plaza', '⛲ Plaza')}${AREAS.map(a => b('e:' + a.id, a.icono + ' ' + a.nombre)).join('')}</p>
+    <p><b>Zonas de trabajo</b> (alejadas del campus)<br>${Z.ZONAS.map(z => b('z:' + z.id, z.icono + ' ' + z.nombre)).join('')}</p>
+    <p class="fuente">Viajar usa teletransporte (sin mareo). Los modelos de cada zona se descargan al llegar. <a href="mundos/informacion/creditos.html">📜 Créditos de modelos 3D</a></p>`);
+  document.querySelectorAll('[data-ir]').forEach(x => x.onclick = () => { $('#modal').style.display = 'none'; const [t, id] = x.dataset.ir.split(':'); salirEdificio(true);
+    if (t === 'plaza') teletransportar(INICIO, null, Math.PI); else if (t === 'e') teletransportar(ED[id].frente, null, Math.atan2(-ED[id].frente.x, -ED[id].frente.z)); else irAZona(id); }); };
+
+// Etiquetas HTML: edificios, zonas, puertas (adentro) y jugadores
+const capa = $('#etiquetas'); const etqEd = {}, etqZo = {}; let etqPu = [];
+AREAS.forEach(a => { const d = document.createElement('div'); d.className = 'etq edif'; d.style.setProperty('--c', '#' + a.color.toString(16).padStart(6, '0')); d.textContent = `${a.icono} ${a.nombre}`; d.onclick = () => irAEdificio(a.id); capa.appendChild(d); etqEd[a.id] = d; });
+Z.ZONAS.forEach(z => { const d = document.createElement('div'); d.className = 'etq edif'; d.style.setProperty('--c', '#' + z.color.toString(16).padStart(6, '0')); d.textContent = `${z.icono} ${z.nombre}`; d.onclick = () => irAZona(z.id); capa.appendChild(d); etqZo[z.id] = d; });
+const etiquetaPuerta = m => { const libre = m.sala || m.estado === 'pronto' || m.estado === 'pendiente' || Acceso.puede(m.puerta);
+  return { clase: `etq puerta ${m.estado === 'pronto' || m.estado === 'pendiente' ? 'pronto' : m.tipo === 'juego' ? 'juego' : ''} ${libre ? '' : 'candado'}`,
+    html: `<span class="i">${libre ? m.icono : '🔒'}</span>${m.titulo}<span class="t">${m.banda ? m.banda : m.estado === 'pronto' ? 'PRÓXIMAMENTE' : m.estado === 'pendiente' ? 'PENDIENTE' : !libre ? 'SOLICITAR ACCESO' : m.tipo === 'juego' ? 'JUEGO' : m.tipo === 'sala' ? 'SALA 3D' : 'SIMULADOR 3D'}</span>` }; };
+function crearEtiquetasPuertas() { limpiarEtiquetasPuertas(); I.puertas.forEach((p, k) => { const el = document.createElement('div'), e = etiquetaPuerta(p.m); el.className = e.clase; el.innerHTML = e.html; el.onclick = () => irAPuerta(k); capa.appendChild(el); etqPu.push({ el, p }); }); }
+function limpiarEtiquetasPuertas() { etqPu.forEach(x => x.el.remove()); etqPu = []; }
+Acceso.sesionUnica(); Acceso.listo.then(() => { if (I) crearEtiquetasPuertas(); $('#accEstado').innerHTML = Acceso.textoEstado() + (Acceso.estado.modo === 'publico' ? ` · <a href="${Acceso.whatsapp('Hola, solicito acceso a la plataforma Campus de Simulación SST.')}" target="_blank" rel="noopener">💬 Pedir acceso por WhatsApp</a>` : ''); });
+const v = new THREE.Vector3();
+function proyectar(p3, el, ancho) { v.copy(p3).project(camera); const vis = v.z < 1 && Math.abs(v.x) < (ancho ? 1.6 : 1.1) && Math.abs(v.y) < 1.1;
+  el.style.visibility = vis ? 'visible' : 'hidden'; if (!vis) return; let x = (v.x + 1) / 2 * innerWidth;
+  if (ancho) x = Math.max(ancho / 2 + 4, Math.min(innerWidth - ancho / 2 - 4, x));   // etiquetas de puertas: siempre completas dentro de la pantalla
+  const y = (1 - v.y) / 2 * innerHeight; el.style.left = x + 'px'; el.style.top = y + 'px'; return [x, y]; }
+function actualizarEtiquetas() {
+  const vr = xr.activo(), fuera = !dentro && !vr;
+  AREAS.forEach(a => { const el = etqEd[a.id]; el.style.display = fuera ? 'block' : 'none'; if (fuera) proyectar(ED[a.id].techo.clone().applyMatrix4(ED[a.id].g.matrixWorld), el); });
+  Z.ZONAS.forEach(z => { const el = etqZo[z.id], d = yo.position.distanceTo(z.centro); el.style.display = fuera ? 'block' : 'none'; el.style.opacity = d < 60 ? 1 : .85; if (fuera) proyectar(z.puertaMundo.clone().setY(6), el); });
+  // (17/11/2026) En vertical la pantalla es la mitad de ancha: con el letrero de 150 px las puertas de un pasillo se
+  // encaraman unas sobre otras. Se achican y se muestran solo las cercanas. En horizontal (y en el celular acostado,
+  // que mide ~800 px) no cambia nada.
+  const angosto = innerWidth < 520, anchoPx = angosto ? 104 : 150;
+  // (19/12/2026) En el salón cuadrado se ven muchas puertas a la vez: la etiqueta de la más cercana gana y la que se le
+  // encimaría se oculta (la puerta y su letrero 3D siguen respondiendo al toque).
+  const puestas = dentro && !vr ? ['#barra', '#dentro'].map(s => { const r = $(s).getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }) : [];   // ni bajo la barra ni bajo el panel
+  etqPu.map(e => [e, e.p.ancla.distanceTo(yo.position)]).sort((a, b) => a[1] - b[1]).forEach(([{ el, p }, d]) => { const on = !!dentro && !vr && d < 40; el.style.display = on ? 'block' : 'none';
+    if (!on) return; el.style.setProperty('--w', anchoPx + 'px'); el.style.setProperty('--fs', angosto ? '.72rem' : '.95rem'); const xy = proyectar(p.ancla, el, anchoPx + 16); if (!xy) return;
+    if (el._k !== anchoPx) { el._k = anchoPx; el._h = el.offsetHeight; }
+    const r = [xy[0] - anchoPx / 2 - 10, xy[1] - el._h, xy[0] + anchoPx / 2 + 10, xy[1]];
+    if (puestas.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1])) el.style.visibility = 'hidden'; else puestas.push(r); });
+  OTROS.forEach(o => { const on = o.g.visible && !vr; o.el.style.display = on ? 'block' : 'none'; if (on) proyectar(o.g.position.clone().setY(2.25), o.el); });
+  const ahora = Date.now(); [YO_NUBE, ...OTROS.values()].forEach(o => { const n = o.nube; if (!n) return;
+    if (ahora > o.nubeHasta) { n.parent && n.parent.remove(n); n.material.map.dispose(); o.nube = null; return; }
+    const q = o.nubeDe.position; n.position.set(q.x, q.y + o.nubeDy, q.z); n.quaternion.copy(camera.quaternion); });
+}
+
+// Toques y clic (y rayo del visor): piso = caminar; edificio = ir y entrar; puerta = abrir; silla = sentarse; señal = pararse a verla
+function tocar(u, punto, obj) {
+  if (u.tipo === 'senal') return verSenal(u.id, obj);
+  if (u.tipo === 'info') return abrirInfo();
+  if (u.tipo === 'imagen') return modal(`<h2>${u.titulo}</h2><img src="${u.src}" style="width:100%;max-width:420px;display:block;margin:auto;border-radius:12px">`);
+  if (u.tipo === 'pin') return modal(`<h2>${u.titulo}</h2><p>${u.texto}</p><p class="fuente">Marcador del recorrido. Los requisitos detallados se revisan en el curso correspondiente.</p>`);
+  if (dentro) { if (u.tipo === 'puerta') return irAPuerta(u.i); if (u.tipo === 'silla') return sentar(u.i); if (u.tipo === 'salir') return confirmarSalida();
+    if (u.piso && punto) caminarA(punto); return; }
+  if (u.tipo === 'zona') return irAZona(u.zona, true);
+  if (u.tipo === 'edificio' || u.tipo === 'puerta') return irAEdificio(u.area);
+  if (u.piso && punto) caminarA(punto);
+}
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let abajo = null;
+renderer.domElement.addEventListener('pointerdown', e => abajo = [e.clientX, e.clientY]);
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!abajo || Math.hypot(e.clientX - abajo[0], e.clientY - abajo[1]) > 10) return;
+  ptr.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ptr, camera);
+  const h = ray.intersectObjects([...tocAct(), ...pisAct()], false)[0]; if (h) tocar(h.object.userData, h.point, h.object); });
+const teclas = new Set(); addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; teclas.add(e.key.toLowerCase()); if (e.key === 'Escape') salirEdificio(); }); addEventListener('keyup', e => teclas.delete(e.key.toLowerCase()));
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); ajustarFov(); });
+// realidad virtual del campus (motor/xr_campus.js): teletransporte con el rayo, toques con gatillo o pellizco
+// Controles del Meta Quest (18/10/2026): joystick IZQ = caminar adelante/atrás/lados · joystick DER = girar 30° (y hacia
+// atrás = media vuelta) · A/X = menú (Atrás, Inicio, Mapa, salir del edificio, salir de VR) · B/Y = Atrás · gatillo = tocar/teletransporte.
+function menuVR() {
+  const ops = [['⬅ Atrás', atras], ['↺ Inicio del campus', reiniciar], ...(dentro ? [[dentro.includes('/') ? '🚪 Volver al salón del edificio' : '🚪 Salir del edificio', () => salirEdificio()]] : []),
+    ['⛲ Plaza', () => teletransportar(INICIO, null, Math.PI)], ...AREAS.map(a => [`${a.icono} ${a.nombre}`, () => { salirEdificio(true); irAEdificio(a.id); }]),
+    ['🥽 Salir de la realidad virtual', () => xr.salir()]];
+  xr.menu('🗺️ Menú del Campus', ops, 'Joystick izq.: caminar · Joystick der.: girar · B/Y: Atrás · A/X: este menú');
+}
+const xr = crearXR({ THREE, renderer, camera, controls, contenedor: $('#barra .der'), escena: () => escena, objetivos: () => [...tocAct(), ...pisAct()], yo: () => yo,
+  alTocar: h => tocar(h.object.userData, h.point, h.object),
+  alTeletransportar: p => { if (navAct().libre(p.x, p.z)) { levantar(); ruta = []; alLlegar = null; yo.position.set(p.x, 0, p.z); xr.colocar(p); } },
+  libre: (x, z) => navAct().libre(x, z),
+  alBoton: b => { if (b === 'menu') menuVR(); else if (b === 'atras') atras(); },
+  alCambiar: activo => { ruta = []; alLlegar = null; marca.visible = false;
+    if (activo && v1a.activa()) v1a.desactivar();   // en el visor manda la realidad virtual
+    if (activo && pr.activo) {   // la pantalla de inicio (HTML) no se ve en el visor: se entra con el avatar guardado
+      perfil = ed.perfil(); if (!String(perfil.nombre || '').trim()) perfil.nombre = 'Participante'; Avatar.guardar(perfil); vestir();
+      $('#inicio').style.display = 'none'; pr.activo = false; try { sessionStorage.setItem('campus_entro', '1'); } catch (e) { } }
+    if (activo) aviso('VR: joystick izq. para caminar · A/X = menú · B/Y = atrás · manos: botón ☰ en la muñeca'); } });
+
+// ---------------------------------------------------------------------------- VISTA EN PRIMERA PERSONA (21/10/2026)
+// A la altura de los ojos y girando la vista con el movimiento del celular (motor/vista1a.js). El botón 🧍 vive junto a
+// los demás de la barra. En el visor no aplica: ahí manda la realidad virtual.
+const v1a = Vista1a.crear({
+  THREE, camera, controls, renderer, barra: $('#barra .der'), yo: () => yo,
+  libre: (x, z) => navAct().libre(x, z),
+  bloqueado: () => $('#inicio').style.display === 'block' || $('#modal').style.display === 'flex',
+  alCambiar: activa => { ruta = []; alLlegar = null; marca.visible = false; if (activa) { levantar(); $('#ayuda').style.display = 'none'; aviso('👁️ Gira moviendo el celular · toca el piso o usa las flechas para caminar'); } else colocarCamara(); }
+});
+
+// ============================================================================ MULTIJUGADOR (servidor de aula en el mismo wifi)
+// Funciona cuando el campus se abre desde `python 05_herramientas/servidor_aula.py <curso>`: cada celular envía su
+// nombre, avatar y posición a /api/sala y recibe a los demás. Sin servidor (GitHub Pages / doble clic) = modo individual.
+// Dos formas: (1) AULA: servidor de aula en el mismo wifi (/api/sala). (2) EN LÍNEA: sala con código por internet
+// (SalaLinea, WebRTC con PeerJS: gratis y sin cuentas; la persona que crea la sala la mantiene abierta).
+const MP = { activo: false, modo: '', id: sessionStorage.getItem('mp_id') || Math.random().toString(36).slice(2, 10) }; sessionStorage.setItem('mp_id', MP.id);
+const OTROS = new Map();
+const miEstado = () => ({ id: MP.id, perfil: Avatar.limpiar(perfil), x: +yo.position.x.toFixed(2), z: +yo.position.z.toFixed(2), ry: +yo.rotation.y.toFixed(2), lugar: dentro || 'plaza', andando: ruta.length > 0 || teclas.size > 0, ...(CHAT.yo && Date.now() - CHAT.yo.t < 9000 ? { msg: CHAT.yo.msg, msgT: CHAT.yo.t } : {}) });
+function procesarJugadores(lista) {
+  const vistos = new Set();
+  lista.filter(j => j && j.id && j.id !== MP.id).forEach(j => { vistos.add(j.id); let o = OTROS.get(j.id); const firma = JSON.stringify(j.perfil);
+    if (!o || o.firma !== firma) { if (o) { scene.remove(o.g); o.el.remove(); } const a = Avatar.construir(THREE, j.perfil || {}); const el = document.createElement('div'); el.className = 'etq jug'; capa.appendChild(el);
+      o = { g: a.grupo, animar: a.animar, el, firma, fase: 0 }; o.g.position.set(+j.x || 0, 0, +j.z || 0); scene.add(o.g); OTROS.set(j.id, o); }
+    o.meta = new THREE.Vector3(+j.x || 0, 0, +j.z || 0); o.ry = +j.ry || 0; o.andando = j.andando; o.lugar = String(j.lugar || 'plaza'); o.nombre = String((j.perfil || {}).nombre || 'Participante').slice(0, 30);
+    o.el.textContent = o.nombre + (o.lugar !== 'plaza' ? ` · en ${(AREAS.find(a => a.id === o.lugar) || {}).nombre || o.lugar}` : '');
+    const mt = +j.msgT || 0; if (j.msg && mt && mt !== o.msgT) { o.msgT = mt; mostrarNube(o, String(j.msg).slice(0, 80), o.nombre, o.lugar === (dentro || 'plaza')); } });
+  OTROS.forEach((o, id) => { if (!vistos.has(id)) { scene.remove(o.g); o.el.remove(); OTROS.delete(id); } });
+  $('#nJug').textContent = OTROS.size + 1; $('#bChat').style.display = MP.activo ? 'inline-block' : 'none';
+}
+async function mpTick() {
+  if (window.SalaLinea && SalaLinea.activa()) { SalaLinea.enviar(miEstado()); procesarJugadores(SalaLinea.jugadores()); if (!MP.activo || MP.modo !== 'linea') { MP.activo = true; MP.modo = 'linea'; estadoMP(); } return; }
+  if (MP.sinAula || !location.protocol.startsWith('http')) return;
+  try {
+    const r = await fetch('/api/sala', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(miEstado()) });
+    if (!r.ok) throw 0; const d = await r.json(); if (!MP.activo) { MP.activo = true; MP.modo = 'aula'; estadoMP(); }
+    procesarJugadores(d.jugadores); MP.fallas = 0;
+  } catch (e) { MP.fallas = (MP.fallas || 0) + 1;   // sin servidor de aula: deja de preguntar (modo individual)
+    if (!MP.activo || MP.fallas > 6) { MP.sinAula = true; if (MP.activo) { MP.activo = false; estadoMP(); } } }
+}
+// ---------------------------------------------------------------------------- CHAT: mensajes y emojis en nube sobre la cabeza
+// Solo con multijugador activo (sala en línea o servidor de aula). El texto se muestra como texto plano (sin HTML) y dura 6 s.
+const CHAT = { yo: null, hist: [], EMOS: ['👋', '👍', '👏', '😀', '😮', '❤️', '✅', '❓', '⚠️', '🔥', '🆘', '🚑'] };
+const esEmoji = t => /^\p{Extended_Pictographic}[\uFE0F\u200D\p{Extended_Pictographic}]*$/u.test(t);
+// la nube es un sprite 3D sobre la cabeza (se ve igual en pantalla y en el visor), con letra gruesa y borde
+function spriteNube(txt) { const emo = esEmoji(txt), cv = document.createElement('canvas'), g = cv.getContext('2d'), fs = emo ? 96 : 44, f = `900 ${fs}px Arial, Helvetica, sans-serif`;
+  g.font = f; const pal = txt.split(' '), lin = ['']; pal.forEach(w => { const t = (lin[lin.length - 1] + ' ' + w).trim(); if (g.measureText(t).width > 420 && lin[lin.length - 1]) lin.push(w); else lin[lin.length - 1] = t; });
+  const L = lin.slice(0, 3), w = Math.max(...L.map(l => g.measureText(l).width)) + 56, h = L.length * (fs + 10) + 34; cv.width = Math.ceil(w); cv.height = Math.ceil(h + 26);
+  g.fillStyle = '#fff'; g.strokeStyle = '#0E3A6B'; g.lineWidth = 7; g.beginPath(); g.roundRect(4, 4, w - 8, h - 8, 28); g.fill(); g.stroke();
+  g.beginPath(); g.moveTo(w / 2 - 18, h - 6); g.lineTo(w / 2, h + 20); g.lineTo(w / 2 + 18, h - 6); g.closePath(); g.fill(); g.stroke(); g.fillRect(w / 2 - 15, h - 12, 30, 8);
+  g.font = f; g.fillStyle = '#0A2240'; g.textAlign = 'center'; g.textBaseline = 'middle'; L.forEach((l, i) => g.fillText(l, w / 2, 17 + (fs + 10) * (i + 0.5)));
+  const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; const sp = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tx, depthTest: false, depthWrite: false, transparent: true, toneMapped: false }));   // plano que mira a la cámara
+  sp.renderOrder = 20; const k = (emo ? 0.5 : 0.3) / 100; sp.scale.set(cv.width * k * (emo ? 0.55 : 1), cv.height * k * (emo ? 0.55 : 1), 1); return sp; }
+function mostrarNube(o, txt, nombre, cerca) {
+  const grupo = o === YO_NUBE ? yo : o.g; if (o.nube) { o.nube.parent && o.nube.parent.remove(o.nube); o.nube.material.map.dispose(); }
+  o.nube = spriteNube(txt); o.nubeDe = grupo; o.nubeDy = 2.25 + o.nube.scale.y / 2; o.nube.position.copy(grupo.position).setY(o.nubeDy); o.nube.quaternion.copy(camera.quaternion); escena.add(o.nube); o.nubeHasta = Date.now() + (window.__nubeMs || 8000);
+  CHAT.hist.push([nombre, txt]); if (CHAT.hist.length > 30) CHAT.hist.shift(); pintarHist();
+  if (cerca && window.Sonido) Sonido.una(esEmoji(txt) ? 'emoji' : 'mensaje'); }
+function enviarChat(txt) { txt = String(txt || '').replace(/\s+/g, ' ').trim().slice(0, 80); if (!txt) return;
+  CHAT.yo = { msg: txt, t: Date.now() }; mostrarNube(YO_NUBE, txt, (perfil.nombre || 'Yo') + ' (tú)', true); mpTick(); }
+const YO_NUBE = {};
+function pintarHist() { const h = $('#chatHist'); if (!h) return; h.innerHTML = ''; CHAT.hist.slice(-12).forEach(([n, t]) => { const d = document.createElement('div'); const bb = document.createElement('b'); bb.textContent = n + ': '; d.append(bb, document.createTextNode(t)); h.appendChild(d); }); h.scrollTop = 1e6; }
+document.body.insertAdjacentHTML('beforeend', `<div id="chat"><div class="hist" id="chatHist"></div><div class="emos">${CHAT.EMOS.map(e => `<button type="button" data-emo="${e}">${e}</button>`).join('')}</div>
+  <form id="chatF"><input id="chatT" maxlength="80" placeholder="Escribe un mensaje (máx. 80)…" autocomplete="off"><button class="prim" type="submit">Enviar</button><button class="sec" type="button" id="chatX">✕</button></form></div>`);
+$('#bChat').onclick = () => { const c = $('#chat'); c.style.display = c.style.display === 'block' ? 'none' : 'block'; if (c.style.display === 'block') { pintarHist(); $('#chatT').focus(); } };
+$('#chatX').onclick = () => $('#chat').style.display = 'none';
+$('#chatF').onsubmit = e => { e.preventDefault(); enviarChat($('#chatT').value); $('#chatT').value = ''; };
+document.querySelectorAll('#chat [data-emo]').forEach(x => x.onclick = () => enviarChat(x.dataset.emo));
+['pointerdown', 'pointerup', 'keydown'].forEach(ev => $('#chat').addEventListener(ev, e => e.stopPropagation()));
+function estadoMP() { $('#mpEstado').innerHTML = MP.activo ? (MP.modo === 'linea' ? `🌐 <b>Sala en línea ${SalaLinea.codigo()}</b>: los demás verán tu nombre y avatar.` : `👥 <b>Multijugador del aula activo</b>: los demás verán tu nombre y avatar.`)
+  : `👤 <b>Modo individual.</b> Para jugar en grupo usa 👥: sala en línea con código, o el servidor de aula en el mismo wifi.`; }
+setTimeout(() => { estadoMP(); }, 1500); mpTick(); MP.timer = setInterval(mpTick, 700);
+function panelJugadores() {
+  const lista = MP.activo ? `<p>Conectados: <b>${OTROS.size + 1}</b></p><ul><li><b>${perfil.nombre || 'Tú'}</b> (tú)</li>${[...OTROS.values()].map(o => `<li>${o.nombre}${o.lugar !== 'plaza' ? ' · ' + o.lugar : ''}</li>`).join('')}</ul>` : '<p>Estás en <b>modo individual</b>.</p>';
+  const enLinea = window.SalaLinea && SalaLinea.activa();
+  modal(`<h2>👥 Jugar en grupo</h2>${lista}
+    <h3>🌐 Sala en línea (por internet)</h3>${enLinea ? `<p>Estás en la sala <b>${SalaLinea.codigo()}</b>${SalaLinea.soyAnfitrion() ? ' (tú la creaste: mantén esta pantalla abierta)' : ''}.</p><button class="prim" id="bInvitar">🔗 Invitar (enlace y QR)</button> <button class="sec" id="bDejar">Salir de la sala</button>`
+      : `<p>Crea una sala y comparte el código o el QR; cada persona entra con su nombre y avatar. Gratis y sin cuentas (conexión directa entre dispositivos).</p><button class="prim" id="bCrear">Crear sala</button> <input id="codSala" placeholder="Código" maxlength="6" style="width:110px;padding:9px;border-radius:10px;border:1px solid #8CCDE0;text-transform:uppercase"> <button class="sec" id="bUnir">Unirme</button>`}
+    <h3>🏫 En el aula (mismo wifi)</h3><p>La persona instructora abre <code>MENU_TAREAS.bat</code> → «Campus en el aula» y todos escanean el QR del campus en <code>/aula</code>.</p>`);
+  const q = id => document.getElementById(id);
+  if (q('bCrear')) q('bCrear').onclick = async () => { try { await SalaLinea.crear(); $('#modal').style.display = 'none'; mpTick(); aviso(`Sala ${SalaLinea.codigo()} creada. Invita con 👥 → Invitar.`); } catch (e) { aviso('No se pudo crear la sala: ' + e.message); } };
+  if (q('bUnir')) q('bUnir').onclick = async () => { try { await SalaLinea.unir(q('codSala').value); $('#modal').style.display = 'none'; mpTick(); aviso('Te uniste a la sala ' + SalaLinea.codigo()); } catch (e) { aviso('No se pudo unir: ' + e.message); } };
+  if (q('bInvitar')) q('bInvitar').onclick = () => Compartir.abrir(Compartir.url('index.html?sala=' + SalaLinea.codigo()), `Únete a mi sala ${SalaLinea.codigo()} en el Campus SST`);
+  if (q('bDejar')) q('bDejar').onclick = () => { SalaLinea.salir(); MP.activo = false; procesarJugadores([]); estadoMP(); $('#modal').style.display = 'none'; };
+}
+$('#bJug').onclick = panelJugadores;
+if (P.get('sala') && window.SalaLinea) SalaLinea.unir(P.get('sala')).then(() => aviso('Te uniste a la sala ' + SalaLinea.codigo())).catch(e => aviso('No se pudo unir a la sala: ' + e.message));
+
+// ============================================================================ PANTALLA DE INICIO (nombre + avatar)
+const pr = { r: new THREE.WebGLRenderer({ canvas: $('#prev'), antialias: true, alpha: true }), s: new THREE.Scene(), c: new THREE.PerspectiveCamera(35, 1, 0.1, 20), g: null, activo: false };
+pr.s.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 1.3)); const sp = new THREE.DirectionalLight(0xffffff, 1.2); sp.position.set(2, 3, 4); pr.s.add(sp);
+pr.c.position.set(0, 1.25, 4.1); pr.c.lookAt(0, 0.95, 0);
+const base = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.06, 32), M(0x8CCDE0)); base.position.y = -0.03; pr.s.add(base);
+function previa() { if (pr.g) pr.s.remove(pr.g); pr.g = Avatar.construir(THREE, perfil).grupo; pr.s.add(pr.g); }
+function tamPrevia() { const c = $('#prev'); pr.r.setPixelRatio(Math.min(devicePixelRatio, 2)); pr.r.setSize(c.clientWidth, c.clientHeight, false); pr.c.aspect = c.clientWidth / c.clientHeight; pr.c.updateProjectionMatrix(); }
+const ed = Avatar.editor($('#editorAv'), (p, soloNombre) => { perfil = p; if (!soloNombre) previa(); });
+$('#bInfo2').onclick = abrirInfo;
+$('#bCodigo').onclick = () => Acceso.bloquear({ titulo: 'Activar mi código de acceso' });
+function abrirInicio() { salirEdificio(true); $('#inicio').style.display = 'block'; pr.activo = true; previa(); tamPrevia(); estadoMP(); }
+function cerrarInicio() { perfil = ed.perfil(); if (!perfil.nombre.trim()) { aviso('Escribe tu nombre para entrar.'); $('#avNombre').focus(); return; }
+  Avatar.guardar(perfil); vestir(); $('#inicio').style.display = 'none'; pr.activo = false; sessionStorage.setItem('campus_entro', '1'); aviso(`¡Bienvenida/o, ${perfil.nombre}!`); }
+$('#bEntrar').onclick = cerrarInicio;
+$('#bAleatorio').onclick = () => { const r = l => l[Math.floor(Math.random() * l.length)], O = Avatar.OPC;
+  perfil = { ...perfil, sexo: r(O.sexo)[0], piel: r(O.piel), cabello: r(O.cabello), superior: r(O.superior)[0], colorSup: r(O.colores), pantalon: r(O.colores), zapatos: r(O.zapatos), lentes: Math.random() < .3, gorra: Math.random() < .3, casco: false };
+  Avatar.guardar(perfil); Avatar.editor($('#editorAv'), (p, s) => { perfil = p; if (!s) previa(); }); previa(); };
+$('#bAvatar').onclick = abrirInicio;
+$('#bSalir').onclick = () => { sessionStorage.removeItem('campus_entro'); abrirInicio(); };
+addEventListener('resize', () => pr.activo && tamPrevia());
+
+// ============================================================================ CICLO
+const reloj = new THREE.Clock(); const prev = new THREE.Vector3(); window.__fps = 0; let nCuadros = 0, tFps = 0;
+let dtForzado = null;   // solo modo de prueba (?qa): avanzar el ciclo aunque la pestaña esté oculta
+function cuadro() {
+  const dt = dtForzado ?? Math.min(0.05, reloj.getDelta()), ahora = performance.now() + (dtForzado ? (cuadro.extra = (cuadro.extra || 0) + dtForzado * 1000) : (cuadro.extra || 0)), t = reloj.elapsedTime;
+  if (pr.activo && !xr.activo()) { if (pr.g) pr.g.rotation.y = t * 0.6; pr.r.render(pr.s, pr.c); return; }   // en VR siempre se dibuja el campus (si no, el visor se quedaba congelado)
+  nCuadros++; tFps += dt; if (tFps > 1) { window.__fps = Math.round(nCuadros / tFps); nCuadros = 0; tFps = 0; }
+  for (let i = tweens.length - 1; i >= 0; i--) { const tw = tweens[i]; const k = Math.min(1, (ahora - tw.t0) / tw.ms); const ee = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    tw.v.lerpVectors(tw.de, tw.a, ee); if (k >= 1) { tweens.splice(i, 1); tw.res(); } }
+  prev.copy(yo.position); const nav = navAct(), vr = xr.activo(), p1 = v1a.activa();   // p1: vista a la altura de los ojos
+  // teclado (computadora): avanza si la celda está libre; si choca, se desliza por el eje que sí está libre
+  if (teclas.size && !vr && !p1) { const f = new THREE.Vector3(); camera.getWorldDirection(f); f.y = 0; f.normalize(); const r = new THREE.Vector3(-f.z, 0, f.x); const d = new THREE.Vector3();
+    if (teclas.has('w') || teclas.has('arrowup')) d.add(f); if (teclas.has('s') || teclas.has('arrowdown')) d.sub(f);
+    if (teclas.has('d') || teclas.has('arrowright')) d.add(r); if (teclas.has('a') || teclas.has('arrowleft')) d.sub(r);
+    if (d.lengthSq()) { ruta = []; marca.visible = false; levantar(); $('#ayuda').style.display = 'none'; d.normalize(); const paso = (dentro ? 3.6 : 4.5) * dt, x = yo.position.x + d.x * paso, z = yo.position.z + d.z * paso;
+      if (nav.libre(x, z)) yo.position.set(x, 0, z); else if (nav.libre(x, yo.position.z)) yo.position.x = x; else if (nav.libre(yo.position.x, z)) yo.position.z = z;
+      yo.rotation.y = Math.atan2(d.x, d.z); } }
+  // seguir la ruta calculada (A*); también en 1ª persona (20/12/2026): ahí el toque al piso marcaba el destino y no caminaba
+  if (ruta.length && !vr) { const m = ruta[0], dx = m.x - yo.position.x, dz = m.z - yo.position.z, L = Math.hypot(dx, dz);
+    if (L < 0.08) { ruta.shift(); if (!ruta.length) { marca.visible = false; const cb = alLlegar; alLlegar = null; cb && cb(); } }
+    else { const s = Math.min(L, (dentro ? 3.6 : 5) * dt); yo.position.x += dx / L * s; yo.position.z += dz / L * s; yo.rotation.y = Math.atan2(dx, dz); } }
+  if (vr) xr.actualizar(); else if (p1) v1a.actualizar(dt);
+  const andando = yo.position.distanceToSquared(prev) > 1e-6; fase += andando ? dt * 10 : 0; animYo(fase, andando, pose); if (window.Sonido) Sonido.andar(andando && pose !== 'sentado');
+  const lugar = dentro || 'plaza';
+  OTROS.forEach(o => { if (!o.meta) return; const d = o.meta.clone().sub(o.g.position); const mov = d.length() > 0.02; o.g.position.lerp(o.meta, Math.min(1, dt * 6)); o.g.rotation.y = o.ry;
+    o.g.visible = o.lugar === lugar; if (o.g.visible && o.g.parent !== escena) escena.add(o.g); o.fase += mov ? dt * 10 : 0; o.animar(o.fase, mov); });
+  if (camModo === 'seguir' && !vr && !p1) { const delta = yo.position.clone().sub(prev); delta.y = 0; camera.position.add(delta); controls.target.add(delta); }
+  if (I) I.actualizar(dt, vr ? null : camera, yo); else Z.actualizar(dt, yo.position);
+  if (!I) { for (let i = 0; i < gotas; i++) { const k = (gfase[i] + t * 0.55) % 1, r = k * 2.4, a = gdir[i]; gp[i * 3] = Math.cos(a) * r; gp[i * 3 + 1] = 1.4 * k - 3.2 * k * k * 1.5 + 0.2; gp[i * 3 + 2] = Math.sin(a) * r; }
+    gGeo.attributes.position.needsUpdate = true; escultura.rotation.y = t * 0.35; }
+  marca.rotation.z += dt * 2;
+  if (sol.castShadow && yo) { sol.position.set(yo.position.x + 10, 18, yo.position.z + 12); sol.target.position.copy(yo.position); sol.target.updateMatrixWorld(); }   // sombras alrededor del avatar
+  if (!vr) controls.update(); renderer.render(escena, camera); actualizarEtiquetas();
+}
+renderer.setAnimationLoop(cuadro);
+// otra pestaña tomó la sesión o el celular pausó esta (motor/acceso.js): se detiene todo para no saturar el dispositivo
+addEventListener('campus-liberado', () => { renderer.setAnimationLoop(null); clearInterval(MP.timer); try { if (window.SalaLinea && SalaLinea.activa()) SalaLinea.salir(); } catch (e) { } });
+{ const c = document.getElementById('cargando'); if (c) { c.dataset.ok = '1'; c.remove(); } }
+
+// ============================================================================ INICIO
+ajustarFov(); camera.position.copy(INICIO).add(OFFSET); controls.target.copy(INICIO).setY(1);
+const pedido = P.get('mundo'), pBase = pedido && pedido.split('/')[0];   // 'industria/riesgo' = una sala de Industria
+if (pedido && (ED[pBase] || Z.ZONAS.find(z => z.id === pBase))) { const fuera = ED[pBase] ? ED[pBase].frente : Z.ZONAS.find(z => z.id === pBase).puertaMundo;
+  yo.position.copy(fuera); $('#ayuda').style.display = 'none'; colocarCamara(); entrarEdificio(pedido); }
+if (P.get('zona')) { const z = Z.ZONAS.find(q => q.id === P.get('zona')); if (z) { yo.position.copy(z.entrada); colocarCamara(); Z.cargar(z.id); } }
+if (P.has('salir') || (!pedido && !P.has('plaza') && !sessionStorage.getItem('campus_entro') && !QA) || (!perfil.nombre && !QA)) abrirInicio();
+if (P.has('salir') || P.has('plaza')) history.replaceState(null, '', location.pathname + (QA ? '?qa' : ''));
+if (QA) window.__qa = { AREAS, ED, Z, NAV, KIT, xr, menuVR, camera, controls, irAEdificio, irAZona, entrarEdificio, salirEdificio, atras, reiniciar, abrirInicio, cerrarInicio, fichaSenal, teletransportar, sentar, irAPuerta,
+  entrar: (a, i) => entrar(AREAS.find(x => x.id === a).modulos[i]), yo: () => yo, I: () => I, procesarJugadores, enviarChat, MP, YO_NUBE: () => YO_NUBE, tocarSalida: () => confirmarSalida(), caminarA: (x, z, cb) => caminarA(new THREE.Vector3(x, 0, z), cb), tocar,
+  avanzar: async seg => { for (let i = 0; i < seg * 30; i++) { dtForzado = 1 / 30; cuadro(); if (i % 30 === 29) await new Promise(r => setTimeout(r, 0)); } dtForzado = null; cuadro.extra = 0; },
+  estado: () => ({ dentro, pose, ruta: ruta.length, camModo, pila: pila.length, mp: MP.activo, otros: OTROS.size, pos: yo.position.toArray().map(n => +n.toFixed(2)), fps: window.__fps,
+    zonas: Object.fromEntries(Z.ZONAS.map(z => [z.id, z.estado + (z.ms ? ' ' + z.ms + ' ms' : '')])), kits: KIT.tiempos }) };
+</script>
+</body>
+</html>
