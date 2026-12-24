@@ -234,7 +234,8 @@ function crearMundo(THREE, OrbitControls, cfg) {
   const UNO = new THREE.Vector3(1, 1, 1);
   function resaltar(lista) { objetivos.forEach(o => { o.material && o.material.emissive && o.material.emissive.setRGB(0, 0, 0); if (o.parent !== camera) o.scale.copy(o.userData.escala0 || UNO); });
     objetivos = lista.filter(Boolean); objetivos.forEach(o => { o.userData.escala0 = o.scale.clone(); }); }
-  function irVista(i) { vista = i % VISTAS.length; mover(camera.position, new THREE.Vector3(...VISTAS[vista][0]), 700); mover(controls.target, new THREE.Vector3(...VISTAS[vista][1]), 700); }
+  function irVista(i) { REC.quieto && REC.quieto(); vista = i % VISTAS.length;   // a pie, la cámara regresaba al avatar y lo que había que tocar quedaba fuera (24/12/2026)
+    mover(camera.position, new THREE.Vector3(...VISTAS[vista][0]), 700); mover(controls.target, new THREE.Vector3(...VISTAS[vista][1]), 700); }
   $('bVista').onclick = () => irVista(vista + 1);
   const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let abajo = null;
   renderer.domElement.addEventListener('pointerdown', e => abajo = [e.clientX, e.clientY]);
@@ -298,7 +299,7 @@ function crearMundo(THREE, OrbitControls, cfg) {
         for (const [dx, dz] of [[0, 0], [1.8, 0], [-1.8, 0], [0, -1.8], [0, 1.8]]) { cab.copy(yo.position).add(new V(dx, 1.0, dz)); const dv = cab.clone().sub(camera.position), Ld = dv.length();
           ray2.set(camera.position, dv.normalize()); ray2.far = Ld; ray2.intersectObjects(muros, false).forEach(h => tapan.add(h.object)); }
         muros.forEach(m => { const meta = tapan.has(m) ? 0.16 : 1; m.userData.op += (meta - m.userData.op) * Math.min(1, dt * 8); m.material.opacity = m.userData.op; m.material.depthWrite = m.userData.op > 0.9; }); } });
-    REC.activo = true; REC.ir = ir; REC.yo = yo; REC.nav = nav;
+    REC.activo = true; REC.quieto = () => { seguir = false; }; REC.ir = ir; REC.yo = yo; REC.nav = nav;
     // Vista a la altura de los ojos girando con el movimiento del celular (21/10/2026, motor/vista1a.js): se ofrece en
     // todo sub-mundo que se recorre a pie. Con ella encendida se camina con las flechas o tocando el piso.
     conVista1a(() => { if (api.v1a) return;

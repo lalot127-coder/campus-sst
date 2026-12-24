@@ -52,8 +52,8 @@ const W = MotorSim.crearMundo(THREE, OrbitControls, {
   titulo: 'EPP: elijo y me lo pongo', icono: '🦺', clave: 'sim_epp',
   criterio: { pct: 80, sinCriticos: true }, fondo: 0xD7DEE4, piso: 'concreto_pulido', xr: false,   // 'placa_metal' NO existe como textura PBR (17/11/2026)
   campus: '../../../index.html?mundo=loto',   // el edificio sigue teniendo el id 'loto' (ver index.html)
-  vistas: [[[0, 1.9, 3.4], [0, 1.1, -0.4]], [[-1.9, 1.7, 1.0], [-2.4, 1.2, -1.4]],
-    [[1.6, 1.7, 1.4], [1.6, 1.1, -1.2]], [[0.2, 1.6, 0.9], [0.2, 1.3, -0.2]]],
+  vistas: [[[0, 1.9, 3.4], [0, 1.1, -0.4]], innerWidth < innerHeight ? [[-2.6, 2.0, 3.8], [-2.6, 0.8, -1.6]] : [[-1.9, 1.7, 1.0], [-2.4, 1.2, -1.4]],
+    [[1.6, 1.7, 1.4], [1.6, 1.1, -1.2]], [[0.2, 1.6, 0.9], [0.2, 1.3, -0.2]], [[0.2, 1.6, 2.6], [0.2, 1.05, 0.2]]],
   radioSombra: 10 });
 const { scene, camera, renderer, caja, cil, esfera, tocable, letrero, M } = W;
 const { decidir, intro } = window.Riesgo;
@@ -219,16 +219,17 @@ function pasos() {
         PIEZAS.forEach(p => alPonerse(p.id, () => this.poner(p.id))); },
       poner(id) {
         const p = PIEZAS.find(x => x.id === id); if (!p || puestas.has(id)) return;
-        if (!p.ok) { manos.soltar(OBJ[id]); return W.mal(p.fb, F.selec, !!p.crit); }
+        if (!p.ok) { manos.soltar(OBJ[id]); W.irVista(1); return W.mal(p.fb, F.selec, !!p.crit); }
         puestas.add(id); manos.soltar(OBJ[id], YO); manos.fijar(OBJ[id], true);
         // primero se quita del resaltado (le regresa su escala del estante) y DESPUÉS se pone con la suya
         W.resaltar(PIEZAS.filter(x => x.ok && !puestas.has(x.id)).map(x => OBJ[x.id])); ponerEn(id);
         W.bien(p.fb, F.selec);
         const bs = W.$('pTxt').querySelectorAll('b'); const n = bs[bs.length - 1]; if (n) n.textContent = `(${puestas.size}/5)`;   // el contador es el ÚLTIMO <b> del texto
+        if (puestas.size < 5) W.irVista(1);   // al estante, por la que sigue
         if (puestas.size === 5) { W.resaltar([]); setTimeout(() => W.siguiente(), 700); } },
-      tocar(o) { const t = (o.userData.tipo || '');
+      tocar(o) { let t = (o.userData.tipo || ''); if (t.startsWith('epp_') && puestas.has(t.slice(4))) t = 'yo';   // tocar algo ya puesto = tocarse a uno mismo
         if (t.startsWith('epp_')) { const id = t.slice(4);
-          if (puestas.has(id)) return; manos.tomar(OBJ[id]);
+          manos.tomar(OBJ[id]); W.irVista(4);
           return W.toast('ok', 'En la mano: ahora llévatela al cuerpo (toca «TÚ»).'); }
         if (t !== 'yo') return;
         const enMano = PIEZAS.find(p => manos.enMano(OBJ[p.id]));

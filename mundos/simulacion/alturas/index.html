@@ -149,7 +149,7 @@ function pasos() {
 
     { titulo: '3 · Toma el mosquetón', texto: 'La línea de vida con absorbedor ya cuelga de tu anillo dorsal. <b>Toma el mosquetón del otro extremo con la mano.</b>',
       fuente: `${N09}, 8.4.3 b)`,
-      iniciar() { W.irVista(0); W.resaltar([MOSQ]);
+      iniciar() { W.irVista(innerWidth < innerHeight ? 1 : 0); W.resaltar([MOSQ]);
         this._f = () => { if (this._listo || !manos.enMano(MOSQ)) return; this._listo = true; this.listo(); };
         W.cuadro.push(this._f); },
       listo() { W.resaltar([]); W.bien('Mosquetón en la mano. Ahora busca dónde anclarte.', `${N09}, 8.4.3 b)`); W.siguiente(); },

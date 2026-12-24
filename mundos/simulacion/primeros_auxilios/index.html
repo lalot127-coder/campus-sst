@@ -513,7 +513,7 @@ function pasos() {
         W.bien('DEA junto a la persona. En cuanto esté encendido, hay que seguir lo que va diciendo.', F.dea);
         W.siguiente(); },
       tocar(o) { const t = o.userData.tipo || '';
-        if (t === 'dea' && !manos.enMano(DEA)) { manos.tomar(DEA); return W.toast('ok', 'DEA en la mano: llévalo junto a la persona.'); }
+        if (t === 'dea' && !manos.enMano(DEA)) { manos.tomar(DEA); W.irVista(0); return W.toast('ok', 'DEA en la mano: llévalo junto a la persona.'); }
         if ((t === 'victima' || t.startsWith('p_')) && manos.enMano(DEA)) return this.traer();
         if (t === 'victima') W.toast('info', 'Primero ve por el DEA al gabinete verde.'); } },
 

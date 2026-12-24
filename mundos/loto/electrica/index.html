@@ -29,7 +29,8 @@ const { decidir, encuentra, intro } = window.Riesgo;
 
 const W = MotorSim.crearMundo(THREE, OrbitControls, { titulo: 'Celda 1: Aislamiento eléctrico', icono: '⚡',
   clave: 'loto_electrica', criterio: { pct: 80, sinCriticos: true }, fondo: 0xDDE3E8,
-  vistas: [[[0.5, 3.0, 6.0], [0, 1.2, -1]], [[-3.6, 2.0, 1.6], [-2.6, 1.1, -2]], [[3.4, 2.2, 1.0], [1.0, 1.1, -1.4]]] });
+  vistas: [[[0.5, 3.0, 6.0], [0, 1.2, -1]], [[-3.6, 2.0, 1.6], [-2.6, 1.1, -2]], [[3.4, 2.2, 1.0], [1.0, 1.1, -1.4]],
+    innerWidth < innerHeight ? [[-0.6, 2.3, 3.0], [-3.9, 0.75, 0.4]] : [[-1.4, 1.9, 2.4], [-3.9, 0.4, 0.6]]] });
 LOTO.init3D(W, { Kit3D, Props });   // modelos .glb CC0 + props propios; si fallan quedan las primitivas
 const { scene, caja, cil, letrero } = W; W.controls.maxDistance = 14;
 const N = nave(W, { alto: 6, ancho: 13, fondo: 11, rotulo: 'ÁREA DE TROQUELADO · MANTENIMIENTO INDUSTRIAL DEL CENTRO [FICTICIO]' });
@@ -44,19 +45,19 @@ const CAP = new THREE.Group(); CAP.position.set(-1.4, 0, -2.6); scene.add(CAP);
 const capCuerpo = caja(0.55, 0.7, 0.3, 0x546E7A, 0, 0.75, 0, CAP);
 const capBotes = [-0.14, 0.14].map(dx => cil(0.07, 0.3, 0xFFB300, dx, 1.2, 0, CAP));
 const rotC = letrero('BANCO DE CAPACITORES', 0.6, 0.12, '#B45309'); rotC.position.set(0, 1.5, 0.16); CAP.add(rotC);
-W.tocable(CAP, 'capacitores', 0.8);
+W.tocable(capCuerpo, 'capacitores', 1.1);
 // toma de prueba energizada: sirve para comprobar que el instrumento funciona
 const FC = new THREE.Group(); FC.position.set(-4.2, 0, -0.6); scene.add(FC);
 const fcCuerpo = caja(0.26, 0.34, 0.16, 0xECEFF1, 0, 1.1, 0, FC); caja(0.1, 0.1, 0.02, 0x263238, 0, 1.12, 0.09, FC);
 const rotF = letrero('TOMA DE PRUEBA (ENERGIZADA)', 0.8, 0.11, '#2E7D32'); rotF.position.set(0, 1.4, 0.1); FC.add(rotF);
-W.tocable(FC, 'fuenteconocida', 0.7);
+W.tocable(fcCuerpo, 'fuenteconocida', 0.7);
 // bornes del motor: el punto donde se mide
 const PM = caja(0.22, 0.18, 0.1, 0x37474F, 1.42, 1.25, -1.2);
 const rotP = letrero('BORNES DEL MOTOR', 0.5, 0.1, '#102A43'); rotP.position.set(1.42, 1.45, -1.15); scene.add(rotP);
 W.tocable(PM, 'puntomedida', 0.5);
 // compañero al que hay que avisar
 const TR = trabajador(W, { x: 2.6, z: 0.9, ry: -2.3, arnes: false, ropa: 0x455A64 });
-W.tocable(TR.g, 'companero', 1.0);
+W.tocable(TR.torso, 'companero', 1.0);   // en el torso: puesta en el grupo, la zona quedaba en los pies (24/12/2026)
 const rotT = letrero('Operador de la prensa', 0.7, 0.11, '#0E3A6B'); rotT.position.set(2.6, 2.0, 0.9); scene.add(rotT);
 
 const MESA = mesaDispositivos(W, { x: -1.0, z: 1.6 });
@@ -110,7 +111,7 @@ const pasoParo = pasoTocar(W, { titulo: 'Paro controlado', texto: 'Para la prens
 const EPP_PUESTO = new Set();
 const pasoEPP = pasoTocar(W, { titulo: 'Ponte el equipo de protección', fuente: F.epp, puntos: 40,   // 4 piezas x 10
   texto: 'Antes de tocar el tablero, toma del perchero <b>las tres piezas adecuadas</b> para trabajo eléctrico y párate en el tapete. <b>(0/4)</b>',
-  tipo: '__ninguno__', resaltar: [PER.piezas.guantes, PER.piezas.careta, PER.piezas.herramienta, PER.piezas.tapete],
+  tipo: '__ninguno__', resaltar: [PER.piezas.guantes, PER.piezas.careta, PER.piezas.herramienta, PER.piezas.tapete], alIniciar: () => W.irVista(3),
   trampas: [TRAMPA,
     { tipo: 'epp_carnaza', critico: false, una: true, txt: 'Los guantes de carnaza no son dieléctricos: no protegen del riesgo eléctrico.', f: 'NOM-017-STPS-2024, equipo de protección personal' },
     { tipo: 'palanca', critico: false, una: true, txt: 'Todavía no: primero el equipo de protección.', f: F.epp }],
@@ -126,17 +127,17 @@ pasoEPP.tocar = (o => {   // se envuelve para contar las cuatro piezas correctas
       epp_herramienta: 'Tomaste la herramienta aislada.', epp_tapete: 'Estás sobre el tapete dieléctrico.' };
     W.bien(nombres[t], F.epp);
     const n = W.$('pTxt').querySelector('b'); if (n) n.textContent = `(${EPP_PUESTO.size}/4)`;
-    if (EPP_PUESTO.size === 4) setTimeout(() => W.siguiente(), 700);
+    if (EPP_PUESTO.size === 4) setTimeout(() => W.siguiente(), 700); else W.irVista(3);   // de regreso al perchero, por la que sigue
   };
 })();
 
 const pasoAislar = pasoTocar(W, { titulo: 'Aísla la energía', texto: 'Acciona el dispositivo de aislamiento: la palanca del interruptor del TB-7.',
-  fuente: F.aislar, tipo: 'palanca', resaltar: [TB.mango],
+  fuente: F.aislar, tipo: 'palanca', resaltar: [TB.mango], alIniciar: () => W.irVista(1),
   trampas: [TRAMPA, trampaTarjeta, { tipo: 'candado', critico: false, una: true, txt: 'El candado va sobre el dispositivo YA abierto. Primero abre el interruptor.', f: N29 }],
   alTocar: async () => { await TB.abrir(); W.bien('Interruptor abierto: la alimentación quedó aislada.', N29); W.siguiente(); } });
 
 const pasoBloquear = pasoTocar(W, { titulo: 'Bloquea con tu candado', texto: 'Toma tu candado personal y colócalo en el interruptor aislado.',
-  fuente: F.bloquear, tipo: 'candado', resaltar: [CAND.g], trampas: [TRAMPA, trampaTarjeta],
+  fuente: F.bloquear, tipo: 'candado', resaltar: [CAND.g], trampas: [TRAMPA, trampaTarjeta], alIniciar: () => W.irVista(0),
   alTocar: () => { CAND.colocar(TB.punto[0], TB.punto[1], TB.punto[2]);
     W.bien('Candado personal colocado: el interruptor ya no se puede volver a cerrar.', N29); W.siguiente(); } });
 

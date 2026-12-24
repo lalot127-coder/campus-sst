@@ -215,15 +215,15 @@
     const { THREE, caja, cil, letrero } = W; const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; W.scene.add(g);
     const base1 = caja(1.5, 1.0, 0.9, 0x607D8B, 0, 0.5, 0, g), base2 = caja(1.2, 0.5, 0.7, 0x78909C, 0, 1.2, 0, g);
     const mot = cil(0.22, 0.5, 0x455A64, 0.55, 1.25, 0, g); mot.rotation.z = Math.PI / 2;
-    modelo(g, 'loto', modeloEquipo, { alto: 1.7, ocultar: [base1, base2] });                         // máquina real (CC0)
-    const r = letrero(rotulo, 0.7, 0.14, '#102A43'); r.position.set(0, 1.62, 0); g.add(r);
-    const bot = new THREE.Group(); bot.position.set(-0.45, 1.1, 0.46); g.add(bot);
-    caja(0.3, 0.22, 0.08, 0x37474F, 0, 0, 0, bot);
-    const paro = cil(0.055, 0.04, 0xC62828, -0.07, 0, 0.05, bot); paro.rotation.x = Math.PI / 2;
-    const arranque = cil(0.045, 0.04, 0x2E7D32, 0.07, 0, 0.05, bot); arranque.rotation.x = Math.PI / 2;
-    W.tocable(paro, 'paro', 0.3); W.tocable(arranque, 'arranque', 0.3);
-    const zona = caja(0.9, 0.5, 0.5, 0xFFFFFF, 0, 1.25, 0.5, g); zona.material.transparent = true; zona.material.opacity = 0.0;
-    W.tocable(zona, 'intervenir', 0.9);                                        // "meter la mano": trampa de error crítico
+    modelo(g, 'loto', modeloEquipo, { alto: 1.7, z: -0.5, ocultar: [base1, base2] });   // máquina real (CC0); hacia atrás: centrada se tragaba la botonera y los bornes (24/12/2026)
+    const r = letrero(rotulo, 0.7, 0.14, '#102A43'); r.position.set(0, 1.8, 0); g.add(r);
+    const bot = new THREE.Group(); bot.position.set(-0.45, 1.15, 0.46); g.add(bot);
+    caja(0.42, 0.22, 0.08, 0x37474F, 0, 0, 0, bot);
+    const paro = cil(0.055, 0.04, 0xC62828, -0.1, 0, 0.05, bot); paro.rotation.x = Math.PI / 2;
+    const arranque = cil(0.045, 0.04, 0x2E7D32, 0.1, 0, 0.05, bot); arranque.rotation.x = Math.PI / 2;
+    W.tocable(paro, 'paro', 0.2); W.tocable(arranque, 'arranque', 0.2);
+    const zona = caja(0.5, 0.4, 0.4, 0xFFFFFF, 0, 0.85, 0.2, g); zona.material.transparent = true; zona.material.opacity = 0.0;
+    W.tocable(zona, 'intervenir', 0.5);                                        // "meter la mano" en la boca: trampa de error crítico; no debe tapar los botones
     return { g, paro, arranque, zona, motor: mot };
   }
 
@@ -344,22 +344,22 @@
   // junto a lo que NO sirve (guantes de carnaza, lentes comunes). Cada pieza es tocable con su propio tipo.
   function perchero(W, { x = 0, z = 0, ry = 0 } = {}) {
     const { THREE, caja, letrero } = W; const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; W.scene.add(g);
-    caja(1.6, 0.08, 0.3, 0xB0BEC5, 0, 1.75, 0, g); caja(0.08, 1.75, 0.08, 0x78909C, -0.76, 0.88, 0, g);
-    caja(0.08, 1.75, 0.08, 0x78909C, 0.76, 0.88, 0, g);
+    caja(2.4, 0.08, 0.3, 0xB0BEC5, 0, 1.75, 0, g); caja(0.08, 1.75, 0.08, 0x78909C, -1.16, 0.88, 0, g);
+    caja(0.08, 1.75, 0.08, 0x78909C, 1.16, 0.88, 0, g);
     const r = letrero('EQUIPO DE PROTECCIÓN PERSONAL', 1.3, 0.14, '#0E3A6B'); r.position.set(0, 1.92, 0.02); g.add(r);
     const piezas = {};
     const colgar = (clave, tipo, px, hechoPor, escala, etiqueta, color) => {
       const h = new THREE.Group(); h.position.set(px, 1.2, 0.02); g.add(h);
       const real = hechoPor && prop(hechoPor);
-      if (real) { real.scale.setScalar(escala || 2.6); h.add(real); }
+      if (real) { real.scale.setScalar(escala || 2.6); const c = new THREE.Box3().setFromObject(real).getCenter(new THREE.Vector3()); real.position.sub(c); h.add(real); }   // centrada en su zona
       else caja(0.22, 0.22, 0.06, color || 0xC62828, 0, 0, 0, h);
       const et = letrero(etiqueta, 0.42, 0.09, color ? '#8A5A08' : '#0E3A6B'); et.position.set(0, -0.26, 0.03); h.add(et);
-      W.tocable(h, tipo, 0.45); piezas[clave] = h; return h;
+      W.tocable(h, tipo, 0.52); piezas[clave] = h; return h;
     };
-    colgar('guantes', 'epp_guantes', -0.55, 'guantes', 2.6, 'Guantes dieléctricos');
-    colgar('careta', 'epp_careta', -0.18, 'careta', 2.0, 'Careta');
-    colgar('herramienta', 'epp_herramienta', 0.18, 'herramientaAislada', 2.4, 'Herramienta aislada');
-    colgar('carnaza', 'epp_carnaza', 0.55, null, 1, 'Guantes de carnaza', 0xA1887F);
+    colgar('guantes', 'epp_guantes', -0.84, 'guantes', 2.0, 'Guantes dieléctricos');
+    colgar('careta', 'epp_careta', -0.28, 'careta', 1.4, 'Careta');
+    colgar('herramienta', 'epp_herramienta', 0.28, 'herramientaAislada', 1.6, 'Herramienta aislada');
+    colgar('carnaza', 'epp_carnaza', 0.84, null, 1, 'Guantes de carnaza', 0xA1887F);
     // tapete dieléctrico en el piso, frente al tablero
     const tap = prop('tapete'); const tg = new THREE.Group(); tg.position.set(x, 0.01, z + 0.9); W.scene.add(tg);
     if (tap) { tap.scale.setScalar(1.3); tg.add(tap); } else caja(1.2, 0.02, 0.9, 0x212121, 0, 0, 0, tg);

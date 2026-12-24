@@ -55,8 +55,8 @@ const W = MotorSim.crearMundo(THREE, OrbitControls, {
   titulo: 'SGH: etiqueta y hoja de datos de seguridad', icono: '🏷️', clave: 'sim_sgh',
   criterio: { pct: 80, sinCriticos: true }, fondo: 0xD2D9DF, piso: 'concreto_pulido', xr: false,
   campus: '../../../index.html?mundo=loto',   // el edificio sigue teniendo el id 'loto' (ver index.html)
-  vistas: [[[0, 1.8, 3.2], [0, 1.0, -0.4]], [[-2.0, 1.6, 1.4], [-2.4, 1.1, -0.6]],
-    [[1.0, 1.5, 1.5], [0.6, 0.9, -0.3]], [[2.4, 1.6, 1.4], [2.8, 1.1, -0.6]]],
+  vistas: [[[0, 1.8, 3.2], [0, 1.0, -0.4]], innerWidth < innerHeight ? [[-2.4, 2.9, 3.9], [-2.4, 0.9, -0.7]] : [[-2.0, 1.6, 1.4], [-2.4, 1.1, -0.6]],
+    [[0.3, 1.25, 1.5], [0, 0.6, -0.2]], [[2.4, 1.6, 1.4], [2.8, 1.1, -0.6]]],
   radioSombra: 10 });
 const { scene, camera, renderer, caja, cil, tocable, letrero, M } = W;
 const { decidir, intro } = window.Riesgo;
@@ -175,7 +175,7 @@ function pasos() {
         ELEMENTOS.forEach(e => alLlevar(e.id, () => this.pegar(e.id))); },
       pegar(id) {
         const e = ELEMENTOS.find(x => x.id === id); if (!e || puestos.has(id)) return;
-        if (!e.ok) { manos.soltar(OBJ[id]);
+        if (!e.ok) { manos.soltar(OBJ[id]); W.irVista(1);
           return W.mal(e.fb, id === 'exclamacion' ? F.exclamacion : F.advertencia, !!e.crit); }
         puestos.add(id); manos.soltar(OBJ[id], TAMBO);
         const k = puestos.size - 1;
@@ -184,10 +184,11 @@ function pasos() {
         W.bien(e.fb, F.elementos);
         const bs = W.$('pTxt').querySelectorAll('b'); const n = bs[bs.length - 1];
         if (n) n.textContent = `(${puestos.size}/5)`;
+        if (puestos.size < 5) W.irVista(1);   // a la mesa, por la que sigue
         if (puestos.size === 5) { W.resaltar([]); rotT.visible = false; setTimeout(() => W.siguiente(), 700); } },
-      tocar(o) { const t = (o.userData.tipo || '');
-        if (t.startsWith('el_')) { const id = t.slice(3); if (puestos.has(id)) return;
-          manos.tomar(OBJ[id]); return W.toast('ok', 'En la mano: llévala al panel del tambo.'); }
+      tocar(o) { let t = (o.userData.tipo || ''); if (t.startsWith('el_') && puestos.has(t.slice(3))) t = 'etiqueta';   // tocar una placa ya pegada = tocar el panel
+        if (t.startsWith('el_')) { const id = t.slice(3);
+          manos.tomar(OBJ[id]); W.irVista(2); return W.toast('ok', 'En la mano: llévala al panel del tambo.'); }
         if (t !== 'etiqueta') return;
         const e = ELEMENTOS.find(x => manos.enMano(OBJ[x.id]));
         if (!e) return W.toast('info', 'Toma primero una placa de la mesa.');

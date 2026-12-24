@@ -61,7 +61,7 @@ W.tocable(PUR, 'purgalinea', 0.45);
 const AG = caja(0.2, 0.3, 0.2, 0x1E88E5, -4.3, 0.9, -0.4);
 // compañero
 const TR = trabajador(W, { x: 2.9, z: 1.1, ry: -2.4, arnes: false, ropa: 0x455A64 });
-W.tocable(TR.g, 'companero', 1.0);
+W.tocable(TR.torso, 'companero', 1.0);   // en el torso: puesta en el grupo, la zona quedaba en los pies (24/12/2026)
 
 const MESA = mesaDispositivos(W, { x: -1.2, z: 1.6 });
 estacion(W, { x: -4.6, z: -7.8 });   // tablero de pared con candados, pinza multibloqueo y etiquetas

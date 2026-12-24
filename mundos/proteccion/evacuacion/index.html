@@ -180,7 +180,7 @@ function elegir(titulo, ops, fuente, ok) {
 exterior.then(e => { tocable(e.reunion, 'reunion', 2.6); });
 [sRuta, sNo, sAlt, sSalida, pRestringida, sMenor, zonaMR, sRutaP].forEach((o, i) => tocable(o, ['ruta', 'no_paso', 'alterna', 'salida', 'no_paso', 'menor', 'menor', 'ruta'][i], 0.9));
 vidrios.slice(1, 3).forEach(v => tocable(v, 'ventana', 1.2));
-setTimeout(() => libreros.forEach(l => tocable(l, 'librero', 1.6)), 2500);
+setTimeout(() => libreros.forEach(l => { tocable(l, 'librero', 1.6).children.at(-1).position.y = 0.95; }), 2500);   // al centro del mueble, no a ras de piso
 const irV = k => W.irVista(V[k]);
 
 // pasos comunes al final: salir del edificio, llegar al punto de reunión, censo y regreso

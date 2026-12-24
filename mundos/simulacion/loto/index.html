@@ -54,7 +54,9 @@ const W = MotorSim.crearMundo(THREE, OrbitControls, {
   criterio: { pct: 80, sinCriticos: true }, fondo: 0xDDE3E8, xr: false,
   campus: '../../../index.html?mundo=loto',   // el edificio sigue teniendo el id 'loto' (ver index.html)
   vistas: [[[0.5, 3.0, 6.0], [0, 1.2, -1]], [[-3.6, 2.0, 1.6], [-2.8, 1.2, -2.2]],
-    [[2.8, 2.0, 1.2], [1.2, 1.2, -1.4]], [[-1.2, 1.7, 2.6], [-1.2, 0.9, 1.4]]],
+    innerWidth < innerHeight ? [[0.95, 2.1, 3.2], [0.95, 1.1, -1.4]] : [[0.6, 1.9, 1.3], [0.9, 1.1, -1.4]],
+    innerWidth < innerHeight ? [[-1.2, 2.0, 3.2], [-1.2, 0.9, 1.4]] : [[-1.2, 1.7, 2.6], [-1.2, 0.9, 1.4]],
+    [[-3.9, 1.7, 1.6], [-4.3, 1.1, -0.6]], [[1.7, 2.0, 4.2], [2.4, 1.2, 0.6]]],
   radioSombra: 12 });
 init3D(W, { Kit3D, Props });   // modelos .glb CC0/CC-BY + props propios; si fallan quedan las primitivas
 const { scene, camera, renderer, caja, letrero } = W;
@@ -76,9 +78,9 @@ W.tocable(aroPB, 'punto_bloqueo', 0.45);
 
 // Toma de prueba energizada: sirve para comprobar que el detector funciona, antes y después de medir.
 const FC = new THREE.Group(); FC.position.set(-4.4, 0, -0.6); scene.add(FC);
-caja(0.26, 0.34, 0.16, 0xECEFF1, 0, 1.1, 0, FC); caja(0.1, 0.1, 0.02, 0x263238, 0, 1.12, 0.09, FC);
+const fcCuerpo = caja(0.26, 0.34, 0.16, 0xECEFF1, 0, 1.1, 0, FC); caja(0.1, 0.1, 0.02, 0x263238, 0, 1.12, 0.09, FC);
 const rotF = letrero('TOMA DE PRUEBA (ENERGIZADA)', 0.8, 0.11, '#2E7D32'); rotF.position.set(0, 1.4, 0.1); FC.add(rotF);
-W.tocable(FC, 'fuenteconocida', 0.7);
+W.tocable(fcCuerpo, 'fuenteconocida', 0.7);
 const FC_P = [-4.4, 1.12, -0.5];
 
 // Bornes del motor: el punto donde de verdad se mide, porque es donde se va a trabajar.
@@ -89,7 +91,7 @@ const PM_P = [1.62, 1.25, -1.1];
 
 // Operador de la prensa: hay que avisarle antes de parar nada.
 const TR = trabajador(W, { x: 2.8, z: 1.0, ry: -2.3, arnes: false, ropa: 0x455A64 });
-W.tocable(TR.g, 'companero', 1.0);
+W.tocable(TR.torso, 'companero', 1.0);   // en el torso: puesta en el grupo, la zona quedaba en los pies (24/12/2026)
 const rotT = letrero('Operador de la prensa', 0.7, 0.11, '#0E3A6B'); rotT.position.set(2.8, 2.0, 1.0); scene.add(rotT);
 
 // Recorrido a pie: tocar el piso camina. En el visor se camina con el joystick izquierdo.
@@ -147,7 +149,7 @@ function pasos() {
 
     { titulo: '1 · Avisa al personal afectado', texto: 'Antes de parar el equipo, avisa a quien lo opera.',
       fuente: F.notificar,
-      iniciar() { W.irVista(0); W.resaltar([TR.torso]); },
+      iniciar() { W.irVista(5); W.resaltar([TR.torso]); },
       tocar(o) { if (trampa(o)) return;
         if (o.userData.tipo !== 'companero') return W.toast('info', 'Primero avisa al operador.');
         W.resaltar([]); W.globo('Entendido, ya lo detengo', TR.g, 2400, 1.9);
@@ -182,12 +184,12 @@ function pasos() {
       tocar(o) { const t = o.userData.tipo;
         if (trampa(o)) return;
         if (t === 'tarjeta') return W.toast('info', 'La tarjeta va DESPUÉS del candado.');
-        if (t === 'candado') { manos.tomar(CAND.g); return W.toast('ok', 'Candado en la mano: llévalo al aro amarillo.'); }
+        if (t === 'candado') { manos.tomar(CAND.g); W.irVista(1); return W.toast('ok', 'Candado en la mano: llévalo al aro amarillo.'); }
         if (t === 'punto_bloqueo' && exigeEnMano(CAND, 'tu candado')) this.poner(); } },
 
     { titulo: '5 · Coloca la tarjeta', fuente: F.etiquetar,
       texto: 'Ahora sí la tarjeta: identifica <b>quién</b> bloqueó y <b>por qué</b>. Tómala y llévala junto al candado.',
-      iniciar() { W.resaltar([TARJ.g]);
+      iniciar() { W.irVista(3); W.resaltar([TARJ.g]);
         this._dest = [PB[0] + 0.14, PB[1] - 0.06, PB[2]];
         this._f = alLlevar(TARJ.g, this._dest, () => this.poner()); },
       poner() { if (this._listo) return; this._listo = true;
@@ -196,7 +198,7 @@ function pasos() {
         W.siguiente(); },
       tocar(o) { const t = o.userData.tipo;
         if (trampa(o)) return;
-        if (t === 'tarjeta') { manos.tomar(TARJ.g); return W.toast('ok', 'Tarjeta en la mano: llévala junto al candado.'); }
+        if (t === 'tarjeta') { manos.tomar(TARJ.g); W.irVista(1); return W.toast('ok', 'Tarjeta en la mano: llévala junto al candado.'); }
         if (t === 'punto_bloqueo' && exigeEnMano(TARJ, 'la tarjeta')) this.poner(); } },
 
     { titulo: '6 · Elige cómo verificar', texto: 'Falta lo más importante: comprobar que de verdad ya no hay tensión.',
@@ -212,7 +214,7 @@ function pasos() {
 
     { titulo: '7 · Comprueba el instrumento (antes)', fuente: F.instrumento,
       texto: '<b>Toma el detector</b> y llévalo a la <b>toma de prueba energizada</b>: tiene que marcar tensión. Si no marca, el detector está averiado y te mentiría.',
-      iniciar() { W.irVista(1); W.resaltar([DET.g, FC]);
+      iniciar() { W.irVista(3); W.resaltar([DET.g, FC]);
         this._f = alLlevar(DET.g, FC_P, () => this.probar()); },
       probar() { if (this._listo) return; this._listo = true;
         DET.encender(true); W.resaltar([]);
@@ -220,7 +222,7 @@ function pasos() {
       tocar(o) { const t = o.userData.tipo;
         if (trampa(o)) return;
         if (t === 'puntomedida') return W.mal('Mediste sin comprobar antes el instrumento. Si el detector está averiado, un equipo energizado te va a parecer seguro.', F.instrumento, true);
-        if (t === 'detector') { manos.tomar(DET.g); return W.toast('ok', 'Detector en la mano: llévalo a la toma de prueba.'); }
+        if (t === 'detector') { manos.tomar(DET.g); W.irVista(4); return W.toast('ok', 'Detector en la mano: llévalo a la toma de prueba.'); }
         if (t === 'fuenteconocida' && exigeEnMano(DET, 'el detector')) this.probar(); } },
 
     { titulo: '8 · Verifica en el punto correcto', fuente: F.verificarElectrico,
@@ -232,12 +234,12 @@ function pasos() {
         W.bien('El detector no marca tensión en los bornes del motor.', F.verificarElectrico); W.siguiente(); },
       tocar(o) { const t = o.userData.tipo;
         if (trampa(o)) return;
-        if (t === 'detector') { manos.tomar(DET.g); return W.toast('ok', 'Detector en la mano: llévalo a los bornes.'); }
+        if (t === 'detector') { manos.tomar(DET.g); W.irVista(2); return W.toast('ok', 'Detector en la mano: llévalo a los bornes.'); }
         if (t === 'puntomedida' && exigeEnMano(DET, 'el detector')) this.medir(); } },
 
     { titulo: '9 · Comprueba el instrumento (después)', fuente: F.instrumento,
       texto: 'Vuelve a la toma energizada: si el detector se averió <b>durante</b> la medición, el cero que acabas de leer no vale nada.',
-      iniciar() { W.resaltar([FC]);
+      iniciar() { W.irVista(4); W.resaltar([FC]);
         this._f = alLlevar(DET.g, FC_P, () => this.probar()); },
       probar() { if (this._listo) return; this._listo = true;
         DET.encender(true); setTimeout(() => DET.encender(false), 1200); W.resaltar([]);
@@ -245,7 +247,7 @@ function pasos() {
         manos.soltar(DET.g); W.siguiente(); },
       tocar(o) { const t = o.userData.tipo;
         if (trampa(o)) return;
-        if (t === 'detector') { manos.tomar(DET.g); return W.toast('ok', 'Detector en la mano: vuelve a la toma de prueba.'); }
+        if (t === 'detector') { manos.tomar(DET.g); W.irVista(4); return W.toast('ok', 'Detector en la mano: vuelve a la toma de prueba.'); }
         if (t === 'fuenteconocida' && exigeEnMano(DET, 'el detector')) this.probar(); } },
 
     { titulo: '10 · Intento de arranque', fuente: F.arranque,
@@ -257,7 +259,7 @@ function pasos() {
 
     { titulo: '11 · Libera el equipo', puntos: 40, fuente: F.liberar,   // 4 aciertos x 10: la pregunta, el candado, la tarjeta y devolver al servicio
       texto: 'Terminó el mantenimiento. <b>Quita TU candado y TU tarjeta</b> (tómalos con la mano y déjalos en la mesa) y devuelve el interruptor al servicio.',
-      iniciar() { W.irVista(3); W.resaltar([CAND.g, TARJ.g]); this._q = 0;
+      iniciar() { W.irVista(1); W.resaltar([CAND.g, TARJ.g]); this._q = 0;
         decidir(W, '🔑 ¿Quién puede retirar tu candado?', [
           { t: 'Solo yo, que lo coloqué y conservo la llave', ok: true, fb: 'Correcto: es la razón de ser del candado personal.', f: F.liberar },
           { t: 'El supervisor, con la llave maestra, si yo ya me fui', ok: false, crit: true, fb: 'Retirar el candado de otra persona puede energizar el equipo con alguien dentro.', f: F.liberar },
