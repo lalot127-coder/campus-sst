@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Simulador · Oficina SIRCE</title>
+<script type="importmap">{"imports":{"three":"../../../motor/vendor/three/build/three.module.js","three/addons/":"../../../motor/vendor/three/examples/jsm/"}}</script>
+<script src="../../../motor/motor.js"></script><script src="../../../motor/avatar.js"></script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// Fuentes verificadas (02_fuentes_verificadas/registro_fuentes.md, consulta 24/12/2026). Curso: SIRCE 8 h.
+const F = {
+  centro: 'STPS, Guía Rápida SIRCE 2022, pp. 9 y 10', ruta: 'STPS, Guía Rápida SIRCE 2022, pp. 9 a 21',
+  celdas: 'STPS, Guía Rápida SIRCE 2022, p. 12; Guía para Carga Masiva, paso 2', espejo: 'STPS, Guía Rápida SIRCE 2022, pp. 18 y 19',
+  total: 'STPS, Guía Rápida SIRCE 2022, pp. 26 y 27', enviar: 'STPS, Guía Rápida SIRCE 2022, pp. 20 y 21',
+  plazo: 'Acuerdo STPS, DOF 14/06/2013, art. 26 fr. I', dc4: 'Acuerdo STPS, DOF 04/04/2025, arts. Tercero, núm. 3, y Cuarto',
+  comision: 'LFT (última reforma DOF 14/05/2026), art. 153-E; Acuerdo STPS, DOF 27/05/2026, art. Sexto',
+  expediente: 'LFT art. 153-F Bis; Acuerdo STPS, DOF 14/06/2013, art. 26', futura: 'STPS, Guía Rápida SIRCE 2022, p. 10',
+};
+const LEJOS = innerWidth < innerHeight ? 4.6 : 1.6;   // celular vertical: que quepa el pizarrón completo
+const W = MotorSim.crearMundo(THREE, OrbitControls, { titulo: 'Oficina SIRCE', icono: '📤',
+  clave: 'sirce_oficina', criterio: { pct: 80, sinCriticos: true }, fondo: 0xE6ECF2,
+  vistas: [[[0.4, 3.0, 6.2], [0.2, 1.2, -0.8]], [[-2.3, 1.9, LEJOS], [-2.3, 1.7, -3.1]], [[2.3, 1.9, LEJOS], [2.3, 1.7, -3.1]],
+    [[-2.4, 1.9, -0.6], [-5.4, 1.6, -0.9]], [[2.2, 1.9, 0.2], [5.0, 0.9, -0.9]], [[2.6, 1.9, 3.4], [4.3, 1.2, 0.9]]] });
+const VISTA = { pc: 0, dc3: 0, calendario: 3, archivero: 4, persona: 5 };
+const { caja, cil, esfera, tocable, letrero, scene, M } = W;
+
+// ------------------------------------------------------------------ oficina
+const piso = new THREE.Mesh(new THREE.PlaneGeometry(11, 8), M(0xC9C2B8)); piso.rotation.x = -Math.PI / 2; scene.add(piso);
+caja(11, 3.2, 0.1, 0xF4F1EC, 0, 1.6, -3.2); caja(0.1, 3.2, 8, 0xF4F1EC, -5.5, 1.6, 0); caja(0.1, 3.2, 8, 0xEDE8E1, 5.5, 1.6, 0);
+const pon = (txt, w, h, fondo, x, y, z, tinta) => { const l = letrero(txt, w, h, fondo, tinta); l.position.set(x, y, z); scene.add(l); return l; };
+pon('CAPACITACIÓN · MUEBLES LA ENCINA', 3.8, 0.32, '#1F4E79', 0, 2.95, -3.13);
+// pizarrón izquierdo: tarjetas de la ruta
+caja(3.5, 1.9, 0.05, 0xFFFFFF, -2.3, 1.72, -3.12); pon('LA RUTA', 1.2, 0.2, '#2E75B6', -2.3, 2.55, -3.08);
+const PASOS_RUTA = ['Elegir el centro', 'Crear la lista', 'Cargar registros', 'Corregir rechazos', 'Descargar DC-3', 'Enviar y guardar acuse'];
+const lugares = [0, 1, 2, 3, 4, 5].sort(() => Math.random() - 0.5);
+const tarjetas = PASOS_RUTA.map((t, i) => { const x = -3.12 + (lugares[i] % 2) * 1.64, y = 2.18 - Math.floor(lugares[i] / 2) * 0.48;
+  const c = caja(1.54, 0.4, 0.05, 0xD6E4F0, x, y, -3.08); tocable(c, 'ruta' + i, 0.42); pon(t, 1.46, 0.3, '#D6E4F0', x, y, -3.04, '#1F4E79'); return c; });
+// pizarrón derecho: celdas de la plantilla
+caja(3.5, 1.9, 0.05, 0xFFFFFF, 2.3, 1.72, -3.12); pon('PLANTILLA', 1.2, 0.2, '#2E75B6', 2.3, 2.55, -3.08);
+const CELDAS = [
+  { t: 'DURACION: 8 horas', mal: 'La duración es un número entero: 8, sin la palabra «horas».' },
+  { t: 'FEC INICIO: 05/03/2026', bien: 'La fecha está bien: DD/MM/AAAA.' },
+  { t: 'AREA TEMATICA: 6000', mal: 'El 6000 es el código. La clave del catálogo es 146.' },
+  { t: 'TIP AGENTE: 2', bien: 'Está bien: 2 es la clave de agente externo.' },
+  { t: 'CURSO: Riesgos (nivel 1)', mal: 'El nombre no lleva paréntesis ni otros caracteres especiales.' },
+  { t: 'MODALIDAD: 1', bien: 'Está bien: 1 es la clave de presencial.' }];
+const celdas = CELDAS.map((d, i) => { const x = 1.48 + (i % 2) * 1.64, y = 2.18 - Math.floor(i / 2) * 0.48;
+  const c = caja(1.54, 0.4, 0.05, 0xEFF5FB, x, y, -3.08); tocable(c, 'celda' + i, 0.42); pon(d.t, 1.46, 0.26, '#EFF5FB', x, y, -3.04, '#1B2633'); return c; });
+// escritorio con computadora y carpeta de DC-3
+caja(2.2, 0.08, 0.95, 0x8A6A4A, 0, 0.78, -0.6); caja(0.08, 0.76, 0.85, 0x6E553C, -1.0, 0.38, -0.6); caja(0.08, 0.76, 0.85, 0x6E553C, 1.0, 0.38, -0.6);
+const pc = caja(0.75, 0.48, 0.05, 0x1B2633, -0.25, 1.15, -0.9); caja(0.08, 0.22, 0.08, 0x333333, -0.25, 0.9, -0.9); tocable(pc, 'pc', 0.55);
+pon('RÉPLICA', 0.6, 0.16, '#2E75B6', -0.25, 1.15, -0.87);
+const dc3 = caja(0.36, 0.06, 0.27, 0xE0A23C, 0.65, 0.85, -0.45); tocable(dc3, 'dc3', 0.35);
+const lDc = pon('DC-3', 0.32, 0.12, '#E0A23C', 0.65, 0.885, -0.45, '#14284B'); lDc.rotation.x = -Math.PI / 2;
+// calendario y archivero
+const cal = caja(0.05, 0.8, 0.8, 0xFFFFFF, -5.42, 1.7, -0.9); tocable(cal, 'calendario', 0.6);
+pon('30 JUN 2026', 0.76, 0.22, '#1F4E79', -5.38, 1.95, -0.9).rotation.y = Math.PI / 2; pon('FIN DEL AÑO DEL PLAN', 0.76, 0.14, '#FFFFFF', -5.38, 1.6, -0.9, '#1B2633').rotation.y = Math.PI / 2;
+const archivero = caja(0.55, 1.3, 0.6, 0x7A8A99, 5.0, 0.65, -0.9); tocable(archivero, 'archivero', 0.8);
+[0.3, 0.7, 1.1].forEach(y => caja(0.01, 0.02, 0.5, 0xCFD8DF, 4.72, y, -0.9)); pon('EXPEDIENTE', 0.7, 0.16, '#1F4E79', 4.7, 1.45, -0.9).rotation.y = -Math.PI / 2;
+// compañera
+const fAna = Avatar.persona(THREE, { sexo: 'f', ropa: 0x2E75B6, superior: 'saco', cabello: '#4B2E1E', semilla: 7 });
+fAna.grupo.position.set(4.4, 0, 0.9); fAna.grupo.rotation.y = -0.5; scene.add(fAna.grupo); tocable(fAna.torso, 'persona', 0.6);
+pon('Ana · Recursos humanos', 1.3, 0.2, '#D6E4F0', 4.4, 1.95, 0.9, '#1F4E79').rotation.y = -0.5;
+cil(0.18, 0.4, 0x8D6E63, -4.8, 0.2, 2.5); esfera(0.35, 0x2E7D32, -4.8, 0.65, 2.5);
+
+// ------------------------------------------------------------------ utilidades del caso
+const OBJ = { pc, dc3, calendario: cal, archivero, persona: fAna.torso };
+tarjetas.forEach((o, i) => OBJ['ruta' + i] = o); celdas.forEach((o, i) => OBJ['celda' + i] = o);
+function elegir(titulo, ops, fuente, alAcertar) {
+  W.$('mCont').innerHTML = `<h2>${titulo}</h2><div id="ops"></div>`;
+  ops.forEach(o => { const b = document.createElement('button'); b.className = 'op'; b.textContent = o.t; b.onclick = () => {
+    W.$('modal').style.display = 'none';
+    if (o.ok) { W.bien(o.fb, fuente); alAcertar(); }
+    else { W.mal(o.fb, fuente, !!o.critico); setTimeout(() => elegir(titulo, ops, fuente, alAcertar), 900); } };
+    W.$('ops').appendChild(b); });
+  W.$('modal').style.display = 'flex';
+  if (location.search.includes('qa')) window.__ops = ops;
+}
+const paso = (titulo, texto, clave, pregunta, ops, fuente) => ({ titulo, texto, fuente, puntos: 10,
+  iniciar() { W.irVista(VISTA[clave]); W.resaltar([OBJ[clave]]); },
+  tocar(o) { if (o.userData.tipo !== clave) return W.toast('info', 'Toca el objeto que brilla en azul.'); W.resaltar([]); elegir(pregunta, ops, fuente, () => W.siguiente()); } });
+
+const intro = txt => ({ titulo: 'Tu encargo', texto: 'Ana te pide ayuda con el SIRCE.', sinPuntos: true,
+  iniciar() { W.aviso(`<h2>📤 Oficina SIRCE</h2><p>${txt}</p><p>Toca los objetos y decide. Las decisiones que no tienen arreglo cuentan como <b>error crítico</b>.</p><p class="ficticio">[FICTICIO – ejercicio didáctico]. No es el sitio de la STPS.</p>`, () => W.siguiente(), 'Comenzar'); } });
+
+const marcas = [];
+const marca = (...a) => marcas.push(pon(...a)), limpiar = () => marcas.splice(0).forEach(m => scene.remove(m));
+// Juego 1: ordenar la ruta. 10 puntos por tarjeta en su turno.
+function pasoRuta() { let n = 0; return { titulo: 'Ordena la ruta', texto: 'Pizarrón izquierdo: toca las seis tarjetas <b>en el orden correcto</b>.', fuente: F.ruta, puntos: 60,
+  iniciar() { n = 0; limpiar(); W.irVista(1); },
+  tocar(o) { const m = /^ruta(\d)$/.exec(o.userData.tipo || ''); if (!m) return W.toast('info', 'Toca las tarjetas del pizarrón izquierdo.');
+    const i = +m[1]; if (i < n) return W.toast('info', 'Esa tarjeta ya está en su lugar.');
+    if (i !== n) return W.mal(i === 5 ? 'Todavía no: una lista enviada ya no se modifica.' : `«${PASOS_RUTA[i]}» va después.`, F.ruta);
+    n++; marca(String(n), 0.2, 0.2, "#2E7D32", o.position.x - 0.76, o.position.y + 0.2, -3.0); W.bien(`${n}. ${PASOS_RUTA[i]}`, F.ruta);
+    if (n === 6) W.siguiente(); } }; }
+// Juego 2: encontrar los tres errores. 10 puntos por error.
+function pasoCeldas() { const ya = new Set(); return { titulo: 'Encuentra los errores', texto: 'Pizarrón derecho: toca las <b>tres celdas</b> que la plantilla rechazaría.', fuente: F.celdas, puntos: 30,
+  iniciar() { ya.clear(); limpiar(); W.irVista(2); },
+  tocar(o) { const m = /^celda(\d)$/.exec(o.userData.tipo || ''); if (!m) return W.toast('info', 'Toca las celdas del pizarrón derecho.');
+    const i = +m[1], d = CELDAS[i]; if (ya.has(i)) return W.toast('info', 'Esa ya la revisaste.');
+    ya.add(i); if (d.bien) return W.mal(d.bien, F.celdas);
+    marca('✗', 0.24, 0.24, '#C62828', o.position.x + 0.66, o.position.y + 0.14, -3.0); W.bien(d.mal, F.celdas);
+    if ([0, 2, 4].every(k => ya.has(k))) W.siguiente(); } }; }
+
+const P_CENTRO = paso('Antes de capturar', 'Toca la <b>computadora</b>.', 'pc', 'Ana ya entró. ¿Qué hace primero?', [
+  { t: 'Subir la plantilla de una vez', fb: 'Primero el centro: la lista pertenece al establecimiento que la crea.' },
+  { t: 'Elegir el centro de trabajo', ok: true, fb: 'Correcto: la lista queda ligada a ese domicilio.' },
+  { t: 'Pedir el formato DC-4', fb: 'El DC-4 ya no tiene efectos; el trámite es en línea.' }], F.centro);
+const P_ESPEJO = paso('Lee el rechazo', 'Toca la <b>computadora</b> para ver el archivo de rechazos.', 'pc', 'La columna B, que es espejo, dice «CURP INVÁLIDO». ¿Qué corriges?', [
+  { t: 'La celda de la columna A', ok: true, fb: 'Correcto: el espejo explica la celda de su izquierda.' },
+  { t: 'La celda de la columna B', fb: 'Esa es el mensaje; el dato está a su izquierda.' },
+  { t: 'La celda de la columna C', fb: 'El espejo no habla de la derecha, sino de la izquierda.' }], F.espejo);
+const P_TOTAL = paso('El total de la lista', 'Toca la <b>computadora</b>.', 'pc', 'La lista dice 100 constancias, pero solo se expidieron 85. ¿Qué haces?', [
+  { t: 'Inventar 15 registros para llegar al 100 %', critico: true, fb: 'Nunca: sería reportar capacitación que no se dio.' },
+  { t: 'Editar la lista y poner 85', ok: true, fb: 'Correcto: 85 pasa a ser el 100 %.' },
+  { t: 'Enviarla con 85 %', fb: 'El botón de enviar solo se habilita con 100 %.' }], F.total);
+const P_DC3 = paso('Antes de enviar', 'Toca la carpeta de <b>DC-3</b> en el escritorio.', 'dc3', 'La lista llegó al 100 % y las DC-3 se generan en el sistema. ¿Qué sigue?', [
+  { t: 'Enviar ya; las DC-3 se bajan después', critico: true, fb: 'Después de enviar ya no se pueden imprimir.' },
+  { t: 'Descargar las DC-3 y luego enviar', ok: true, fb: 'Correcto. Al final guarda el acuse.' },
+  { t: 'Borrar la lista y empezar otra', fb: 'No hace falta: ya está completa.' }], F.enviar);
+const P_PLAZO = paso('A tiempo', 'Toca el <b>calendario</b> de la pared izquierda.', 'calendario', 'El año del plan terminó el 30 de junio. ¿Cuánto tiempo hay para presentar el aviso?', [
+  { t: '20 días hábiles', fb: 'Ese es el plazo para entregar la DC-3.' },
+  { t: '60 días hábiles', ok: true, fb: 'Correcto: 60 días hábiles después de terminar cada año del plan.' },
+  { t: 'Un año', fb: 'Son 60 días hábiles.' }], F.plazo);
+const P_EXP = paso('El expediente', 'Toca el <b>archivero</b>.', 'archivero', 'Ya tienes el acuse. ¿Qué haces con el plan y los programas?', [
+  { t: 'Tirarlos: el acuse basta', critico: true, fb: 'El plan se conserva a disposición de la autoridad.' },
+  { t: 'Conservarlos con las DC-3 y el acuse', ok: true, fb: 'Correcto: ese es el expediente que se muestra.' },
+  { t: 'Enviarlos por el SIRCE', fb: 'Por el SIRCE se envía la lista de constancias, no el plan.' }], F.expediente);
+const P_DC4 = paso('Un mito en la oficina', 'Toca a <b>Ana</b>.', 'persona', 'Ana dice: «Mejor llevo el DC-4 impreso a la oficina». ¿Qué le respondes?', [
+  { t: 'Sí, es más seguro', fb: 'El formato DC-4 quedó sin efectos.' },
+  { t: 'Ya no tiene efectos: el aviso se hace en línea', ok: true, fb: 'Correcto.' },
+  { t: 'Solo si son menos de 50', fb: 'El tamaño no cambia eso: el trámite es en línea.' }], F.dc4);
+const P_COMISION = paso('La comisión mixta', 'Toca a <b>Ana</b> otra vez.', 'persona', 'Son 85 personas. Ana dice que la comisión mixta ya no hace falta porque «se eliminó el trámite». ¿Es así?', [
+  { t: 'Sí, ya no es obligatoria', fb: 'Se eliminó el trámite de constitución, no la obligación.' },
+  { t: 'No: con más de 50 trabajadores la obligación sigue', ok: true, fb: 'Correcto: se constituye y se conserva su documento.' },
+  { t: 'Solo la necesita con 100 personas', fb: 'El límite es más de 50 trabajadores.' }], F.comision);
+const P_FUTURA = paso('Fecha de término', 'Toca la <b>computadora</b>.', 'pc', 'Ana quiere poner en la lista un término del plan que todavía no llega. ¿Se puede al crearla?', [
+  { t: 'Sí, cualquier fecha', fb: 'El sistema reporta capacitación ya otorgada.' },
+  { t: 'No puede ser futura; se pone hoy como máximo y luego se edita', ok: true, fb: 'Correcto.' },
+  { t: 'Se deja vacía', fb: 'El término es uno de los cuatro datos de la lista.' }], F.futura);
+
+W.inicio([{ id: 'c1', txt: '📤 <b>Caso 1:</b> de la lista al acuse · ordena, corrige y envía' },
+  { id: 'c2', txt: '🗂️ <b>Caso 2:</b> el plazo corre · mitos, total y expediente' }],
+  id => id === 'c1' ? [intro('Muebles La Encina, 85 personas, debe reportar sus constancias.'), P_CENTRO, pasoRuta(), pasoCeldas(), P_ESPEJO, P_DC3, P_PLAZO]
+    : [intro('Terminó el año del plan de Muebles La Encina y Ana tiene dudas.'), P_PLAZO, P_DC4, P_COMISION, P_FUTURA, P_TOTAL, pasoCeldas(), P_DC3, P_EXP],
+  'Basado en la LFT, los acuerdos de la STPS (DOF 14/06/2013, 04/04/2025 y 27/05/2026) y la Guía Rápida SIRCE 2022. Casos ficticios con fines didácticos. Curso: SIRCE paso a paso.');
+
+if (location.search.includes('qa')) window.__qa = { OBJ, tocar: W.tocar, estado: W.qa };
+</script>
+</body>
+</html>

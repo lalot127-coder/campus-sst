@@ -2487,6 +2487,2351 @@ window.BANCO_TRIVIA = [
 ]
 },
 {
+"tema": "Las demás normas de la STPS",
+"preguntas": [
+{
+"p": "¿Cada cuánto se revisa a simple vista el centro de trabajo para encontrar condiciones inseguras?",
+"o": [
+"Cada cinco años",
+"Solo después de un accidente",
+"Solo si lo pide un inspector",
+"Cada doce meses"
+],
+"r": 3,
+"f": "NOM-001-STPS-2008, 5.2",
+"rf": ""
+},
+{
+"p": "¿Cuánto puede medir de alto, como máximo, el peralte de un escalón?",
+"o": [
+"35 cm",
+"40 cm",
+"23 cm",
+"30 cm"
+],
+"r": 2,
+"f": "NOM-001-STPS-2008, 7.5 e)",
+"rf": ""
+},
+{
+"p": "¿Cuánto debe medir, como mínimo, la huella de un escalón, donde se apoya el pie?",
+"o": [
+"15 cm",
+"25 cm",
+"18 cm",
+"10 cm"
+],
+"r": 1,
+"f": "NOM-001-STPS-2008, 7.5 e)",
+"rf": ""
+},
+{
+"p": "¿Cuándo necesita una rampa barandal a los lados?",
+"o": [
+"Cuando el desnivel pasa de 5 m",
+"Cuando el desnivel pasa de 150 cm",
+"Nunca, el barandal es solo para escaleras",
+"Solo si es para vehículos"
+],
+"r": 1,
+"f": "NOM-001-STPS-2008, 7.6.1 f)",
+"rf": ""
+},
+{
+"p": "Una abertura temporal en el piso, como un pozo o una trampa, se protege con un barandal de al menos…",
+"o": [
+"90 cm de alto",
+"50 cm de alto",
+"30 cm de alto",
+"60 cm de alto"
+],
+"r": 0,
+"f": "NOM-001-STPS-2008, 7.4 d)",
+"rf": ""
+},
+{
+"p": "Viste un escalón roto. ¿Qué te toca hacer?",
+"o": [
+"Avisar al patrón",
+"Esperar a la revisión anual",
+"Repararlo sin decir nada",
+"Usar otra escalera y ya"
+],
+"r": 0,
+"f": "NOM-001-STPS-2008, 6.1",
+"rf": ""
+},
+{
+"p": "¿Cada cuánto hace recorridos la Comisión de Seguridad e Higiene, como mínimo?",
+"o": [
+"Cada tres meses",
+"Solo después de un accidente",
+"Cada dos años",
+"Cada año"
+],
+"r": 0,
+"f": "NOM-019-STPS-2011, 9.5",
+"rf": ""
+},
+{
+"p": "En un centro de trabajo con menos de 15 trabajadores, ¿quiénes forman la Comisión de Seguridad e Higiene?",
+"o": [
+"Un trabajador y el patrón o su representante",
+"Cinco personas elegidas por el patrón",
+"No se necesita comisión",
+"Solo la persona de recursos humanos"
+],
+"r": 0,
+"f": "NOM-019-STPS-2011, 7.1 a)",
+"rf": ""
+},
+{
+"p": "¿Quién designa a los representantes de los trabajadores en la Comisión de Seguridad e Higiene?",
+"o": [
+"El médico de la empresa",
+"El patrón",
+"El inspector del trabajo",
+"El sindicato o, si no hay, los trabajadores"
+],
+"r": 3,
+"f": "NOM-019-STPS-2011, 5.3",
+"rf": ""
+},
+{
+"p": "¿Cada cuánto se capacita a quienes integran la Comisión de Seguridad e Higiene?",
+"o": [
+"No necesitan capacitación",
+"Cada cinco años",
+"Solo cuando los nombran",
+"Al menos una vez por año"
+],
+"r": 3,
+"f": "NOM-019-STPS-2011, 5.13",
+"rf": ""
+},
+{
+"p": "Si un accidente deja una defunción o una incapacidad permanente, ¿en cuánto tiempo hace la comisión su recorrido extraordinario?",
+"o": [
+"Dentro de seis meses",
+"Hasta el siguiente recorrido programado",
+"Solo si lo pide el inspector",
+"Dentro de los treinta días naturales siguientes"
+],
+"r": 3,
+"f": "NOM-019-STPS-2011, 9.9",
+"rf": ""
+},
+{
+"p": "¿Qué centros de trabajo deben tener Comisión de Seguridad e Higiene?",
+"o": [
+"Solo los de más de 100 trabajadores",
+"Solo las fábricas",
+"Solo los de alto riesgo",
+"Todos"
+],
+"r": 3,
+"f": "NOM-019-STPS-2011, 2",
+"rf": ""
+},
+{
+"p": "¿Cuánta luz pide la norma, como mínimo, en oficinas y aulas?",
+"o": [
+"300 luxes",
+"50 luxes",
+"20 luxes",
+"100 luxes"
+],
+"r": 0,
+"f": "NOM-025-STPS-2008, 7, Tabla 1",
+"rf": ""
+},
+{
+"p": "¿Cuánta luz pide la norma, como mínimo, en laboratorios y salas de cómputo?",
+"o": [
+"500 luxes",
+"200 luxes",
+"50 luxes",
+"100 luxes"
+],
+"r": 0,
+"f": "NOM-025-STPS-2008, 7, Tabla 1",
+"rf": ""
+},
+{
+"p": "¿Cada cuánto se revisa la vista de quien trabaja con iluminación especial?",
+"o": [
+"Nunca, es opcional",
+"Cada cinco años",
+"Cada año",
+"Solo al ingresar"
+],
+"r": 2,
+"f": "NOM-025-STPS-2008, 5.9",
+"rf": ""
+},
+{
+"p": "¿Dónde se necesita luz eléctrica de emergencia?",
+"o": [
+"Donde quedarse sin luz sea un riesgo",
+"Solo en las oficinas",
+"En ninguna parte: basta una lámpara de mano",
+"Solo en la entrada principal"
+],
+"r": 0,
+"f": "NOM-025-STPS-2008, 5.11",
+"rf": ""
+},
+{
+"p": "Una lámpara te deslumbra o no alumbra bien tu lugar. ¿Qué te toca hacer?",
+"o": [
+"Avisar al patrón",
+"Acostumbrarte",
+"Cambiarla por tu cuenta",
+"Esperar a la siguiente inspección"
+],
+"r": 0,
+"f": "NOM-025-STPS-2008, 6.1",
+"rf": ""
+},
+{
+"p": "En las señales de seguridad, ¿qué indica el color rojo?",
+"o": [
+"Obligación",
+"Condición segura",
+"Información general",
+"Paro, prohibición y equipo contra incendio"
+],
+"r": 3,
+"f": "NOM-026-STPS-2008, 7.1, Tabla 1",
+"rf": ""
+},
+{
+"p": "En las señales de seguridad, ¿qué indica el color amarillo?",
+"o": [
+"Prohibición",
+"Advertencia de peligro",
+"Obligación",
+"Condición segura"
+],
+"r": 1,
+"f": "NOM-026-STPS-2008, 7.1, Tabla 1",
+"rf": ""
+},
+{
+"p": "¿De qué color son las señales de salida de emergencia y rutas de evacuación?",
+"o": [
+"Verde",
+"Rojo",
+"Azul",
+"Amarillo"
+],
+"r": 0,
+"f": "NOM-026-STPS-2008, 7.1, Tabla 1",
+"rf": ""
+},
+{
+"p": "Una señal azul en la entrada de un área te dice que…",
+"o": [
+"Está prohibido pasar",
+"Es la salida",
+"Debes hacer algo, como usar cierto equipo",
+"Hay un peligro"
+],
+"r": 2,
+"f": "NOM-026-STPS-2008, 7.1, Tabla 1",
+"rf": ""
+},
+{
+"p": "Una tubería identificada con amarillo lleva…",
+"o": [
+"Un fluido peligroso",
+"Agua contra incendio",
+"Un fluido de bajo riesgo",
+"Agua para beber"
+],
+"r": 0,
+"f": "NOM-026-STPS-2008, 7.1, Tabla 1",
+"rf": ""
+},
+{
+"p": "Hay cajas apiladas frente a una señal de seguridad. ¿Está bien?",
+"o": [
+"No, la señal no debe quedar tapada",
+"Sí, si se ve la mitad",
+"Sí, si todos ya la conocen",
+"Sí, si es por un día"
+],
+"r": 0,
+"f": "NOM-026-STPS-2008, 5.4",
+"rf": ""
+},
+{
+"p": "¿Se puede rebasar un poco la carga máxima de un montacargas?",
+"o": [
+"Sí, si el traslado es corto",
+"Sí, con permiso del supervisor",
+"Sí, hasta 10 % más",
+"No, está prohibido"
+],
+"r": 3,
+"f": "NOM-006-STPS-2023, 8.1 l)",
+"rf": ""
+},
+{
+"p": "¿Quiénes no pueden operar montacargas ni grúas?",
+"o": [
+"Personal con menos de un año en la empresa",
+"Personas zurdas",
+"Menores de 18 años y mujeres en gestación",
+"Mayores de 50 años"
+],
+"r": 2,
+"f": "NOM-006-STPS-2023, 8.1 o)",
+"rf": ""
+},
+{
+"p": "Si el fabricante no indica otra cosa, ¿a qué altura van las horquillas del montacargas al circular?",
+"o": [
+"A la altura de los ojos",
+"Rozando el piso",
+"A un metro del suelo",
+"Entre 15 y 20 cm del suelo"
+],
+"r": 3,
+"f": "NOM-006-STPS-2023, 8.5.2 f)",
+"rf": ""
+},
+{
+"p": "¿Qué se hace con una eslinga dañada?",
+"o": [
+"Se usa con media carga",
+"Se le hace un nudo",
+"No se usa",
+"Se cubre con cinta"
+],
+"r": 2,
+"f": "NOM-006-STPS-2023, 8.3.1 i)",
+"rf": ""
+},
+{
+"p": "¿Dónde van los espejos convexos en un almacén?",
+"o": [
+"Solo en la entrada",
+"Junto a los extintores",
+"En el techo del montacargas",
+"En los cruces, donde el material pasa de 1.8 m de alto"
+],
+"r": 3,
+"f": "NOM-006-STPS-2023, 9.3 i)",
+"rf": ""
+},
+{
+"p": "¿Cuándo puedes operar una máquina para mover materiales?",
+"o": [
+"Con licencia de manejo basta",
+"Con capacitación y autorización del patrón",
+"Cuando no está el operador",
+"Cuando ya viste cómo se usa"
+],
+"r": 1,
+"f": "NOM-006-STPS-2023, 6.5",
+"rf": ""
+},
+{
+"p": "¿En qué categorías se clasifican los recipientes a presión y las calderas?",
+"o": [
+"I, II y III",
+"No se clasifican",
+"A y B",
+"Bajo, medio, alto y muy alto"
+],
+"r": 0,
+"f": "NOM-020-STPS-2011, 5.1",
+"rf": ""
+},
+{
+"p": "¿De qué equipos a presión se da aviso a la STPS?",
+"o": [
+"De los de Categoría III",
+"De los de Categoría I",
+"De todos",
+"De ninguno"
+],
+"r": 0,
+"f": "NOM-020-STPS-2011, 5.13",
+"rf": ""
+},
+{
+"p": "¿Qué se hace antes de operar una caldera o un tanque a presión?",
+"o": [
+"Nada, si ayer funcionó",
+"Revisar su estado",
+"Subir la presión al máximo",
+"Quitar la válvula de seguridad"
+],
+"r": 1,
+"f": "NOM-020-STPS-2011, 6.1",
+"rf": ""
+},
+{
+"p": "Encontraste una falla en un equipo a presión y ya la corregiste. ¿Hay que avisar?",
+"o": [
+"Sí, aunque ya esté corregida",
+"No, ya quedó",
+"Solo si alguien se lastimó",
+"Solo si vuelve a fallar"
+],
+"r": 0,
+"f": "NOM-020-STPS-2011, 6.3",
+"rf": ""
+},
+{
+"p": "¿En qué idioma deben estar los procedimientos de operación de una caldera?",
+"o": [
+"En el del fabricante",
+"No hace falta que estén escritos",
+"En español",
+"En inglés"
+],
+"r": 2,
+"f": "NOM-020-STPS-2011, 5.6",
+"rf": ""
+},
+{
+"p": "¿Cada cuánto se mide la resistencia a tierra de la red de puesta a tierra?",
+"o": [
+"Al menos cada doce meses",
+"Solo cuando cae un rayo",
+"Cada cinco años",
+"Solo al instalarla"
+],
+"r": 0,
+"f": "NOM-022-STPS-2015, 7.2 c)",
+"rf": ""
+},
+{
+"p": "¿Cuál es el valor máximo de resistencia a tierra de la red de puesta a tierra?",
+"o": [
+"100 ohms",
+"1 000 ohms",
+"250 ohms",
+"25 ohms"
+],
+"r": 3,
+"f": "NOM-022-STPS-2015, 7.2 c)",
+"rf": ""
+},
+{
+"p": "¿Y para los electrodos de un sistema de pararrayos?",
+"o": [
+"10 ohms",
+"500 ohms",
+"50 ohms",
+"100 ohms"
+],
+"r": 0,
+"f": "NOM-022-STPS-2015, 7.2 c)",
+"rf": ""
+},
+{
+"p": "¿Qué ayuda a que no se acumule electricidad estática?",
+"o": [
+"Una humedad relativa mayor a 65 %",
+"Ropa de nailon",
+"Apagar las luces",
+"Un aire muy seco"
+],
+"r": 0,
+"f": "NOM-022-STPS-2015, 7.2 e)",
+"rf": ""
+},
+{
+"p": "¿En qué áreas se instala protección contra rayos?",
+"o": [
+"Donde hay sustancias inflamables o explosivas",
+"Solo en edificios de más de diez pisos",
+"Solo en oficinas",
+"En ninguna, es opcional"
+],
+"r": 0,
+"f": "NOM-022-STPS-2015, 5.2",
+"rf": ""
+},
+{
+"p": "¿Se puede usar un pararrayos con material radiactivo?",
+"o": [
+"Sí, con aviso a la STPS",
+"Sí, es el más potente",
+"No, está prohibido",
+"Sí, si está en el techo"
+],
+"r": 2,
+"f": "NOM-022-STPS-2015, 8.8",
+"rf": ""
+},
+{
+"p": "¿A qué distancia máxima debe estar el extintor de donde se suelda?",
+"o": [
+"30 metros",
+"7 metros",
+"15 metros",
+"50 metros"
+],
+"r": 1,
+"f": "NOM-027-STPS-2008, 8 a)",
+"rf": ""
+},
+{
+"p": "Antes de soldar se revisa que no haya materiales combustibles en un radio de al menos…",
+"o": [
+"1 metro",
+"2 metros",
+"3 metros",
+"10 metros"
+],
+"r": 3,
+"f": "NOM-027-STPS-2008, 10.3 b)",
+"rf": ""
+},
+{
+"p": "¿Se puede usar un regulador de presión reconstruido?",
+"o": [
+"No, está prohibido",
+"Sí, para trabajos cortos",
+"Sí, si no tiene fugas",
+"Sí, con cinta en la rosca"
+],
+"r": 0,
+"f": "NOM-027-STPS-2008, 8 e)",
+"rf": ""
+},
+{
+"p": "Al soldar en un espacio confinado, ¿cuánto tiempo seguido se puede estar adentro?",
+"o": [
+"Cuatro horas seguidas",
+"Toda la jornada",
+"Una hora, con descanso de al menos 15 minutos afuera",
+"Dos horas sin descanso"
+],
+"r": 2,
+"f": "NOM-027-STPS-2008, 10.5 j)",
+"rf": ""
+},
+{
+"p": "¿Cada cuánto se capacita a quien suelda y a quien lo supervisa?",
+"o": [
+"Solo al contratarlo",
+"Cada cinco años",
+"Al menos una vez por año",
+"Solo si hubo un accidente"
+],
+"r": 2,
+"f": "NOM-027-STPS-2008, 5.6",
+"rf": ""
+},
+{
+"p": "Un contratista viene a soldar a tu planta. ¿Qué norma cumple?",
+"o": [
+"La misma que el personal de la planta",
+"Solo la de su empresa",
+"Solo si trabaja más de una semana",
+"Ninguna, es externo"
+],
+"r": 0,
+"f": "NOM-027-STPS-2008, 5.18",
+"rf": ""
+},
+{
+"p": "¿Con cuánto oxígeno se considera respirable el aire de un espacio confinado?",
+"o": [
+"Entre 10 % y 15 %",
+"Entre 19.5 % y 23.5 %",
+"Cualquier cantidad, si hay ventilador",
+"Entre 30 % y 40 %"
+],
+"r": 1,
+"f": "NOM-033-STPS-2015, 4.3",
+"rf": ""
+},
+{
+"p": "¿Dónde se queda el vigía mientras otros trabajan en el espacio confinado?",
+"o": [
+"Adentro, con ellos",
+"Va y viene según se necesite",
+"En la oficina, con radio",
+"Afuera, junto a la entrada, todo el tiempo"
+],
+"r": 3,
+"f": "NOM-033-STPS-2015, 9.6 b)",
+"rf": ""
+},
+{
+"p": "¿Con qué porcentaje del límite inferior de inflamabilidad se paran los trabajos?",
+"o": [
+"No se paran",
+"Con 100 %",
+"Con 50 % o más",
+"Con 10 % o más"
+],
+"r": 3,
+"f": "NOM-033-STPS-2015, 9.1 t)",
+"rf": ""
+},
+{
+"p": "¿Cómo se autoriza la entrada a un espacio confinado?",
+"o": [
+"De palabra",
+"No hace falta autorización",
+"Por escrito",
+"Por mensaje de texto"
+],
+"r": 2,
+"f": "NOM-033-STPS-2015, 5.5",
+"rf": ""
+},
+{
+"p": "¿Quiénes no pueden trabajar en espacios confinados?",
+"o": [
+"Contratistas",
+"Mayores de 40 años",
+"Personas que usan lentes",
+"Menores de 18 años y mujeres en gestación"
+],
+"r": 3,
+"f": "NOM-033-STPS-2015, 9.1 y)",
+"rf": ""
+},
+{
+"p": "¿Cuánto puede levantar, como máximo, un hombre de 18 a 45 años?",
+"o": [
+"50 kg",
+"80 kg",
+"25 kg",
+"40 kg"
+],
+"r": 2,
+"f": "NOM-036-1-STPS-2018, 8.3, Tabla 1",
+"rf": ""
+},
+{
+"p": "¿Cuánto puede levantar, como máximo, una mujer de 18 a 45 años?",
+"o": [
+"35 kg",
+"30 kg",
+"40 kg",
+"20 kg"
+],
+"r": 3,
+"f": "NOM-036-1-STPS-2018, 8.3, Tabla 1",
+"rf": ""
+},
+{
+"p": "¿Cuánto puede levantar, como máximo, una persona menor de 18 años?",
+"o": [
+"7 kg",
+"25 kg",
+"20 kg",
+"15 kg"
+],
+"r": 0,
+"f": "NOM-036-1-STPS-2018, 8.3, Tabla 1",
+"rf": ""
+},
+{
+"p": "¿Desde qué peso aplica la norma de manejo manual de cargas?",
+"o": [
+"Desde 20 kg",
+"Desde 3 kg",
+"Desde 10 kg",
+"Desde 25 kg"
+],
+"r": 1,
+"f": "NOM-036-1-STPS-2018, 2.1",
+"rf": ""
+},
+{
+"p": "Dos personas levantan juntas una carga. ¿Cuánto pueden cargar?",
+"o": [
+"Dos terceras partes de la suma de lo que puede cada una",
+"Lo mismo que una sola",
+"La suma completa de lo que puede cada una",
+"El triple de una sola"
+],
+"r": 0,
+"f": "NOM-036-1-STPS-2018, 8.3",
+"rf": ""
+},
+{
+"p": "¿Cuánto se conserva el expediente clínico de quien carga a mano?",
+"o": [
+"Un mes",
+"Un año",
+"Al menos cinco años",
+"No se guarda"
+],
+"r": 2,
+"f": "NOM-036-1-STPS-2018, 9.4",
+"rf": ""
+},
+{
+"p": "¿Cada cuánto se refuerza la capacitación sobre el equipo de protección personal?",
+"o": [
+"Solo al ingresar",
+"Al menos cada dos años, o antes si cambia el equipo",
+"Cada cinco años",
+"Nunca, basta con entregarlo"
+],
+"r": 1,
+"f": "NOM-017-STPS-2024, 5.9 c)",
+"rf": ""
+},
+{
+"p": "Una persona de nuevo ingreso, ¿cuándo recibe la capacitación sobre su equipo de protección?",
+"o": [
+"Antes de empezar sus actividades",
+"Al mes de entrar",
+"Cuando la pida",
+"Cuando termine su contrato de prueba"
+],
+"r": 0,
+"f": "NOM-017-STPS-2024, 5.9 b)",
+"rf": ""
+},
+{
+"p": "¿En qué se basa la empresa para elegir tu equipo de protección personal?",
+"o": [
+"En el análisis de riesgos de tu puesto y área",
+"En lo que usa otra empresa",
+"En el precio",
+"En lo que sobró del año pasado"
+],
+"r": 0,
+"f": "NOM-017-STPS-2024, 5.1",
+"rf": ""
+},
+{
+"p": "¿Los visitantes también usan equipo de protección personal?",
+"o": [
+"Solo si van a tocar una máquina",
+"No, solo los trabajadores",
+"Solo si lo compran ellos",
+"Sí, en las áreas donde es obligatorio"
+],
+"r": 3,
+"f": "NOM-017-STPS-2024, 5.5 a)",
+"rf": ""
+},
+{
+"p": "¿Cuándo revisas tu equipo de protección personal?",
+"o": [
+"Antes de iniciar tu turno",
+"Cuando te lastimes",
+"Una vez al año",
+"Eso lo hace solo el supervisor"
+],
+"r": 0,
+"f": "NOM-017-STPS-2024, 6.3",
+"rf": ""
+},
+{
+"p": "Tu casco está cuarteado. ¿Qué haces?",
+"o": [
+"Avisar al patrón para que lo cambie",
+"Usarlo hasta que se rompa",
+"Trabajar sin casco",
+"Pegarlo"
+],
+"r": 0,
+"f": "NOM-017-STPS-2024, 6.4",
+"rf": ""
+},
+{
+"p": "¿Hasta dónde se llena, como máximo, un recipiente con un químico líquido?",
+"o": [
+"Hasta que se vea lleno",
+"Hasta el 90 % de su capacidad",
+"Hasta el 100 %",
+"Hasta la mitad"
+],
+"r": 1,
+"f": "NOM-005-STPS-1998, 9.2",
+"rf": ""
+},
+{
+"p": "¿Cómo deben estar los recipientes con químicos peligrosos cuando no se usan?",
+"o": [
+"Boca abajo",
+"Abiertos, para que se ventilen",
+"Cerrados",
+"Con la tapa sobrepuesta"
+],
+"r": 2,
+"f": "NOM-005-STPS-1998, 9.8",
+"rf": ""
+},
+{
+"p": "¿Se puede comer en un área donde se trabaja con químicos peligrosos?",
+"o": [
+"Sí, si te lavas las manos",
+"Solo en el descanso",
+"No, está prohibido",
+"Sí, si la comida va tapada"
+],
+"r": 2,
+"f": "NOM-005-STPS-1998, 8 f)",
+"rf": ""
+},
+{
+"p": "¿Qué debe haber en las zonas de riesgo por si te salpica un químico?",
+"o": [
+"Un trapo limpio",
+"Una cubeta con agua",
+"Alcohol en gel",
+"Regaderas y lavaojos suficientes"
+],
+"r": 3,
+"f": "NOM-005-STPS-1998, 5.4",
+"rf": ""
+},
+{
+"p": "La autorización para una actividad peligrosa con químicos debe decir…",
+"o": [
+"Qué se hará, quién, dónde y a qué hora empieza y termina",
+"Nada, se da de palabra",
+"Solo el costo del trabajo",
+"Solo el nombre del jefe"
+],
+"r": 0,
+"f": "NOM-005-STPS-1998, 7.2",
+"rf": ""
+},
+{
+"p": "¿A quién se le hacen exámenes médicos de ingreso, periódicos y especiales?",
+"o": [
+"A quien está expuesto a químicos peligrosos",
+"Solo a quien ya se enfermó",
+"Solo a los supervisores",
+"A nadie, son opcionales"
+],
+"r": 0,
+"f": "NOM-005-STPS-1998, 5.17",
+"rf": ""
+},
+{
+"p": "¿Dónde deben estar las hojas de datos de seguridad?",
+"o": [
+"Solo con el proveedor",
+"En el área donde se maneja la sustancia, siempre a la mano",
+"Solo en la computadora del jefe",
+"Bajo llave en la oficina"
+],
+"r": 1,
+"f": "NOM-018-STPS-2015, 6.4",
+"rf": ""
+},
+{
+"p": "En la etiqueta de un químico, ¿para qué sirven las palabras «Peligro» y «Atención»?",
+"o": [
+"Indican la fecha de caducidad",
+"Dicen el nombre del producto",
+"Son un adorno",
+"Indican qué tan grave es el peligro"
+],
+"r": 3,
+"f": "NOM-018-STPS-2015, 4.35",
+"rf": ""
+},
+{
+"p": "¿Cómo son los pictogramas de peligro de los químicos?",
+"o": [
+"Un círculo azul",
+"Un triángulo morado",
+"Un rombo con borde rojo o negro y fondo blanco",
+"Un cuadrado verde"
+],
+"r": 2,
+"f": "NOM-018-STPS-2015, 4.39",
+"rf": ""
+},
+{
+"p": "Quieres saber los peligros de un químico. ¿Qué sección de la hoja de datos lees primero?",
+"o": [
+"La de transporte",
+"Ninguna, basta con olerlo",
+"La última, otra información",
+"La 2, identificación de los peligros"
+],
+"r": 3,
+"f": "NOM-018-STPS-2015, 9.2 b)",
+"rf": ""
+},
+{
+"p": "Falta la hoja de datos de un producto que usas. ¿Qué te toca hacer?",
+"o": [
+"Usarlo con cuidado",
+"Buscar otro sin etiqueta",
+"Nada, eso es del proveedor",
+"Avisar al patrón"
+],
+"r": 3,
+"f": "NOM-018-STPS-2015, 7.4",
+"rf": ""
+},
+{
+"p": "Pasas un químico peligroso a otro recipiente. ¿Qué lleva ese recipiente?",
+"o": [
+"Solo tu nombre",
+"Nada, si es por poco tiempo",
+"Una cinta de color",
+"Su señalización"
+],
+"r": 3,
+"f": "NOM-018-STPS-2015, 6.5",
+"rf": ""
+},
+{
+"p": "¿Cuánto se conserva el estudio de los contaminantes químicos del aire?",
+"o": [
+"Al menos cinco años",
+"Un mes",
+"Un año",
+"No se guarda"
+],
+"r": 0,
+"f": "NOM-010-STPS-2014, 8.4",
+"rf": ""
+},
+{
+"p": "¿Te deben dar a conocer el resultado de tu examen médico por exposición a químicos?",
+"o": [
+"Solo si renuncias",
+"No, es solo para la empresa",
+"Sí",
+"Solo si sale mal"
+],
+"r": 2,
+"f": "NOM-010-STPS-2014, 6.12",
+"rf": ""
+},
+{
+"p": "¿Cuál es una medida técnica para que haya menos contaminante en el aire?",
+"o": [
+"Dar un cubrebocas de tela",
+"Extracción localizada",
+"Poner música",
+"Trabajar más rápido"
+],
+"r": 1,
+"f": "NOM-010-STPS-2014, 11.3",
+"rf": ""
+},
+{
+"p": "Antes de darle un respirador a alguien, ¿qué se evalúa?",
+"o": [
+"Su talla de zapatos",
+"Su salud",
+"Su antigüedad",
+"Su sueldo"
+],
+"r": 1,
+"f": "NOM-010-STPS-2014, 11.6 d)",
+"rf": ""
+},
+{
+"p": "Hay una fuga que rebasa el valor límite pico. ¿Qué se hace con el personal del área?",
+"o": [
+"Se le da un descanso ahí mismo",
+"Se le pide que siga trabajando",
+"Se evacúa",
+"Se espera a que se quite el olor"
+],
+"r": 2,
+"f": "NOM-010-STPS-2014, 11.9",
+"rf": ""
+},
+{
+"p": "¿Cuándo se actualiza el estudio de contaminantes?",
+"o": [
+"Cuando se cambia o llega una sustancia",
+"Cuando cambia el gerente",
+"Solo si alguien se enferma",
+"Nunca, se hace una sola vez"
+],
+"r": 0,
+"f": "NOM-010-STPS-2014, 8.3",
+"rf": ""
+},
+{
+"p": "¿Cuánto dura, como máximo, la autorización de un trabajo peligroso en un proceso crítico?",
+"o": [
+"Hasta que se termine el trabajo",
+"Una jornada de trabajo",
+"Un mes",
+"Una semana"
+],
+"r": 1,
+"f": "NOM-028-STPS-2012, 8.2",
+"rf": ""
+},
+{
+"p": "¿Cada cuánto se hacen simulacros en un proceso crítico, como mínimo?",
+"o": [
+"Solo después de una emergencia",
+"Cada seis meses",
+"Cada dos años",
+"Cada cinco años"
+],
+"r": 1,
+"f": "NOM-028-STPS-2012, 12.1",
+"rf": ""
+},
+{
+"p": "Al investigar un accidente mayor, ¿qué se busca?",
+"o": [
+"Cerrar el caso rápido",
+"Las causas raíz",
+"Quién paga",
+"A quién correr"
+],
+"r": 1,
+"f": "NOM-028-STPS-2012, 14.1",
+"rf": ""
+},
+{
+"p": "La norma de procesos críticos, ¿aplica a la gasolinera que te vende el combustible?",
+"o": [
+"Solo de noche",
+"Solo si vende gas",
+"No, está exceptuada",
+"Sí, siempre"
+],
+"r": 2,
+"f": "NOM-028-STPS-2012, 2.3",
+"rf": ""
+},
+{
+"p": "Antes de cambiar una pieza o una materia prima en un proceso crítico, ¿qué se revisa?",
+"o": [
+"Solo el precio",
+"El efecto del cambio en la seguridad y la salud",
+"Solo el tiempo de entrega",
+"Nada, si la pieza se parece"
+],
+"r": 1,
+"f": "NOM-028-STPS-2012, 11.3",
+"rf": ""
+},
+{
+"p": "¿Cuánto tiempo se puede estar expuesto, como máximo, a 90 decibeles?",
+"o": [
+"12 horas",
+"24 horas",
+"8 horas",
+"15 minutos"
+],
+"r": 2,
+"f": "NOM-011-STPS-2001, Apéndice A, Tabla A.1",
+"rf": ""
+},
+{
+"p": "¿Y a 93 decibeles?",
+"o": [
+"8 horas",
+"10 horas",
+"4 horas",
+"7 horas"
+],
+"r": 2,
+"f": "NOM-011-STPS-2001, Apéndice A, Tabla A.1",
+"rf": ""
+},
+{
+"p": "¿Desde cuántos decibeles debe darte el patrón protección para los oídos?",
+"o": [
+"Desde 100",
+"Desde 85",
+"Desde 120",
+"Desde 60"
+],
+"r": 1,
+"f": "NOM-011-STPS-2001, 5.4",
+"rf": ""
+},
+{
+"p": "¿A cuánto ruido no se puede estar nunca sin protección en los oídos?",
+"o": [
+"A más de 70 decibeles",
+"A más de 60 decibeles",
+"No hay límite",
+"A más de 105 decibeles"
+],
+"r": 3,
+"f": "NOM-011-STPS-2001, 5.3",
+"rf": ""
+},
+{
+"p": "¿Desde cuántos decibeles se deben estudiar las áreas con ruido?",
+"o": [
+"Desde 80",
+"Desde 100",
+"Desde 50",
+"Desde 110"
+],
+"r": 0,
+"f": "NOM-011-STPS-2001, 5.2",
+"rf": ""
+},
+{
+"p": "¿Qué se coloca en la entrada de un área con 85 decibeles o más?",
+"o": [
+"Un reloj",
+"Una cortina",
+"Una señal de uso obligatorio de protección auditiva",
+"Un extintor"
+],
+"r": 2,
+"f": "NOM-011-STPS-2001, 8.7.4",
+"rf": ""
+},
+{
+"p": "¿Entre qué valores debe mantenerse la temperatura del cuerpo al trabajar con calor o frío?",
+"o": [
+"Entre 39 °C y 41 °C",
+"No importa, si te sientes bien",
+"Entre 30 °C y 34 °C",
+"Entre 36 °C y 38 °C"
+],
+"r": 3,
+"f": "NOM-015-STPS-2001, 2",
+"rf": ""
+},
+{
+"p": "Si el índice de calor supera los 32.2 °C, ¿cuánto se puede estar en el área?",
+"o": [
+"Cuatro horas seguidas",
+"Solo un momento, con protección y alguien vigilando",
+"Toda la jornada",
+"Lo que aguante cada quien"
+],
+"r": 1,
+"f": "NOM-015-STPS-2001, 7.3.5",
+"rf": ""
+},
+{
+"p": "Regresas a un área caliente después de nueve días sin trabajar ahí. ¿Qué necesitas?",
+"o": [
+"Aclimatarte otra vez, al menos 4 días",
+"Nada, el cuerpo no lo olvida",
+"Trabajar doble para acostumbrarte",
+"Solo tomar café"
+],
+"r": 0,
+"f": "NOM-015-STPS-2001, 7.3.4",
+"rf": ""
+},
+{
+"p": "Trabajas con calor y sientes que tu temperatura sube. ¿Qué te toca hacer?",
+"o": [
+"Aguantar hasta la salida",
+"Quitarte el equipo y seguir",
+"Trabajar más rápido para terminar",
+"Avisar"
+],
+"r": 3,
+"f": "NOM-015-STPS-2001, 6.4",
+"rf": ""
+},
+{
+"p": "¿Quiénes no deben exponerse a vibraciones en el trabajo?",
+"o": [
+"Las mujeres en gestación",
+"Las personas zurdas",
+"Las personas altas",
+"Los contratistas"
+],
+"r": 0,
+"f": "NOM-024-STPS-2001, 5.7",
+"rf": ""
+},
+{
+"p": "¿Cada cuánto se capacita a quien trabaja con vibraciones?",
+"o": [
+"Cada diez años",
+"Solo al ingresar",
+"Cada año",
+"Cada cinco años"
+],
+"r": 2,
+"f": "NOM-024-STPS-2001, 5.5",
+"rf": ""
+},
+{
+"p": "¿Cada cuánto se hace el examen médico a quien trabaja con vibraciones, como mínimo?",
+"o": [
+"Nunca",
+"Uno cada 2 años",
+"Solo al jubilarse",
+"Uno cada 10 años"
+],
+"r": 1,
+"f": "NOM-024-STPS-2001, 8.5.2 a)",
+"rf": ""
+},
+{
+"p": "¿Qué partes del cuerpo protege la norma de vibraciones?",
+"o": [
+"El cuerpo entero y las manos y brazos",
+"Solo los pies",
+"Solo la espalda",
+"Solo los oídos"
+],
+"r": 0,
+"f": "NOM-024-STPS-2001, 2",
+"rf": ""
+},
+{
+"p": "Si la vibración rebasa el límite, ¿cuándo se toman medidas?",
+"o": [
+"De inmediato",
+"Cuando se cambie la máquina",
+"El próximo año",
+"Cuando alguien se queje"
+],
+"r": 0,
+"f": "NOM-024-STPS-2001, 8.6.1",
+"rf": ""
+},
+{
+"p": "¿Desde qué edad se puede trabajar con fuentes de radiación ionizante?",
+"o": [
+"Desde los 16 años",
+"Desde los 14 años",
+"Desde los 18 años",
+"No hay límite de edad"
+],
+"r": 2,
+"f": "NOM-012-STPS-2012, 5.31",
+"rf": ""
+},
+{
+"p": "¿Se puede comer o maquillarse en una zona con riesgo de radiación?",
+"o": [
+"Sí, si es rápido",
+"Sí, con guantes",
+"Solo comer",
+"No, está prohibido"
+],
+"r": 3,
+"f": "NOM-012-STPS-2012, 5.29",
+"rf": ""
+},
+{
+"p": "¿Cada cuánto se entrena a quien trabaja con radiación?",
+"o": [
+"Al menos cada doce meses",
+"Cada cinco años",
+"Solo si hay una emergencia",
+"Solo al ingresar"
+],
+"r": 0,
+"f": "NOM-012-STPS-2012, 14.2",
+"rf": ""
+},
+{
+"p": "¿Cuánto se guarda tu expediente médico después de que dejas el trabajo con radiación?",
+"o": [
+"30 años",
+"5 años",
+"1 año",
+"No se guarda"
+],
+"r": 0,
+"f": "NOM-012-STPS-2012, 13.5",
+"rf": ""
+},
+{
+"p": "¿Te deben dar el registro de la dosis de radiación que has recibido?",
+"o": [
+"Solo cuando te jubiles",
+"No, es confidencial de la empresa",
+"Sí, la anual y la acumulada",
+"Solo si te enfermas"
+],
+"r": 2,
+"f": "NOM-012-STPS-2012, 5.14",
+"rf": ""
+},
+{
+"p": "¿Qué compruebas al salir de una zona de riesgo por radiación?",
+"o": [
+"La hora de salida",
+"Nada, si no tocaste la fuente",
+"Que tu cuerpo, tu ropa y tu equipo no estén contaminados",
+"Que llevas tu celular"
+],
+"r": 2,
+"f": "NOM-012-STPS-2012, 6.6",
+"rf": ""
+},
+{
+"p": "¿De qué trata la NOM-013?",
+"o": [
+"De ruido",
+"De iluminación",
+"De radiaciones electromagnéticas no ionizantes",
+"De químicos en el aire"
+],
+"r": 2,
+"f": "NOM-013-STPS-1993, 1.1",
+"rf": ""
+},
+{
+"p": "¿Entre qué longitudes de onda está la radiación ultravioleta?",
+"o": [
+"200 a 400 nanómetros",
+"1 a 10 metros",
+"1 000 a 2 000 metros",
+"380 a 750 nanómetros"
+],
+"r": 0,
+"f": "NOM-013-STPS-1993, 4, definiciones",
+"rf": ""
+},
+{
+"p": "Si trabajas con láser, microondas o luz ultravioleta, ¿qué te debe informar el patrón?",
+"o": [
+"Solo el precio del equipo",
+"Los riesgos para tu salud",
+"Solo el modelo del equipo",
+"Nada, esa luz no hace daño"
+],
+"r": 1,
+"f": "NOM-013-STPS-1993, 3.1.3",
+"rf": ""
+},
+{
+"p": "¿Quién da el equipo de protección contra estas radiaciones?",
+"o": [
+"Lo compra cada trabajador",
+"El patrón, y tú debes usarlo",
+"Nadie, no hace falta",
+"El fabricante del equipo"
+],
+"r": 1,
+"f": "NOM-013-STPS-1993, 3.2.4",
+"rf": ""
+},
+{
+"p": "¿Por qué se llama radiación «no ionizante»?",
+"o": [
+"Porque no se ve",
+"Porque no es capaz de producir iones",
+"Porque viene del sol",
+"Porque no hace ningún daño"
+],
+"r": 1,
+"f": "NOM-013-STPS-1993, 4, definiciones",
+"rf": ""
+},
+{
+"p": "Después de bucear en el trabajo, ¿cuánto se espera, como mínimo, para viajar en avión?",
+"o": [
+"No hay que esperar",
+"1 hora",
+"4 horas",
+"24 horas"
+],
+"r": 3,
+"f": "NOM-014-STPS-2000, 8.1.6",
+"rf": ""
+},
+{
+"p": "¿A qué velocidad sube un buzo, salvo en buceo de saturación?",
+"o": [
+"Un metro por hora",
+"Treinta metros por minuto",
+"Lo más rápido posible",
+"Nueve metros por minuto"
+],
+"r": 3,
+"f": "NOM-014-STPS-2000, 8.1.1",
+"rf": ""
+},
+{
+"p": "¿Quién puede trabajar con presiones anormales, como el buceo?",
+"o": [
+"Quien sepa nadar",
+"Mayores de 16 años",
+"Cualquiera, con permiso del jefe",
+"Mayores de 18 años con certificado médico"
+],
+"r": 3,
+"f": "NOM-014-STPS-2000, 5.8",
+"rf": ""
+},
+{
+"p": "¿Cada cuánto se examina a un buzo de 18 a 35 años?",
+"o": [
+"Cada año",
+"Cada cinco años",
+"Solo al ingresar",
+"Cada diez años"
+],
+"r": 0,
+"f": "NOM-014-STPS-2000, 8.2.2.2",
+"rf": ""
+},
+{
+"p": "¿Cada cuánto se capacita, como mínimo, a quien trabaja con presiones anormales?",
+"o": [
+"Cada año",
+"Cada tres años",
+"Cada cinco años",
+"Solo una vez"
+],
+"r": 0,
+"f": "NOM-014-STPS-2000, 5.4",
+"rf": ""
+},
+{
+"p": "En el campo, ¿cada cuánto se da la plática de seguridad de cinco minutos?",
+"o": [
+"Antes de iniciar cada semana laboral",
+"Solo si hubo un accidente",
+"Solo en la cosecha",
+"Una vez al año"
+],
+"r": 0,
+"f": "NOM-003-STPS-2023, 5.11",
+"rf": ""
+},
+{
+"p": "Empieza una tormenta eléctrica en el campo. ¿Dónde no debes resguardarte?",
+"o": [
+"Bajo un árbol",
+"En un edificio",
+"En el comedor",
+"En un vehículo cerrado"
+],
+"r": 0,
+"f": "NOM-003-STPS-2023, 6.17",
+"rf": ""
+},
+{
+"p": "¿Cómo se aplica un agroquímico con respecto al viento?",
+"o": [
+"No importa",
+"Cuando hay más viento",
+"En contra del viento",
+"A favor del viento"
+],
+"r": 3,
+"f": "NOM-003-STPS-2023, 8.3 b)",
+"rf": ""
+},
+{
+"p": "¿Qué se hace justo después de aplicar un plaguicida?",
+"o": [
+"Fumar un cigarro",
+"Comer",
+"Lavarse o bañarse",
+"Irse a casa con la misma ropa"
+],
+"r": 2,
+"f": "NOM-003-STPS-2023, 6.6",
+"rf": ""
+},
+{
+"p": "En el campo, si cargas o repites movimientos, ¿cuánto descansas?",
+"o": [
+"5 minutos por jornada",
+"Solo a la hora de comer",
+"Al menos 15 minutos cada dos horas",
+"Una hora a la semana"
+],
+"r": 2,
+"f": "NOM-003-STPS-2023, 7.8 d)",
+"rf": ""
+},
+{
+"p": "¿A qué distancia, como mínimo, pasa la maquinaria agrícola de una línea eléctrica con energía?",
+"o": [
+"1 metro",
+"50 centímetros",
+"3 metros",
+"30 centímetros"
+],
+"r": 2,
+"f": "NOM-003-STPS-2023, 9.1 c)",
+"rf": ""
+},
+{
+"p": "¿Desde qué edad se pueden hacer actividades agrícolas?",
+"o": [
+"Desde los 18 años",
+"Desde los 14 años",
+"A cualquier edad, si es en familia",
+"Desde los 12 años"
+],
+"r": 0,
+"f": "NOM-003-STPS-2023, 5.17",
+"rf": ""
+},
+{
+"p": "En el bosque, ¿cuándo se revisan las condiciones del lugar de trabajo?",
+"o": [
+"Una vez al año",
+"En cada turno, antes de empezar",
+"Solo si llueve",
+"Al terminar la temporada"
+],
+"r": 1,
+"f": "NOM-008-STPS-2013, 5.1",
+"rf": ""
+},
+{
+"p": "Hay tormenta eléctrica. ¿Se pueden derribar árboles?",
+"o": [
+"No, está prohibido",
+"Sí, con casco",
+"Sí, si es el último",
+"Sí, con motosierra"
+],
+"r": 0,
+"f": "NOM-008-STPS-2013, 8.4 h)",
+"rf": ""
+},
+{
+"p": "¿En qué idioma van los procedimientos de seguridad del trabajo en el bosque?",
+"o": [
+"En español o en la lengua de quienes trabajan",
+"Solo en inglés",
+"En el del fabricante de la motosierra",
+"No van por escrito"
+],
+"r": 0,
+"f": "NOM-008-STPS-2013, 5.3",
+"rf": ""
+},
+{
+"p": "¿Qué extintor lleva, como mínimo, un vehículo que transporta madera?",
+"o": [
+"Ninguno",
+"Uno de agua de un litro",
+"Uno tipo ABC de 4.5 kg",
+"Una cubeta con arena"
+],
+"r": 2,
+"f": "NOM-008-STPS-2013, 8.14 b)",
+"rf": ""
+},
+{
+"p": "¿Se puede fumar al preparar la mezcla de combustible de la motosierra?",
+"o": [
+"No",
+"Sí, a un metro",
+"Sí, con guantes",
+"Sí, si hay viento"
+],
+"r": 0,
+"f": "NOM-008-STPS-2013, 8.9 d)",
+"rf": ""
+},
+{
+"p": "¿Cuántas salidas independientes a la superficie tiene, como mínimo, una mina subterránea?",
+"o": [
+"Ninguna",
+"Cinco",
+"Una",
+"Dos"
+],
+"r": 3,
+"f": "NOM-023-STPS-2012, 8.2.10 a)",
+"rf": ""
+},
+{
+"p": "En una mina, ¿cada cuánto se revisa la seguridad de las frentes de trabajo?",
+"o": [
+"En cada turno",
+"Cada mes",
+"Solo después de un derrumbe",
+"Cada año"
+],
+"r": 0,
+"f": "NOM-023-STPS-2012, 5.8",
+"rf": ""
+},
+{
+"p": "¿Cuántos autorrescatadores debe haber dentro de una mina subterránea?",
+"o": [
+"Solo el del supervisor",
+"Uno por turno",
+"Uno por cada diez trabajadores",
+"Uno por cada trabajador que está en el interior"
+],
+"r": 3,
+"f": "NOM-023-STPS-2012, 5.2 a)",
+"rf": ""
+},
+{
+"p": "¿Qué distancia se guarda, como mínimo, entre el transporte de explosivos y el de iniciadores?",
+"o": [
+"1 metro",
+"100 metros",
+"20 metros",
+"5 metros"
+],
+"r": 1,
+"f": "NOM-023-STPS-2012, 9.6.11 e)",
+"rf": ""
+},
+{
+"p": "¿Quiénes no pueden trabajar dentro de una mina?",
+"o": [
+"Menores de 18 años y mujeres en gestación o lactancia",
+"Mayores de 50 años",
+"Personas que usan lentes",
+"Contratistas"
+],
+"r": 0,
+"f": "NOM-023-STPS-2012, 5.32",
+"rf": ""
+},
+{
+"p": "¿Qué está prohibido llevar al interior de una mina de carbón?",
+"o": [
+"Autorrescatador",
+"Cigarros, cerillos y encendedores",
+"Casco",
+"Lámpara minera"
+],
+"r": 1,
+"f": "NOM-032-STPS-2008, 11.35",
+"rf": ""
+},
+{
+"p": "En una mina de carbón, ¿cada cuánto se practica el uso del autorrescatador?",
+"o": [
+"Cada cinco años",
+"Solo al ingresar",
+"Solo en una emergencia",
+"Al menos cada seis meses"
+],
+"r": 3,
+"f": "NOM-032-STPS-2008, 5.29",
+"rf": ""
+},
+{
+"p": "¿Cuánto debe durar, como mínimo, la batería de la lámpara minera?",
+"o": [
+"1.25 veces el turno",
+"La mitad del turno",
+"Una hora",
+"Diez minutos"
+],
+"r": 0,
+"f": "NOM-032-STPS-2008, 5.15 b)",
+"rf": ""
+},
+{
+"p": "¿Quiénes no pueden trabajar dentro de una mina subterránea de carbón?",
+"o": [
+"Menores de 18 años y mujeres gestantes o en lactancia",
+"Mayores de 45 años",
+"Personas de otro estado",
+"Personas zurdas"
+],
+"r": 0,
+"f": "NOM-032-STPS-2008, 5.2",
+"rf": ""
+},
+{
+"p": "¿Qué se instala al final de una vía de ferrocarril para evitar un descarrilamiento?",
+"o": [
+"Topes fijos de material resistente",
+"Un espejo",
+"Una maceta",
+"Una cinta amarilla"
+],
+"r": 0,
+"f": "NOM-016-STPS-2001, 8.6",
+"rf": ""
+},
+{
+"p": "En un centro de trabajo ferroviario, ¿cada cuánto se hace, como mínimo, un simulacro de evacuación?",
+"o": [
+"Cada diez años",
+"Nunca",
+"Una vez por año",
+"Cada cinco años"
+],
+"r": 2,
+"f": "NOM-016-STPS-2001, 10.1 a)",
+"rf": ""
+},
+{
+"p": "¿Cada cuánto se revisa el equipo contra incendio y de rescate en una instalación ferroviaria?",
+"o": [
+"Solo después de usarlo",
+"Cada año",
+"Al menos una vez al mes",
+"Cada tres años"
+],
+"r": 2,
+"f": "NOM-016-STPS-2001, 10.1 e)",
+"rf": ""
+},
+{
+"p": "¿Qué espacio libre se deja, como mínimo, entre un tren y las estructuras en una vía particular?",
+"o": [
+"75 centímetros",
+"20 centímetros",
+"5 centímetros",
+"10 centímetros"
+],
+"r": 0,
+"f": "NOM-016-STPS-2001, 8.4",
+"rf": ""
+},
+{
+"p": "En teletrabajo, ¿quién pone la silla ergonómica?",
+"o": [
+"El patrón",
+"El sindicato",
+"Quien trabaja en casa",
+"Nadie, se usa la del comedor"
+],
+"r": 0,
+"f": "NOM-037-STPS-2023, 5.7",
+"rf": ""
+},
+{
+"p": "Terminó tu jornada en casa. ¿Tienes que contestar mensajes del trabajo?",
+"o": [
+"Sí, siempre",
+"Sí, hasta la medianoche",
+"Solo los de tu jefe",
+"No, tienes derecho a la desconexión"
+],
+"r": 3,
+"f": "NOM-037-STPS-2023, 7.3",
+"rf": ""
+},
+{
+"p": "La lista de verificación dice que tu lugar en casa no es seguro. ¿Qué pasa?",
+"o": [
+"Se trabaja con más cuidado",
+"No se puede hacer teletrabajo ahí",
+"Firmas que es tu responsabilidad",
+"Nada"
+],
+"r": 1,
+"f": "NOM-037-STPS-2023, 5.5",
+"rf": ""
+},
+{
+"p": "¿Cada cuánto se capacita a quien hace teletrabajo?",
+"o": [
+"Cada cinco años",
+"No se capacita",
+"Al menos una vez al año",
+"Solo al firmar el contrato"
+],
+"r": 2,
+"f": "NOM-037-STPS-2023, 5.9",
+"rf": ""
+},
+{
+"p": "Contestaste tú la lista de verificación de tu casa. ¿La responsabilidad pasa a ti?",
+"o": [
+"Sí, si es tu casa",
+"Sí, porque la firmaste",
+"No, sigue siendo del patrón",
+"Solo la mitad"
+],
+"r": 2,
+"f": "NOM-037-STPS-2023, 5.5",
+"rf": ""
+},
+{
+"p": "Te accidentas trabajando en tu casa. ¿A quién se avisa?",
+"o": [
+"Solo a tu familia",
+"A nadie, fue en casa",
+"Solo al dueño de la casa",
+"Al patrón y a la Comisión de Seguridad e Higiene"
+],
+"r": 3,
+"f": "NOM-037-STPS-2023, 6.9",
+"rf": ""
+},
+{
+"p": "¿Desde cuántos trabajadores debe tener la empresa instalaciones accesibles?",
+"o": [
+"Más de 500",
+"Más de 50",
+"Más de 1 000",
+"Nunca, es opcional"
+],
+"r": 1,
+"f": "NOM-034-STPS-2016, 5.2",
+"rf": ""
+},
+{
+"p": "¿Qué espacio libre se necesita, como mínimo, para girar con una silla de ruedas?",
+"o": [
+"150 cm de diámetro",
+"50 cm de diámetro",
+"60 cm de diámetro",
+"80 cm de diámetro"
+],
+"r": 0,
+"f": "NOM-034-STPS-2016, 8.3",
+"rf": ""
+},
+{
+"p": "La alarma de emergencia, ¿cómo debe ser donde trabaja una persona sorda?",
+"o": [
+"No se necesita alarma",
+"Acorde con su discapacidad, por ejemplo con luces",
+"Un aviso por correo",
+"Igual que en cualquier parte, solo con sonido"
+],
+"r": 1,
+"f": "NOM-034-STPS-2016, 9.1 b)",
+"rf": ""
+},
+{
+"p": "Antes de asignar un puesto a una persona con discapacidad, ¿qué hace el patrón?",
+"o": [
+"Reducirle el sueldo",
+"Pedirle que firme una renuncia",
+"Un análisis de compatibilidad con el puesto",
+"Asignarle siempre la recepción"
+],
+"r": 2,
+"f": "NOM-034-STPS-2016, 5.1",
+"rf": ""
+},
+{
+"p": "¿Cada cuánto se da la capacitación para emergencias a los trabajadores con discapacidad y a quienes los auxilian?",
+"o": [
+"Cada cinco años",
+"Cuando ocurra la emergencia",
+"Solo al ingresar",
+"Al menos cada doce meses"
+],
+"r": 3,
+"f": "NOM-034-STPS-2016, 10.3",
+"rf": ""
+},
+{
+"p": "¿A qué edades se refiere la norma del trabajo de menores en el campo?",
+"o": [
+"De 12 a 14 años",
+"De 10 a 12 años",
+"Más de 16 y menos de 18 años",
+"De 18 a 21 años"
+],
+"r": 2,
+"f": "NOM-038-STPS-2024, 2",
+"rf": ""
+},
+{
+"p": "¿Qué trabajo se considera de menor riesgo para ellos?",
+"o": [
+"Aplicar agroquímicos",
+"El administrativo",
+"Cortar leña con motosierra",
+"Manejar un tractor"
+],
+"r": 1,
+"f": "NOM-038-STPS-2024, 5.2",
+"rf": ""
+},
+{
+"p": "¿Cuál de estas es una labor peligrosa para un menor de 18 años en el campo?",
+"o": [
+"Manejar maquinaria o vehículos pesados",
+"Capturar datos",
+"Contestar el teléfono",
+"Archivar documentos"
+],
+"r": 0,
+"f": "NOM-038-STPS-2024, 5.1",
+"rf": ""
+},
+{
+"p": "Además de los documentos, ¿cómo se comprueba que los menores solo hacen trabajo administrativo?",
+"o": [
+"Con un recorrido por el centro de trabajo",
+"Con una llamada",
+"No se comprueba",
+"Con una foto"
+],
+"r": 0,
+"f": "NOM-038-STPS-2024, 6.2",
+"rf": ""
+},
+{
+"p": "¿Qué documento de salud debe tener el menor de 18 años que trabaja en el campo?",
+"o": [
+"Certificado médico",
+"Receta de lentes",
+"Ninguno",
+"Cartilla del seguro del auto"
+],
+"r": 0,
+"f": "NOM-038-STPS-2024, 6.2",
+"rf": ""
+},
+{
+"p": "¿Hasta cuánto pesa un extintor portátil, ya cargado?",
+"o": [
+"No hay límite",
+"Hasta 50 kg",
+"Hasta 20 kg",
+"Hasta 80 kg"
+],
+"r": 2,
+"f": "NOM-100-STPS-1994, 3.6",
+"rf": ""
+},
+{
+"p": "¿Para qué fuegos es el extintor de polvo químico seco de esta norma?",
+"o": [
+"Solo clase A",
+"Clases A, B y C",
+"Solo metales",
+"Solo aceite de cocina"
+],
+"r": 1,
+"f": "NOM-100-STPS-1994, 1",
+"rf": ""
+},
+{
+"p": "¿En qué idioma van las instrucciones del extintor?",
+"o": [
+"En el del país de origen",
+"No lleva instrucciones",
+"Solo en inglés",
+"En español"
+],
+"r": 3,
+"f": "NOM-100-STPS-1994, 8.2",
+"rf": ""
+},
+{
+"p": "¿Desde qué capacidad lleva manguera un extintor de polvo químico seco?",
+"o": [
+"Nunca lleva",
+"Desde 50 kg",
+"Desde 20 kg",
+"Desde 4.5 kg"
+],
+"r": 3,
+"f": "NOM-100-STPS-1994, 5.6",
+"rf": ""
+},
+{
+"p": "¿Para qué clase de fuego es el extintor de espuma química?",
+"o": [
+"Clase C: equipo eléctrico",
+"Para todas",
+"Clase B: líquidos inflamables",
+"Clase D: metales"
+],
+"r": 2,
+"f": "NOM-101-STPS-1994, 4.1.1",
+"rf": ""
+},
+{
+"p": "¿Sirve la espuma química para apagar alcohol?",
+"o": [
+"Sí, es la mejor opción",
+"No, los líquidos polares están exceptuados",
+"Sí, si es poco",
+"Solo si está frío"
+],
+"r": 1,
+"f": "NOM-101-STPS-1994, 4.1.1",
+"rf": ""
+},
+{
+"p": "¿Qué arde en un fuego clase B?",
+"o": [
+"Magnesio",
+"Madera y papel",
+"Un tablero eléctrico",
+"Líquidos como gasolina y aceites"
+],
+"r": 3,
+"f": "NOM-101-STPS-1994, 4.1.2.1",
+"rf": ""
+},
+{
+"p": "¿Qué debe traer escrito el cuerpo del extintor de espuma?",
+"o": [
+"El nombre del vigilante",
+"La hora de la última ronda",
+"El precio",
+"Sus instrucciones de operación"
+],
+"r": 3,
+"f": "NOM-101-STPS-1994, 4.2.4",
+"rf": ""
+},
+{
+"p": "¿Cada cuánto se hace la prueba hidrostática al recipiente de un extintor de bióxido de carbono?",
+"o": [
+"Nunca",
+"Cada 50 años",
+"Cada 5 años",
+"Cada 30 años"
+],
+"r": 2,
+"f": "NOM-102-STPS-1994, 5.8.4",
+"rf": ""
+},
+{
+"p": "¿Cuál es la vida útil máxima del recipiente de un extintor de bióxido de carbono?",
+"o": [
+"20 años",
+"No tiene límite",
+"100 años",
+"50 años"
+],
+"r": 0,
+"f": "NOM-102-STPS-1994, 5.8.5",
+"rf": ""
+},
+{
+"p": "¿Qué gas lleva este tipo de extintor?",
+"o": [
+"Gas L.P.",
+"Bióxido de carbono (CO2)",
+"Helio",
+"Oxígeno"
+],
+"r": 1,
+"f": "NOM-102-STPS-1994, 8.1",
+"rf": ""
+},
+{
+"p": "Al fabricarlos, ¿a cuántos recipientes se les hace la prueba de presión?",
+"o": [
+"A uno de cada cien",
+"A la mitad",
+"A todos",
+"A ninguno"
+],
+"r": 2,
+"f": "NOM-102-STPS-1994, 5.8.2",
+"rf": ""
+},
+{
+"p": "¿Qué arde en un fuego clase A?",
+"o": [
+"Sólidos que hacen brasa: madera, tela, papel",
+"Gasolina",
+"Gas butano",
+"Un tablero con energía"
+],
+"r": 0,
+"f": "NOM-103-STPS-1994, 3.7",
+"rf": ""
+},
+{
+"p": "En el manómetro de un extintor de agua, ¿qué indica la zona verde?",
+"o": [
+"Que ya caducó",
+"Que está vacío",
+"Que está sobrecargado",
+"Que la presión es la correcta"
+],
+"r": 3,
+"f": "NOM-103-STPS-1994, 5.7.3",
+"rf": ""
+},
+{
+"p": "La aguja del extintor de agua está en cero. ¿Qué palabra aparece ahí?",
+"o": [
+"Seguro",
+"Listo",
+"Nuevo",
+"Recarga"
+],
+"r": 3,
+"f": "NOM-103-STPS-1994, 5.7.3",
+"rf": ""
+},
+{
+"p": "¿Cuánto mide, como mínimo, la manguera de un extintor portátil de agua?",
+"o": [
+"No lleva manguera",
+"0.10 m",
+"0.60 m",
+"0.20 m"
+],
+"r": 2,
+"f": "NOM-103-STPS-1994, 5.9",
+"rf": ""
+},
+{
+"p": "¿Qué es un fuego clase C?",
+"o": [
+"El de gasolina",
+"El de equipo eléctrico con energía",
+"El de metales",
+"El de madera"
+],
+"r": 1,
+"f": "NOM-104-STPS-2001, 4.5",
+"rf": ""
+},
+{
+"p": "¿Para qué fuegos sirve el polvo químico seco tipo ABC?",
+"o": [
+"Solo metales",
+"Solo A",
+"A, B y C",
+"Solo B"
+],
+"r": 2,
+"f": "NOM-104-STPS-2001, 1",
+"rf": ""
+},
+{
+"p": "¿Cuál es la base del polvo químico tipo ABC?",
+"o": [
+"Cemento",
+"Sal de mesa",
+"Bicarbonato de sodio",
+"Fosfato mono amónico"
+],
+"r": 3,
+"f": "NOM-104-STPS-2001, 1",
+"rf": ""
+},
+{
+"p": "¿Qué es un fuego clase B?",
+"o": [
+"El de llantas viejas",
+"El de un motor eléctrico",
+"El de papel y tela",
+"El de líquidos y gases inflamables"
+],
+"r": 3,
+"f": "NOM-104-STPS-2001, 4.4",
+"rf": ""
+},
+{
+"p": "¿Para qué fuegos sirve el polvo de bicarbonato de sodio?",
+"o": [
+"Solo metales",
+"A, B, C y D",
+"Solo A",
+"B y C"
+],
+"r": 3,
+"f": "NOM-106-STPS-1994, 1",
+"rf": ""
+},
+{
+"p": "¿Cuántos sacos de 25 kg de este polvo se pueden estibar, como máximo?",
+"o": [
+"Los que quepan",
+"25",
+"50",
+"10"
+],
+"r": 3,
+"f": "NOM-106-STPS-1994, 9.2",
+"rf": ""
+},
+{
+"p": "¿Cómo se almacena el polvo químico tipo BC?",
+"o": [
+"Al sol, para que no se humedezca",
+"En costales abiertos",
+"Junto al agua",
+"En su envase original, cerrado, en un lugar fresco y seco"
+],
+"r": 3,
+"f": "NOM-106-STPS-1994, 10.1",
+"rf": ""
+},
+{
+"p": "¿Pueden ser tóxicos los ingredientes de este polvo?",
+"o": [
+"Sí, si apagan más rápido",
+"Solo un poco",
+"Sí, si se usa afuera",
+"No deben serlo, ni soltar vapores nocivos con el calor"
+],
+"r": 3,
+"f": "NOM-106-STPS-1994, 5.2",
+"rf": ""
+},
+{
+"p": "¿Qué parte del pie cuida el calzado con puntera de protección?",
+"o": [
+"El tobillo",
+"Los dedos",
+"El talón",
+"La planta"
+],
+"r": 1,
+"f": "NOM-113-STPS-2009, 5.2",
+"rf": ""
+},
+{
+"p": "Trabajas con electricidad. ¿Qué calzado te protege de un choque eléctrico?",
+"o": [
+"El dieléctrico",
+"Cualquiera con suela gruesa",
+"El conductivo",
+"Unos tenis"
+],
+"r": 0,
+"f": "NOM-113-STPS-2009, 5.3",
+"rf": ""
+},
+{
+"p": "En una obra hay clavos en el piso. ¿Qué calzado evita que atraviesen la suela?",
+"o": [
+"El de suela delgada",
+"El conductivo",
+"El resistente a la penetración",
+"El antiestático"
+],
+"r": 2,
+"f": "NOM-113-STPS-2009, 5.6",
+"rf": ""
+},
+{
+"p": "¿Qué cuida el calzado de protección metatarsal?",
+"o": [
+"Solo el talón",
+"El tobillo",
+"La rodilla",
+"El empeine"
+],
+"r": 3,
+"f": "NOM-113-STPS-2009, 5.4",
+"rf": ""
+},
+{
+"p": "¿Para qué sirve el calzado conductivo?",
+"o": [
+"Para pasar la electricidad estática del cuerpo al piso",
+"Para el frío",
+"Para no resbalar",
+"Para trabajar con cables vivos"
+],
+"r": 0,
+"f": "NOM-113-STPS-2009, 5.5",
+"rf": ""
+},
+{
+"p": "¿Qué clase de casco protege hasta 20 000 volts?",
+"o": [
+"Ninguna",
+"Clase C",
+"Clase E",
+"Clase G"
+],
+"r": 2,
+"f": "NOM-115-STPS-2009, 5.2",
+"rf": ""
+},
+{
+"p": "¿Hasta cuántos volts protege un casco clase G?",
+"o": [
+"2 200",
+"20 000",
+"100 000",
+"Ninguno"
+],
+"r": 0,
+"f": "NOM-115-STPS-2009, 5.1",
+"rf": ""
+},
+{
+"p": "¿Dónde se puede usar un casco clase C?",
+"o": [
+"En cualquier parte",
+"Solo donde no hay riesgo eléctrico",
+"En una subestación",
+"Junto a cables con energía"
+],
+"r": 1,
+"f": "NOM-115-STPS-2009, 5.3",
+"rf": ""
+},
+{
+"p": "¿Qué debe traer marcado el casco en la concha?",
+"o": [
+"La fecha de tu ingreso",
+"Marca del fabricante, modelo y clase",
+"El precio",
+"El nombre de la empresa"
+],
+"r": 1,
+"f": "NOM-115-STPS-2009, 9.2",
+"rf": ""
+},
+{
+"p": "¿Dónde se usa un respirador con filtro N?",
+"o": [
+"Donde no hay aerosoles de aceite",
+"Bajo el agua",
+"Donde falta oxígeno",
+"Donde hay neblina de aceite"
+],
+"r": 0,
+"f": "NOM-116-STPS-2009, 4.2.1 a)",
+"rf": ""
+},
+{
+"p": "Tu respirador dice N 95. ¿Qué significa el 95?",
+"o": [
+"Que se fabricó en 1995",
+"Que dura 95 horas",
+"Que pesa 95 gramos",
+"Que filtra al menos 95 % de las partículas de la prueba"
+],
+"r": 3,
+"f": "NOM-116-STPS-2009, 4.3",
+"rf": ""
+},
+{
+"p": "Con aerosoles de aceite, ¿cuánto se usa, como máximo, un filtro R?",
+"o": [
+"Ocho horas",
+"Una semana",
+"Un mes",
+"Un año"
+],
+"r": 0,
+"f": "NOM-116-STPS-2009, 4.2.1 b)",
+"rf": ""
+},
+{
+"p": "¿De qué color se identifican los filtros P 100?",
+"o": [
+"Amarillo",
+"Verde",
+"Magenta",
+"Negro"
+],
+"r": 2,
+"f": "NOM-116-STPS-2009, 4.3",
+"rf": ""
+}
+]
+},
+{
 "tema": "Primeros auxilios · Curso de 10 horas",
 "preguntas": [
 {
@@ -4870,6 +7215,155 @@ window.BANCO_TRIVIA = [
 "r": 1,
 "f": "NOM-002-STPS-2010, 6.8",
 "rf": "No bloquear, dañar o inutilizar equipos ni señalamientos."
+}
+]
+},
+{
+"tema": "SIRCE · Registro de la capacitación",
+"preguntas": [
+{
+"p": "¿Cómo se llama hoy el trámite que se hace en el SIRCE?",
+"o": [
+"Aviso de cumplimiento de constancias",
+"Solicitud de DC-4",
+"Registro de comisión mixta",
+"Licencia de capacitación"
+],
+"r": 0,
+"f": "Acuerdo STPS, DOF 04/04/2025, art. Tercero, núm. 3",
+"rf": ""
+},
+{
+"p": "¿Qué pasa con la multa si hay reincidencia?",
+"o": [
+"Se perdona",
+"Se duplica",
+"Se reduce",
+"Queda igual"
+],
+"r": 1,
+"f": "LFT (última reforma DOF 14/05/2026), art. 992",
+"rf": ""
+},
+{
+"p": "¿Cuánto puede durar como máximo un plan de capacitación?",
+"o": [
+"Seis meses",
+"Un año",
+"Dos años",
+"Cinco años"
+],
+"r": 2,
+"f": "LFT (última reforma DOF 14/05/2026), art. 153-H fr. I",
+"rf": ""
+},
+{
+"p": "¿Qué documento contiene el plan y los programas?",
+"o": [
+"DC-1",
+"DC-3",
+"DC-4",
+"DC-2"
+],
+"r": 3,
+"f": "Acuerdo STPS, DOF 14/06/2013, art. 9",
+"rf": ""
+},
+{
+"p": "¿En qué menú se descargan los catálogos?",
+"o": [
+"Manuales y ayuda",
+"Logotipos y firmas",
+"Trabajadores",
+"Salir"
+],
+"r": 0,
+"f": "STPS, Guía Rápida SIRCE 2022, p. 5",
+"rf": ""
+},
+{
+"p": "¿Se puede reportar un curso que todavía no se imparte?",
+"o": [
+"Sí, con permiso",
+"No, solo capacitación ya otorgada",
+"Sí, si es en línea",
+"Sí, con fecha futura"
+],
+"r": 1,
+"f": "STPS, Guía Rápida SIRCE 2022, p. 10",
+"rf": ""
+},
+{
+"p": "¿Cuántos registros admite como máximo una plantilla?",
+"o": [
+"800",
+"1,000",
+"8,000",
+"80,000"
+],
+"r": 2,
+"f": "STPS, Guía Rápida SIRCE 2022, p. 12",
+"rf": ""
+},
+{
+"p": "Si el agente capacitador es interno, ¿qué va en su RFC?",
+"o": [
+"El RFC de la empresa",
+"Ceros",
+"La palabra INTERNO",
+"Nada: la celda queda vacía"
+],
+"r": 3,
+"f": "STPS, Guía Rápida SIRCE 2022, p. 13",
+"rf": ""
+},
+{
+"p": "¿Qué debes hacer antes de enviar, si generas las DC-3 en el SIRCE?",
+"o": [
+"Descargarlas",
+"Borrarlas",
+"Cambiar de cuenta",
+"Bloquear la lista"
+],
+"r": 0,
+"f": "STPS, Guía Rápida SIRCE 2022, p. 20",
+"rf": ""
+},
+{
+"p": "La lista dice 100 y subes 120 registros. ¿Qué ocurre?",
+"o": [
+"Entran los 120",
+"Se rechazan 20",
+"Se rechaza todo",
+"Se borra la lista"
+],
+"r": 1,
+"f": "STPS, Guía Rápida SIRCE 2022, p. 27",
+"rf": ""
+},
+{
+"p": "¿Cuál de estos documentos NO se envía por el SIRCE, pero debe conservarse?",
+"o": [
+"La lista de constancias",
+"El aviso",
+"El plan y los programas",
+"Ninguno"
+],
+"r": 2,
+"f": "Acuerdo STPS, DOF 14/06/2013, art. 12",
+"rf": ""
+},
+{
+"p": "¿De qué periodo son las actividades de la comisión mixta que se conservan?",
+"o": [
+"Última semana",
+"Últimos tres meses",
+"Últimos cinco años",
+"Últimos doce meses"
+],
+"r": 3,
+"f": "Acuerdo STPS, DOF 14/06/2013, art. 8 fr. III",
+"rf": ""
 }
 ]
 }

@@ -24,29 +24,29 @@ import { Props } from '../../../motor/props.js';
 // omite: VENTILAR y MEDIR antes de entrar. Se toma el ventilador y se lleva a la boca del tanque; se toma el
 // detector y se baja al interior. Equivocarse de ventilador (el de gasolina) es error crítico.
 //
-// FUENTES: NOM-033-STPS-2015 (DOF 31/08/2015). SOLO se usan los numerales VERIFICADOS en
-// 02_fuentes_verificadas/registro_fuentes.md: 4.1 definición; 5.2 análisis previo por personal capacitado;
-// 7.1 evitar el ingreso preferentemente; 7.4 análisis por espacio y por trabajo; 7.5 a)-j) contenido del
-// análisis; 7.7 medidas de prevención y control; 7.8 disponible y firmado; 9.1 x) prohibido el trabajo
-// individual; 9.1 z) prohibido introducir equipos de combustión interna; 9.3 a) y b) ventilación/purga y
-// control de la atmósfera.
-// NO se citan numerales para el permiso de entrada, el orden de medición de gases ni el equipo de rescate:
-// esos NO están verificados. Lo que se enseña sin numeral va marcado como buena práctica.
+// FUENTES: NOM-033-STPS-2015 (DOF 31/08/2015), texto completo leído el 24/12/2026: 4.11 definición; 5.2 análisis previo por personal
+// capacitado; 7.1 evitar el ingreso; 7.2, 7.3 y 8.4 d) y e) primera medición, desde afuera y a tres alturas, y Tipo I o II; 7.4 y 7.5 el
+// análisis; 7.7 medidas; 7.8 firmado; 9.1 x) y z) prohibiciones; 9.3 a), b), i) y j) ventilar, volver a medir y con qué valores se sigue;
+// 9.6 el vigía. La autorización (8.6), el arnés con línea de rescate (9.1 g)) y el plan de rescate (10.2) se nombran al final; aquí no se practican.
+// NIOSH 87-113 (Estados Unidos, julio de 1987): falta de oxígeno, pág. 4; rescatistas, pág. 12. En México no obliga.
 //
 // PENDIENTE DE CALIBRAR EN EL VISOR: la pose con la que el ventilador y el detector quedan sujetos en la mano.
 // El radio para colocar (R_COLOCAR) ya se probó con el Quest el 17/11/2026.
 // =====================================================================================================
 const N33 = 'NOM-033-STPS-2015';
 const F = {
-  def: `${N33}, 4.1 (definición de espacio confinado)`,
   evitar: `${N33}, 7.1 (evitar el ingreso, preferentemente)`,
   analisis: `${N33}, 5.2 (análisis previo por personal capacitado) y 7.4 (por espacio y por trabajo)`,
   contenido: `${N33}, 7.5 a)-j) (contenido del análisis)`,
   firmado: `${N33}, 7.8 (análisis disponible y firmado)`,
   medidas: `${N33}, 7.7 (medidas de prevención y control)`,
   atmosfera: `${N33}, 9.3 a) y b) (ventilación o purga y control de la atmósfera)`,
+  medicion: `${N33}, 7.2, 7.3 y 8.4 d) (primera medición, desde afuera, y Tipo I o II)`,
+  otraVez: `${N33}, 8.4 e) y f), y 9.3 i) y j) (medir otra vez después de ventilar)`,
   combustion: `${N33}, 9.1 z) (prohibido introducir equipos de combustión interna)`,
   solo: `${N33}, 9.1 x) (prohibido el trabajo individual)`,
+  vigia: `${N33}, 9.1 x) y 9.6 (nadie trabaja solo; qué hace el vigía)`,
+  niosh: 'NIOSH (Estados Unidos), publicación 87-113, julio de 1987, págs. 4 y 12. En México no obliga',
   bp: 'Buena práctica técnica (sin numeral verificado)',
 };
 const FIC = 'Planta, tanque, personas y análisis de riesgos ficticios, para ejercicio didáctico.';
@@ -57,8 +57,8 @@ const W = MotorSim.crearMundo(THREE, OrbitControls, {
   titulo: 'Espacios confinados: entrada segura', icono: '🕳️', clave: 'sim_espacios_confinados',
   criterio: { pct: 80, sinCriticos: true }, fondo: 0xCBD5DC, piso: 'asfalto', xr: false,   // 'concreto' NO existe; el patio de una planta es asfalto
   campus: '../../../index.html?mundo=loto',   // el edificio sigue teniendo el id 'loto' (ver index.html)
-  vistas: [[[0, 2.4, 5.2], [0, 1.0, -0.6]], [[-2.6, 1.8, 1.8], [-3.2, 1.2, -0.6]],
-    [[1.2, 2.8, 2.0], [0, 1.5, -0.4]], [[2.8, 1.8, 1.6], [3.4, 1.2, -0.2]]],
+  vistas: [[[0, 3.0, 6.6], [0, 1.85, -0.6]], [[-2.6, 1.8, 1.8], [-3.2, 1.2, -0.6]],
+    [[-1.23, 2.9, 6.7], [-1.23, -0.1, 1.9]], [[2.8, 1.8, 1.6], [3.4, 1.2, -0.2]]],
   radioSombra: 12 });
 const { scene, camera, renderer, caja, cil, esfera, tocable, letrero, M } = W;
 const { decidir, intro } = window.Riesgo;
@@ -89,8 +89,8 @@ const sen = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.5 * cv.height / cv.wid
 sen.position.set(0.9, 2.1, 0.1); TK.add(sen);
 for (let i = 0; i < 6; i++) caja(0.5, 0.04, 0.04, 0xB0BEC5, 0, 0.5 + i * 0.42, 1.28, TK);
 
-// tripié de rescate junto a la boca (decorativo: su numeral NO está verificado, así que no se evalúa)
-const trip = P3.tripie(); trip.position.set(1.7, 0, 0.9); trip.scale.setScalar(0.6);   // de pie en el patio, junto al tanque scene.add(trip);
+// tripié de rescate junto a la boca: decorativo, no se evalúa (la norma pide arnés y línea de rescate, 9.1 g))
+const trip = P3.tripie(); trip.position.set(1.7, 0, 0.9); trip.scale.setScalar(0.6); scene.add(trip);   // de pie en el patio, junto al tanque
 
 // ------------------------------------------------------------------ el tablero con el análisis de riesgos
 const tablero = caja(1.0, 0.75, 0.06, 0xECEFF1, -3.2, 1.3, -0.6, entorno);
@@ -120,7 +120,7 @@ const rotGa = letrero('VENTILADOR DE GASOLINA', 0.95, 0.11, '#B01824'); rotGa.po
 
 const DET = P3.detectorGases(); DET.position.set(-3.2, 0.95, -0.2); scene.add(DET);
 tocable(DET, 'detector', 0.32);
-const rotD = letrero('DETECTOR MULTIGÁS', 0.75, 0.11, '#0E3A6B'); rotD.position.set(-3.2, 0.9, 0.05); scene.add(rotD);
+const rotD = letrero('DETECTOR MULTIGÁS', 0.75, 0.11, '#0E3A6B'); rotD.position.set(-3.2, 0.82, 0.08); scene.add(rotD);
 const mesita = caja(0.7, 0.05, 0.5, 0x8D6E63, -3.2, 0.92, -0.2, entorno);
 
 const manos = Manos.activar(W);
@@ -143,27 +143,28 @@ function alLlevar(obj, fn) {
 const setModo = sel => { if (sel === 'evaluacion') W.resaltar = () => { }; };
 const estado = { ventilado: false, medido: false };
 
-// lectura del detector, que cambia al ventilar
-const lectura = letrero('O₂ 17.2 %   LEL 12 %   H₂S 15 ppm', 1.5, 0.16, '#FFFFFF', '#B01824');
-lectura.position.set(0, 3.55, -1.2); lectura.visible = false; scene.add(lectura);
+// lo que marca el detector antes y después de ventilar (la segunda cumple el 9.3 j))
+const [antes, despues] = [['ANTES   O₂ 17.2 %   LEL 12 %   H₂S 15 ppm', '#B01824'], ['AHORA   O₂ 20.8 %   LEL 0 %   H₂S 0 ppm', '#1B5E20']].map(([x, color]) => {
+  const l = letrero(x, 2.7, 0.23, '#FFFFFF', color); l.position.set(0, 3.6, -1.2); l.visible = false; scene.add(l); return l; });
 
 // ------------------------------------------------------------------ pasos
 function pasos() {
   return [
     intro(W, `<h2>🕳️ Espacios confinados: entrada segura</h2>
-      <p>Hay que limpiar por dentro el <b>tanque TK-14</b>. Un espacio confinado es un lugar con entradas y
-      salidas limitadas, no pensado para estar dentro, donde la atmósfera puede ser peligrosa.</p>
+      <p>Hay que limpiar por dentro el <b>tanque TK-14</b>. Un espacio confinado es un lugar con poca o ninguna
+      ventilación natural y con entrada o salida limitada. Se puede trabajar adentro, pero no se hizo para ocuparlo de forma
+      continua (NOM-033, 4.11).</p>
       <p><b>En el visor:</b> acerca la mano al equipo y aprieta el <b>gatillo</b> o el botón lateral para tomarlo;
       con manos libres, <b>pellizca</b>. Luego <b>llévalo a la boca del tanque</b>.</p>
       <p><b>En pantalla:</b> toca el equipo para tomarlo y después toca la boca de hombre.</p>
-      <p>Esta es la práctica donde más gente muere por querer ahorrarse un paso.</p>`, FIC),
+      <p>Aquí, saltarse un paso puede costar la vida.</p>`, FIC),
 
     { titulo: '1 · ¿De verdad hay que entrar?', texto: 'La primera pregunta no es cómo entrar.', fuente: F.evitar,
       iniciar() { W.irVista(0); W.resaltar([BOCA]);
         decidir(W, 'El trabajo es limpiar el interior del TK-14. ¿Por dónde empiezas?', [
           { t: 'Veo primero si el trabajo se puede hacer SIN entrar: la norma pide evitar el ingreso, preferentemente', ok: true, fb: 'La entrada que no ocurre es la única cien por ciento segura. Si se puede limpiar desde fuera, se limpia desde fuera.', f: F.evitar },
-          { t: 'Entro rápido: son cinco minutos y ya he entrado otras veces', ok: false, crit: true, fb: 'La mayoría de las muertes en espacios confinados ocurren en entradas «de cinco minutos», y una parte grande son de quien entra a rescatar.', f: F.evitar },
-          { t: 'Pido autorización al jefe y entro con lo que haya', ok: false, crit: true, fb: 'Una autorización no cambia la atmósfera de adentro. Antes van el análisis, la ventilación y la medición.', f: F.medidas },
+          { t: 'Entro rápido: son cinco minutos y ya he entrado otras veces', ok: false, crit: true, fb: 'Cinco minutos alcanzan: con muy poco oxígeno, la muerte llega en minutos. Y en 1987, en Estados Unidos, más de la mitad de quienes morían en estos lugares intentaba rescatar a alguien.', f: F.niosh },
+          { t: 'Pido autorización al jefe y entro con lo que haya', ok: false, crit: true, fb: 'Una autorización no cambia la atmósfera de adentro. Antes van el análisis, la medición y la ventilación.', f: F.medidas },
         ], () => { W.resaltar([]); W.siguiente(); }); } },
 
     { titulo: '2 · El análisis de riesgos', texto: 'No se puede entrar sin él. Toca la hoja del tablero para revisarlo.',
@@ -173,50 +174,50 @@ function pasos() {
         if (t === 'boca') return W.mal('Te asomaste a la boca antes de revisar el análisis y antes de ventilar.', F.medidas, true);
         if (t !== 'analisis') return W.toast('info', 'Revisa el análisis de riesgos del tablero.');
         W.resaltar([]);
-        W.bien('El análisis es de ESTE espacio y de ESTE trabajo, lo hizo personal capacitado, está disponible y firmado, y cubre atmósferas peligrosas, riesgos físicos, biológicos, mecánicos y eléctricos, las actividades y las emergencias.', `${F.analisis}; ${F.contenido}; ${F.firmado}`);
+        W.bien('El análisis es de ESTE espacio y de ESTE trabajo, lo hizo personal capacitado, está disponible y firmado, y cubre atmósferas peligrosas, riesgos físicos, biológicos, mecánicos y eléctricos, las actividades y las emergencias. También trae la primera medición, tomada desde afuera: es un espacio Tipo II.', `${F.analisis}; ${F.contenido}; ${F.firmado}; ${F.medicion}`);
         W.siguiente(); } },
 
-    { titulo: '3 · Ventila antes de medir', puntos: 10, fuente: F.atmosfera,
-      texto: 'Hay dos ventiladores en el patio. <b>Toma el que corresponde y llévalo a la boca del tanque.</b>',
-      iniciar() { W.irVista(2); W.resaltar([VENT, GAS]);
+    { titulo: '3 · Ventila', puntos: 10, fuente: F.atmosfera,
+      texto: 'La primera medición salió mal: falta oxígeno y hay gases inflamables y tóxicos. Hay dos ventiladores en el patio. <b>Toma el que corresponde y llévalo a la boca del tanque.</b>',
+      iniciar() { W.irVista(2); W.resaltar([VENT, GAS]); antes.visible = true;
         alLlevar(VENT, () => this.poner('ventilador'));
         alLlevar(GAS, () => this.poner('ventilador_gasolina')); },
       poner(t) {
         if (this._listo) return;
-        if (t === 'ventilador_gasolina') { manos.soltar(GAS);
+        if (t === 'ventilador_gasolina') { manos.soltar(GAS); W.irVista(2);
           return W.mal('Es de combustión interna: está prohibido introducirlo. Su escape mete monóxido de carbono justo en el espacio que querías limpiar, y ese gas no se ve ni se huele.', F.combustion, true); }
         this._listo = true; manos.soltar(VENT, scene);
         VENT.position.set(0.5, 1.9, -0.4); VENT.rotation.set(0, 1.2, 0);
-        estado.ventilado = true; W.resaltar([]);
+        estado.ventilado = true; W.resaltar([]); antes.visible = false;
         W.bien('Ventilador eléctrico en la boca: se ventila o se purga el espacio antes de pensar en entrar.', F.atmosfera);
         W.siguiente(); },
       tocar(o) { const t = o.userData.tipo;
         if (t === 'boca') { const g = manos.enMano(GAS) ? 'ventilador_gasolina' : manos.enMano(VENT) ? 'ventilador' : null;
           if (!g) return W.toast('info', 'Toma primero un ventilador.'); return this.poner(g); }
-        if (t === 'ventilador') { manos.tomar(VENT); return W.toast('ok', 'En la mano: llévalo a la boca del tanque.'); }
-        if (t === 'ventilador_gasolina') { manos.tomar(GAS); return W.toast('ok', 'En la mano: llévalo a la boca del tanque.'); } } },
+        if (t === 'ventilador') { manos.tomar(VENT); W.irVista(0); return W.toast('ok', 'En la mano: llévalo a la boca del tanque.'); }
+        if (t === 'ventilador_gasolina') { manos.tomar(GAS); W.irVista(0); return W.toast('ok', 'En la mano: llévalo a la boca del tanque.'); } } },
 
-    { titulo: '4 · Mide la atmósfera', puntos: 10, fuente: F.atmosfera,
-      texto: '<b>Toma el detector multigás y bájalo por la boca.</b> Ventilar no basta: hay que comprobar qué quedó dentro.',
-      iniciar() { W.irVista(3); W.resaltar([DET]);
+    { titulo: '4 · Mide otra vez', puntos: 10, fuente: F.otraVez,
+      texto: '<b>Toma el detector multigás y bájalo por la boca, sin entrar:</b> arriba, en medio y al fondo. Ventilar no basta: hay que comprobar qué quedó dentro.',
+      iniciar() { W.irVista(1); W.resaltar([DET]);
         alLlevar(DET, () => this.medir()); },
       medir() { if (this._listo) return; this._listo = true;
         manos.soltar(DET, scene); DET.position.set(0.1, 2.5, -1.2);
         estado.medido = true; W.resaltar([]);
-        lectura.visible = true;
-        W.animar(900, k => { lectura.position.y = 3.55 + 0.05 * Math.sin(k * 9); });
-        setTimeout(() => { lectura.visible = false; }, 4200);
-        W.bien('Medición hecha con el espacio ya ventilado. La atmósfera se comprueba antes de entrar y se sigue controlando mientras haya alguien dentro.', F.atmosfera);
+        despues.visible = true;
+        W.animar(900, k => { despues.position.y = 3.6 + 0.05 * Math.sin(k * 9); });
+        setTimeout(() => { despues.visible = false; }, 4200);
+        W.bien('Ahora sí: oxígeno entre 19.5 y 23.5 %, inflamables abajo del 10 % y tóxicos abajo del nivel de acción. Como es Tipo II, se sigue midiendo mientras haya alguien dentro.', F.otraVez);
         W.siguiente(); },
       tocar(o) { const t = o.userData.tipo;
-        if (t === 'detector') { manos.tomar(DET); return W.toast('ok', 'Detector en la mano: bájalo por la boca.'); }
+        if (t === 'detector') { manos.tomar(DET); W.irVista(0); return W.toast('ok', 'Detector en la mano: bájalo por la boca.'); }
         if (t === 'boca') { if (!manos.enMano(DET)) return W.toast('info', 'Toma primero el detector.'); this.medir(); } } },
 
     { titulo: '5 · Nunca solo', texto: 'Ya ventilado y medido. Falta lo que la norma prohíbe de plano.',
       fuente: F.solo,
       iniciar() { W.irVista(0); W.resaltar([VIG]);
         decidir(W, 'Tu compañero se tiene que ir a otra tarea. ¿Entras tú al tanque?', [
-          { t: 'No entro: el trabajo individual en espacios confinados está prohibido. Sin alguien afuera, no hay entrada', ok: true, fb: 'Quien se queda afuera no es un acompañante: es quien da la alarma y quien impide que otros entren a rescatar sin equipo.', f: F.solo },
+          { t: 'No entro: el trabajo individual en espacios confinados está prohibido. Sin alguien afuera, no hay entrada', ok: true, fb: 'Quien se queda afuera no es un acompañante: es el vigía. No se mueve de la entrada, cuenta quién entra y quién sale, y da la alarma.', f: F.vigia },
           { t: 'Entro: ya está ventilado y medido, el riesgo ya se controló', ok: false, crit: true, fb: 'Ventilar y medir no sustituyen al vigía. Si algo pasa dentro, nadie se entera.', f: F.solo },
           { t: 'Entro y le aviso por radio cada diez minutos', ok: false, crit: true, fb: 'Una radio no te saca. La prohibición del trabajo individual no admite ese arreglo.', f: F.solo },
         ], () => { W.resaltar([]); W.siguiente(); }); } },
@@ -225,13 +226,14 @@ function pasos() {
       iniciar() { W.resaltar([]);
         W.aviso(`<h2>🕳️ Celda terminada</h2>
           <p>Preguntaste primero si se podía <b>evitar entrar</b>, revisaste el <b>análisis firmado</b> de ese
-          espacio y ese trabajo, <b>ventilaste</b> con el equipo correcto, <b>mediste</b> la atmósfera y te
+          espacio y ese trabajo, <b>ventilaste</b> con el equipo correcto, <b>mediste otra vez</b> y te
           negaste a entrar <b>sin vigía</b>.</p>
-          <p>Las dos trampas de esta celda son las dos que más matan: meter un equipo de <b>combustión interna</b>
-          a ventilar, y entrar <b>solo</b> «porque ya estaba medido».</p>
-          <p class="ficticio">${FIC} Basado en ${N33} (DOF 31/08/2015), numerales 4.1, 5.2, 7.1, 7.4, 7.5 a)-j),
-          7.7, 7.8, 9.1 x), 9.1 z) y 9.3 a)-b). El permiso de entrada, el orden de medición de gases y el equipo
-          de rescate NO se citan con numeral aquí porque no están verificados: consúltalos en el texto de la norma.</p>`,
+          <p>Las dos trampas de esta celda son dos prohibiciones de la norma: meter un equipo de <b>combustión interna</b>
+          y trabajar <b>solo</b>, aunque «ya esté medido».</p>
+          <p>Para entrar de verdad faltan tres cosas: la <b>autorización</b> firmada (8.6), el <b>arnés con línea de rescate</b> si lo
+          pide el análisis (9.1 g)) y el <b>plan de rescate</b> (10.2).</p>
+          <p class="ficticio">${FIC} Basado en ${N33} (DOF 31/08/2015), numerales 4.11, 5.2, 7.1 a 7.5, 7.7, 7.8,
+          8.4 d) a f), 9.1 x) y z), 9.3 a), b), i) y j), y 9.6. Datos de Estados Unidos: ${F.niosh}.</p>`,
           () => W.siguiente(), 'Ver resultado'); } },
   ];
 }
@@ -239,7 +241,7 @@ function pasos() {
 W.inicio([{ id: 'practica', txt: '🧑‍🏫 <b>Práctica guiada:</b> el panel resalta en azul lo que toca' },
   { id: 'evaluacion', txt: '📝 <b>Evaluación:</b> sin ayudas en pantalla; tú decides qué hacer' }],
   sel => { setModo(sel); return pasos(); },
-  `Documento interno de capacitación: no es un DC-3 ni una certificación oficial. Basado en ${N33} (DOF 31/08/2015): 4.1, 5.2, 7.1, 7.4, 7.5, 7.7, 7.8, 9.1 x) y z), 9.3 a)-b). Planta, tanque y análisis ficticios. ` +
+  `Documento interno de capacitación: no es un DC-3 ni una certificación oficial. Basado en ${N33} (DOF 31/08/2015): 4.11, 5.2, 7.1 a 7.5, 7.7, 7.8, 8.4 d) a f), 9.1 x) y z), 9.3 a), b), i) y j), y 9.6. Planta, tanque y análisis ficticios. ` +
   'Esta celda está hecha para el Meta Quest 3S: ábrela en el navegador del visor y entra con 🥽 VR.');
 
 W.activarXR({ inicio: [0, 2.6], piso, entorno: entorno.children });

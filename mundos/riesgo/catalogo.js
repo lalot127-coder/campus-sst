@@ -289,7 +289,7 @@
   ] },
 
   empresa: { nombre: 'Empresa · RH', icono: '🏢', color: 0x14284B, zonas: [
-    { id: 'rh', titulo: 'Recursos humanos y jornada', modulos: ['empresa/rh_checador', 'empresa/horarios_qa', 'empresa/aula_jornada40'],
+    { id: 'rh', titulo: 'Recursos humanos y jornada', modulos: ['empresa/oficina_sirce', 'empresa/rh_checador', 'empresa/horarios_qa', 'empresa/aula_jornada40'],
       escena: 'Oficina de RH y archivo de expedientes. [FICTICIO]',
       riesgos: [
         { id: 'cajas', prop: 'cajas', icono: '📦', nombre: 'Cajas de archivo de 20 kg cargadas desde el piso', real: true, tipo: 'Ergonómico', fb: 'Manejo manual de cargas.', f: 'NOM-036-1-STPS-2018, cap. 7' },

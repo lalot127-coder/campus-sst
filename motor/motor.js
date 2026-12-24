@@ -179,7 +179,7 @@ function crearMundo(THREE, OrbitControls, cfg) {
     for (let i = tweens.length - 1; i >= 0; i--) { const tw = tweens[i]; const k = Math.min(1, (ahora - tw.t0) / tw.ms); const e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
       tw.v.lerpVectors(tw.de, tw.a, e); if (k >= 1) { tweens.splice(i, 1); tw.res(); } }
     const pulso = (Math.sin(reloj.getElapsedTime() * 5) + 1) / 2;
-    objetivos.forEach(o => { o.material && o.material.emissive && o.material.emissive.setRGB(0, 0.22 * pulso, 0.32 * pulso); o.scale.copy(o.userData.escala0 || UNO).multiplyScalar(1 + 0.12 * pulso); });
+    objetivos.forEach(o => { o.material && o.material.emissive && o.material.emissive.setRGB(0, 0.22 * pulso, 0.32 * pulso); if (o.parent !== camera) o.scale.copy(o.userData.escala0 || UNO).multiplyScalar(1 + 0.12 * pulso); });   // la que cuelga de la cámara la escala manos.js
     cuadro.forEach(f => f(reloj.getElapsedTime()));
     // (22/10/2026) En el visor NO se toca la cámara: la maneja el casco. OrbitControls.update() la recolocaba en cada
     // cuadro y peleaba con el movimiento de la cabeza (el campus ya lo hacía así; a los sub-mundos les faltaba).
@@ -232,7 +232,7 @@ function crearMundo(THREE, OrbitControls, cfg) {
   // (19/12/2026) el pulso parte de la escala que la pieza ya tenía: antes la dejaba en 1 y lo aplanado (el torso del
   // avatar, z 0.7) quedaba redondo para siempre después de resaltarlo
   const UNO = new THREE.Vector3(1, 1, 1);
-  function resaltar(lista) { objetivos.forEach(o => { o.material && o.material.emissive && o.material.emissive.setRGB(0, 0, 0); o.scale.copy(o.userData.escala0 || UNO); });
+  function resaltar(lista) { objetivos.forEach(o => { o.material && o.material.emissive && o.material.emissive.setRGB(0, 0, 0); if (o.parent !== camera) o.scale.copy(o.userData.escala0 || UNO); });
     objetivos = lista.filter(Boolean); objetivos.forEach(o => { o.userData.escala0 = o.scale.clone(); }); }
   function irVista(i) { vista = i % VISTAS.length; mover(camera.position, new THREE.Vector3(...VISTAS[vista][0]), 700); mover(controls.target, new THREE.Vector3(...VISTAS[vista][1]), 700); }
   $('bVista').onclick = () => irVista(vista + 1);

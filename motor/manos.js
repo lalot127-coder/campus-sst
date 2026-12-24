@@ -54,6 +54,21 @@ window.Manos = (function () {
       p.obj.rotation.set(p.pose[3], p.pose[4], p.pose[5]);
     }
 
+    // (24/12/2026) En pantalla la pieza va chica, abajo a la derecha. A la distancia de la mano (10 cm) tapaba la vista y hasta el
+    // lugar donde había que ponerla. La escala vuelve a la suya en soltar().
+    function colgarEnPantalla(p) {
+      const o = p.obj, D = 0.6, alto = 2 * D * Math.tan(camera.fov * Math.PI / 360), ancho = alto * camera.aspect;
+      if (p.escala || o.userData.escala0) o.scale.copy(p.escala || o.userData.escala0);   // escala0: sin el latido de lo resaltado (motor.js)
+      colgar(new THREE.Group(), p);          // en un grupo sin girar, la caja sale con los ejes de la cámara
+      p.escala = o.scale.clone();
+      const caja = new THREE.Box3().setFromObject(o), t = caja.getSize(vTmp), centro = caja.getCenter(vTmp2).sub(o.position);
+      const k = Math.min(0.4 * alto / t.y, 0.4 * ancho / t.x, 0.8 * alto / t.z);
+      o.scale.multiplyScalar(k);
+      o.position.set(ancho * 0.27, -alto * 0.06, -D).addScaledVector(centro, -k);
+      camera.add(o);
+    }
+    addEventListener('resize', () => { if (pantalla.pieza) colgarEnPantalla(pantalla.pieza); });   // al girar el celular
+
     // Toma la pieza: en el visor con la mano indicada (o la derecha), en pantalla colgada de la cámara.
     function tomar(obj, mano) {
       const p = dato(obj); if (!p || enMano(obj)) return false;
@@ -62,7 +77,7 @@ window.Manos = (function () {
         // el DEA aparecía en la OTRA mano de la que lo había apuntado.
         const m = mano || manos.find(m => m.c === W.manoActiva && !m.pieza) || manos.find(m => !m.pieza) || manos[0]; if (!m) return false;
         m.pieza = p; m.usando = false; colgar(m.c, p);
-      } else { if (pantalla.pieza) soltar(pantalla.pieza.obj); pantalla.pieza = p; pantalla.usando = false; colgar(camera, p); }
+      } else { if (pantalla.pieza) soltar(pantalla.pieza.obj); pantalla.pieza = p; pantalla.usando = false; colgarEnPantalla(p); }
       p.alAgarrar && p.alAgarrar();
       return true;
     }
@@ -72,6 +87,7 @@ window.Manos = (function () {
       const p = dato(obj); if (!p) return;
       const m = manoDe(obj); if (m) { m.pieza = null; m.usando = false; }
       if (pantalla.pieza === p) { pantalla.pieza = null; pantalla.usando = false; }
+      if (p.escala) { p.obj.scale.copy(p.escala); p.escala = null; }
       if (donde) { donde.attach(p.obj); }
       else { (p.padre || scene).attach(p.obj); p.obj.position.copy(p.inicio.p); p.obj.quaternion.copy(p.inicio.q); }
       p.alSoltar && p.alSoltar();
