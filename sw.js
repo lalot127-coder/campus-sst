@@ -2,7 +2,8 @@
 // la señal sea débil (Meta Quest, celular, APK). Solo se registra en https (Cloudflare / GitHub Pages), nunca en la red local.
 // - Páginas, scripts y acceso/control.json: primero internet (máx. 5 s) y, si no hay, la copia guardada → siempre lo más nuevo.
 // - Modelos 3D, texturas, imágenes y three.js local: primero la copia guardada (se actualiza en segundo plano).
-const VERSION = 'campus-2026-12-22a';   // 22/12/2026: el código QR se dibuja sin internet (motor/vendor/qrcode.min.js)
+const VERSION = 'campus-2026-12-25a';   // 25/12/2026: foto 360° del taller (assets/fotos360/) para el piloto «EPP en planta real»
+// const VERSION = 'campus-2026-12-22a';   // 22/12/2026: el código QR se dibuja sin internet (motor/vendor/qrcode.min.js)
 // const VERSION = 'campus-2026-12-20a';   // 20/12/2026: sin tótem en los salones, se camina tocando el piso en 1ª persona y plaza despejada al iniciar
 // const VERSION = 'campus-2026-12-19g';   // 19/12/2026 (7): Industria dividida en siete salas por tema
 // const VERSION = 'campus-2026-12-19f';   // 19/12/2026 (6): edificios con salón cuadrado (puertas en tres caras) y personas del campus en Hidrocarburos

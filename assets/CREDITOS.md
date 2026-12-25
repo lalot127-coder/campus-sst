@@ -37,6 +37,7 @@ Actualizado: 11/10/2026. Este campus usa modelos y texturas con licencias abiert
 - **Kuutti Siitonen** — https://polyhaven.com/a/hanging_industrial_lamp, https://polyhaven.com/a/plastic_monobloc_chair_01
 - **MP** — https://polyhaven.com/a/ladder_sectioned_01
 - **Quaternius** — https://poly.pizza
+- **Sergej Majboroda** — https://polyhaven.com/a/machine_shop_02 (foto 360° del taller, assets/fotos360/taller_maquinado.jpg)
 - **Ulan Cabanilla** — https://polyhaven.com/a/medical_box, https://polyhaven.com/a/wooden_axe
 - **ambientCG** — https://ambientcg.com/view?id=Asphalt031, https://ambientcg.com/view?id=Carpet016, https://ambientcg.com/view?id=Concrete034, https://ambientcg.com/view?id=Concrete048, https://ambientcg.com/view?id=Grass004, https://ambientcg.com/view?id=Gravel022, https://ambientcg.com/view?id=Ground054, https://ambientcg.com/view?id=MetalPlates006, https://ambientcg.com/view?id=PaintedPlaster017, https://ambientcg.com/view?id=Planks012, https://ambientcg.com/view?id=Rock030, https://ambientcg.com/view?id=Tiles141, https://ambientcg.com/view?id=WoodFloor051
 - **hat_my_guy** — https://poly.pizza

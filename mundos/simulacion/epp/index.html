@@ -48,23 +48,45 @@ const F = {
 const FIC = 'Taller, empresa y análisis de riesgos ficticios, para ejercicio didáctico.';
 const POSE = [0, -0.05, -0.11, -0.3, 0, 0], R_AGARRE = 0.38, R_PONER = 0.40;   // R_PONER probado con el Quest el 17/11/2026
 
+// ------------------------------------------------------------------ foto 360° (25/12/2026)
+// Piloto «EPP en planta real»: con ?foto=taller la celda pasa DENTRO de la foto 360° de un taller de verdad. Primero se
+// buscan los peligros que se ven en la foto (aros) y luego sigue la celda de siempre, con el banco y el estante encima
+// de la foto. Para otra foto se agrega aquí su entrada: u y v dicen dónde está cada cosa en la imagen (de 0 a 1, de
+// izquierda a derecha y de arriba abajo), alto es a qué altura estaba la cámara (m) y frente, qué parte queda adelante.
+// Los tipos de riesgo son los de NOM-017-STPS-2024, 5.1 (VERIFICADO en el registro de fuentes).
+const FOTOS = {
+  taller: { img: '../../../assets/fotos360/taller_maquinado.jpg', alto: 1.6, frente: 0.37,
+    credito: 'Foto 360° real: «Machine Shop 02», de Sergej Majboroda (Poly Haven, dominio público CC0).',
+    buenas: [
+      { id: 'grua', n: 'Grúa viajera sobre el área de trabajo', u: 0.325, v: 0.30, fb: 'Riesgo mecánico: golpe o caída de la carga suspendida sobre quien pasa debajo.' },
+      { id: 'piezas', n: 'Piezas de fundición pesadas sobre tarimas en el piso', u: 0.55, v: 0.74, fb: 'Riesgo mecánico: golpes y machucones de manos y pies al moverlas o si se ladean.' },
+      { id: 'barras', n: 'Barras de acero sueltas en una tarima', u: 0.7625, v: 0.665, fb: 'Riesgo mecánico: pueden rodar y aplastar pies o manos al manipularlas.' },
+      { id: 'soldadura', n: 'Equipo de soldadura con sus cables tendidos en el piso', u: 0.945, v: 0.571, fb: 'Riesgo físico por la radiación del arco y químico por los humos de soldadura; los cables en el paso, además, hacen tropezar.' },
+    ],
+    malas: [
+      { id: 'ventanas', n: 'Ventanas altas con luz natural', u: 0.6, v: 0.345, fb: 'Dan iluminación al taller.' },
+      { id: 'reflector', n: 'Reflector en lo alto de la columna', u: 0.66, v: 0.14, fb: 'Ilumina el área de trabajo.' },
+    ] },
+};
+const FOTO = FOTOS[new URLSearchParams(location.search).get('foto')];
+
 const W = MotorSim.crearMundo(THREE, OrbitControls, {
-  titulo: 'EPP: elijo y me lo pongo', icono: '🦺', clave: 'sim_epp',
-  criterio: { pct: 80, sinCriticos: true }, fondo: 0xD7DEE4, piso: 'concreto_pulido', xr: false,   // 'placa_metal' NO existe como textura PBR (17/11/2026)
+  titulo: FOTO ? 'EPP en planta real (foto 360°)' : 'EPP: elijo y me lo pongo', icono: FOTO ? '📷' : '🦺', clave: FOTO ? 'sim_epp_foto360' : 'sim_epp',
+  criterio: { pct: 80, sinCriticos: true }, fondo: 0xD7DEE4, piso: FOTO ? false : 'concreto_pulido', xr: false,   // con foto, el piso es el de la foto   // 'placa_metal' NO existe como textura PBR (17/11/2026)
   campus: '../../../index.html?mundo=loto',   // el edificio sigue teniendo el id 'loto' (ver index.html)
   vistas: [[[0, 1.9, 3.4], [0, 1.1, -0.4]], innerWidth < innerHeight ? [[-2.6, 2.0, 3.8], [-2.6, 0.8, -1.6]] : [[-1.9, 1.7, 1.0], [-2.4, 1.2, -1.4]],
-    [[1.6, 1.7, 1.4], [1.6, 1.1, -1.2]], [[0.2, 1.6, 0.9], [0.2, 1.3, -0.2]], [[0.2, 1.6, 2.6], [0.2, 1.05, 0.2]]],
+    [[1.6, 1.7, 1.4], [1.6, 1.1, -1.2]], [[0.2, 1.6, 0.9], [0.2, 1.3, -0.2]], [[0.2, 1.6, 2.6], [0.2, 1.05, 0.2]],
+    ...(FOTO ? [[[0.2, FOTO.alto, 1.4], [0.2, FOTO.alto, 1.3]]] : [])],   // 5: desde donde se tomó la foto (solo con ?foto=)
   radioSombra: 10 });
 const { scene, camera, renderer, caja, cil, esfera, tocable, letrero, M } = W;
-const { decidir, intro } = window.Riesgo;
+const { decidir, intro, encuentra } = window.Riesgo;
 const P3 = Props(THREE);
 W.controls.maxDistance = 12;
 
 // ------------------------------------------------------------------ taller
 const entorno = new THREE.Group(); scene.add(entorno);
 const piso = new THREE.Mesh(new THREE.PlaneGeometry(12, 10), M(0x8E9AA3)); piso.rotation.x = -Math.PI / 2; entorno.add(piso);
-caja(12, 3.2, 0.14, 0xDCE3E8, 0, 1.6, -5, entorno);
-caja(0.14, 3.2, 10, 0xD4DBE1, -6, 1.6, 0, entorno);
+const muros = [caja(12, 3.2, 0.14, 0xDCE3E8, 0, 1.6, -5, entorno), caja(0.14, 3.2, 10, 0xD4DBE1, -6, 1.6, 0, entorno)];
 const rot = letrero('TALLER · CORTE Y ESMERILADO DE METAL [FICTICIO]', 3.0, 0.3, '#B45309');
 rot.position.set(0, 2.6, -4.92); entorno.add(rot);
 
@@ -74,6 +96,27 @@ const banco = caja(2.0, 0.08, 0.8, 0x6D7B85, 1.6, 0.9, -1.4, entorno);
 const esmeril = caja(0.3, 0.26, 0.2, 0xF57C00, 1.6, 1.07, -1.4, entorno);
 cil(0.13, 0.025, 0x455A64, 1.78, 1.07, -1.4, entorno).rotation.z = Math.PI / 2;
 const rotE = letrero('ESMERIL DE BANCO', 0.7, 0.12, '#B45309'); rotE.position.set(1.6, 1.32, -1.4); entorno.add(rotE);
+
+// ------------------------------------------------------------------ la foto 360° alrededor (solo con ?foto=)
+// Una esfera vista por dentro (z invertida para que la foto no salga al espejo) con la parte de abajo aplanada a la altura
+// del piso: así el estante, el banco y «TÚ» se paran sobre el piso de la foto y la vista puede moverse sin que se despegue.
+const C = new THREE.Vector3(0.2, FOTO ? FOTO.alto : 1.6, 1.4);   // donde estaba la cámara de la foto = donde se para la persona en el visor
+const R_FOTO = 20, GIRO = FOTO ? 2 * Math.PI * (FOTO.frente - 0.25) : 0;
+let cielo = null;
+if (FOTO) {
+  [...muros, rot].forEach(o => entorno.remove(o));   // quitados, no ocultos: al salir de la realidad mixta se vuelve a mostrar todo el entorno
+  piso.material = new THREE.ShadowMaterial({ opacity: 0.3 }); piso.receiveShadow = true;   // solo recibe las sombras
+  const geo = new THREE.SphereGeometry(R_FOTO, 96, 48); geo.scale(1, 1, -1);
+  const pos = geo.attributes.position, p = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i++) { p.fromBufferAttribute(pos, i); if (p.y < 0) { p.multiplyScalar(Math.min(1, -FOTO.alto / p.y)); pos.setXYZ(i, p.x, p.y, p.z); } }
+  const tex = new THREE.TextureLoader().load(FOTO.img); tex.colorSpace = THREE.SRGBColorSpace;
+  cielo = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, depthWrite: false, toneMapped: false }));
+  cielo.position.copy(C); cielo.rotation.y = GIRO; cielo.renderOrder = -1; cielo.userData.sinSombra = true; scene.add(cielo);
+}
+// hacia dónde queda el punto (u, v) de la foto visto desde su cámara, y a qué distancia quedó dibujado (misma cuenta que la esfera)
+const dirFoto = (u, v) => new THREE.Vector3(-Math.cos(2 * Math.PI * u) * Math.sin(Math.PI * v), Math.cos(Math.PI * v),
+  -Math.sin(2 * Math.PI * u) * Math.sin(Math.PI * v)).applyAxisAngle(THREE.Object3D.DEFAULT_UP, GIRO);
+const distFoto = d => d.y < 0 ? Math.min(R_FOTO, -C.y / d.y) : R_FOTO;
 
 // ------------------------------------------------------------------ tú
 // (19/12/2026) «TÚ» es la figura del campus (antes un cilindro con una esfera) y el EPP se ve PUESTO donde va.
@@ -185,6 +228,31 @@ function ponerEn(id) { const o = OBJ[id];
 const setModo = sel => { if (sel === 'evaluacion') W.resaltar = () => { }; };
 const puestas = new Set();
 
+// ------------------------------------------------------------------ paso de la foto: los peligros que se ven
+// En la foto la cámara se queda en su centro y gira sobre sí misma, como un visor de fotos 360°: arrastrar mueve la foto.
+const aros = new THREE.Group(); aros.visible = false; scene.add(aros);
+const ctl = W.controls, normal = { min: ctl.minDistance, pol: ctl.maxPolarAngle, rs: ctl.rotateSpeed, zoom: ctl.enableZoom, pan: ctl.enablePan };
+function mirarAlrededor(si) { ctl.minDistance = si ? 0.05 : normal.min; ctl.maxPolarAngle = si ? Math.PI * 0.92 : normal.pol;
+  ctl.rotateSpeed = si ? -0.45 : normal.rs; ctl.enableZoom = si ? false : normal.zoom; ctl.enablePan = si ? false : normal.pan; }
+// aro sobre lo que se ve en la foto: crece con la distancia para verse igual de cerca o de lejos; su letrero sale al tocarlo
+function aro(p, malo) { const d = dirFoto(p.u, p.v), dist = distFoto(d);
+  const g = new THREE.Group(); g.position.copy(C).addScaledVector(d, dist * 0.96); g.scale.setScalar(dist * 0.045); g.lookAt(C);
+  g.marco = new THREE.Mesh(new THREE.RingGeometry(0.72, 1, 40), new THREE.MeshBasicMaterial({ color: 0xFFC107, side: THREE.DoubleSide, depthTest: false, transparent: true }));
+  g.marco.renderOrder = 2; g.add(g.marco);
+  g.rot = letrero(p.n, 5.2, 0.62, malo ? '#616161' : '#2E7D32'); g.rot.position.y = -1.55; g.rot.visible = false; g.add(g.rot);
+  tocable(g, 'foto_' + p.id, 2.4); aros.add(g); return g; }
+function pasoFoto() {
+  aros.clear();   // pasos() se vuelve a llamar al repetir la celda
+  const items = (lista, malo) => lista.map(p => ({ tipo: 'foto_' + p.id, nombre: p.n, fb: p.fb, f: F.riesgos, obj: aro(p, malo) }));
+  const p = encuentra(W, { titulo: '📷 Peligros de este taller', fuente: F.riesgos,
+    texto: 'Estás dentro de la foto 360° de un taller real. Mira alrededor (arrastra la foto; en el visor, gira la cabeza) y <b>toca los aros que marcan un peligro</b>.',
+    buenas: items(FOTO.buenas), malas: items(FOTO.malas, true),
+    alTerminar: () => { mirarAlrededor(false); aros.visible = false; YO.visible = rotY.visible = true; W.siguiente(); } });
+  // «TÚ» queda justo enfrente de donde se tomó la foto: mientras se busca, se quita para que no tape
+  const ini = p.iniciar; p.iniciar = () => { ini(); aros.visible = true; YO.visible = rotY.visible = false; mirarAlrededor(true); W.irVista(5); };
+  return p;
+}
+
 // ------------------------------------------------------------------ pasos
 function pasos() {
   return [
@@ -194,7 +262,10 @@ function pasos() {
       para tomarla; con manos libres, <b>pellizca</b>. Para ponértela, <b>acércala a tu cabeza</b>.</p>
       <p><b>En pantalla:</b> toca la pieza para tomarla y luego toca el muñeco marcado «TÚ».</p>
       <p>Ojo: el EPP se elige por el <b>riesgo de este puesto</b>. Lo que sirve aquí puede ser un error en otro
-      trabajo, y al revés.</p>`, FIC),
+      trabajo, y al revés.</p>` + (FOTO ? `<p>📷 <b>Esta vez estás dentro de la foto 360° de un taller real.</b> Primero busca los peligros
+      que se ven en la foto; después el banco de esmerilar y el estante aparecen sobre ella.</p>` : ''),
+      FOTO ? `${FOTO.credito} El puesto de esmerilado, la empresa y el análisis de riesgos son ficticios.` : FIC),
+    ...(FOTO ? [pasoFoto()] : []),
 
     { titulo: '1 · ¿Cuándo toca usar EPP?', texto: 'Antes de elegir nada, lo de fondo.', fuente: F.cuando,
       iniciar() { W.irVista(0);
@@ -260,7 +331,7 @@ function pasos() {
           son el error. En la celda de LOTO es exactamente al revés. No hay EPP «bueno»: hay EPP adecuado al
           riesgo del puesto.</p>
           <p class="ficticio">${FIC} Basado en ${N17}, numerales 5.1, 5.2 a)-c), 5.9 y Cap. 6. El Apéndice I de la
-          norma NO es normativo. La jerarquía de controles de NIOSH es referencia de EUA, no obligatoria en México.</p>`,
+          norma NO es normativo. La jerarquía de controles de NIOSH es referencia de EUA, no obligatoria en México.${FOTO ? ' ' + FOTO.credito : ''}</p>`,
           () => W.siguiente(), 'Ver resultado'); } },
   ];
 }
@@ -271,9 +342,9 @@ W.inicio([{ id: 'practica', txt: '🧑‍🏫 <b>Práctica guiada:</b> el panel 
   `Documento interno de capacitación: no es un DC-3 ni una certificación oficial. Basado en ${N17} (DOF 28/03/2025): 5.1, 5.2 a)-c), 5.9 y Cap. 6; el Apéndice I NO es normativo. Taller y análisis de riesgos ficticios. ` +
   'Esta celda está hecha para el Meta Quest 3S: ábrela en el navegador del visor y entra con 🥽 VR.');
 
-W.activarXR({ inicio: [0.2, 1.4], piso, entorno: entorno.children });
+W.activarXR({ inicio: [0.2, 1.4], piso, entorno: cielo ? [...entorno.children, cielo] : entorno.children });   // en realidad mixta la foto se quita y se ve tu espacio
 
-if (location.search.includes('qa')) window.__qa = { W, OBJ, PIEZAS, YO, manos, puestas, tocar: W.tocar, qa: W.qa };
+if (location.search.includes('qa')) window.__qa = { W, OBJ, PIEZAS, YO, manos, puestas, tocar: W.tocar, qa: W.qa, FOTO, aros, cielo, dirFoto, distFoto };
 </script>
 </body>
 </html>
