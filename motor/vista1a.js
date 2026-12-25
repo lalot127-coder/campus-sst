@@ -110,6 +110,8 @@ body.v1aOn #panel{padding-bottom:84px}body.v1aOn #ayuda{display:none!important}`
       controls.update(); o.alCambiar && o.alCambiar(false);
     }
     const alternar = () => activa ? desactivar() : activar();
+    // (24/12/2026) al entrar o salir de un edificio la vista seguía hacia donde se venía caminando: ahora mira como el avatar
+    function mirarComoAvatar() { const av = o.yo && o.yo(); if (!activa || !av) return; const y = av.rotation.y + Math.PI; if (giroOn) yawGiro += y - yaw; yaw = y; }
 
     // ------------------------------------------------------------------ cada cuadro
     const adelante = new THREE.Vector3(), derecha = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
@@ -146,7 +148,7 @@ body.v1aOn #panel{padding-bottom:84px}body.v1aOn #ayuda{display:none!important}`
       camera.position.copy(av.position).setY(av.position.y + alto);
     }
 
-    return { activa: () => activa, activar, desactivar, alternar, actualizar, boton };
+    return { activa: () => activa, activar, desactivar, alternar, actualizar, mirarComoAvatar, boton };
   }
   return { crear };
 })();

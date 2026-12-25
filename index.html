@@ -557,13 +557,18 @@ function entrarEdificio(id, desdeSala) {   // desdeSala: se regresa de esa sala 
     I = INTERIORES[id]; dentro = id; escena = I.escena; I.puertas.forEach(p => p.cerrar()); if (scene.environment && !escena.environment) escena.environment = scene.environment;   // mismos reflejos adentro
     levantar(); ruta = []; alLlegar = null; escena.add(yo); escena.add(marca); marca.visible = false;
     yo.position.copy(I.entrada); yo.rotation.y = Math.PI; colocarCamara(); controls.maxDistance = Math.max(26, camera.position.distanceTo(controls.target) + 6);
-    const pS = desdeSala && I.puertas.find(p => p.m.sala === desdeSala);
-    if (pS) { const d = pS.frente.clone().sub(pS.g.position); yo.position.copy(pS.frente); yo.rotation.y = Math.atan2(d.x, d.z); colocarCamara(); }
-    else { const hacia = new THREE.Vector3(0, 0, -Math.min(I.dims.L * 0.3, I.dims.L / 2 - 3, 8)); camera.position.add(hacia); controls.target.add(hacia); }   // encuadra el salón, no la puerta
     const enSala = id.includes('/'); $('#bSalirEdif').textContent = enSala ? `⬅ Volver a ${areaDe(id.split('/')[0]).nombre}` : '⬅ Salir del edificio';
     history.replaceState(null, '', '?mundo=' + id + (QA ? '&qa' : ''));
     $('#dTit').innerHTML = `${a.icono} ${a.nombre}<small>${a.salas && !enSala ? 'Cada puerta es una sala por tema' : 'Camina por el salón y toca una puerta'} · siéntate en la sala de espera · toca las señales</small>`; $('#dentro').style.display = 'flex'; $('#ayuda').style.display = 'none';
-    crearEtiquetasPuertas(); if (xr.activo()) xr.colocar(yo.position, 0); $('#fundido').style.opacity = 0; }, 380);
+    const pS = desdeSala && I.puertas.find(p => p.m.sala === desdeSala);
+    if (pS) { const d = pS.frente.clone().sub(pS.g.position); yo.position.copy(pS.frente); yo.rotation.y = Math.atan2(d.x, d.z); colocarCamara(); }
+    else { yo.rotation.y = v1a.activa() ? Math.PI : 0;   // (24/12/2026) llega de frente a la cámara (antes de espaldas); en 1ª persona, mirando al salón
+      // encuadra el salón y no la puerta, pero sin bajar al avatar hasta el letrero del edificio (en la computadora le tapaba las piernas)
+      const lim = ($('#dentro').getBoundingClientRect().top - 30) / innerHeight, paso = new THREE.Vector3(0, 0, -0.5), pie = new THREE.Vector3();
+      camera.lookAt(controls.target);
+      for (let s = Math.min(I.dims.L * 0.3, I.dims.L / 2 - 3, 8); s > 0; s -= 0.5) { camera.position.add(paso); controls.target.add(paso); camera.updateMatrixWorld();
+        if ((1 - pie.copy(yo.position).project(camera).y) / 2 > lim) { camera.position.sub(paso); controls.target.sub(paso); break; } } }
+    v1a.mirarComoAvatar(); crearEtiquetasPuertas(); if (xr.activo()) xr.colocar(yo.position, 0); $('#fundido').style.opacity = 0; }, 380);
 }
 function salirEdificio(rapido) {
   if (!dentro) return; const [id, sala] = dentro.split('/');
@@ -572,6 +577,9 @@ function salirEdificio(rapido) {
   const go = () => { levantar(); I.puertas.forEach(p => p.cerrar()); dentro = null; I = null; escena = scene; scene.add(yo); scene.add(marca); limpiarEtiquetasPuertas();
     $('#dentro').style.display = 'none'; controls.maxDistance = 38; history.replaceState(null, '', location.pathname + (QA ? '?qa' : ''));
     yo.position.copy(fuera); const d = e ? fuera.clone().sub(e.g.position) : new THREE.Vector3(0, 0, 1); yo.rotation.y = Math.atan2(d.x, d.z); colocarCamara();
+    // (24/12/2026) al salir la cámara mira desde la plaza: el avatar sale de frente con su edificio detrás (antes el edificio lo tapaba)
+    if (e) { d.y = 0; camera.position.copy(yo.position).addScaledVector(d.normalize(), OFFSET.z).setY(OFFSET.y); }
+    v1a.mirarComoAvatar();
     if (xr.activo()) xr.colocar(yo.position, yo.rotation.y + Math.PI); $('#fundido').style.opacity = 0; };
   if (rapido) return go(); $('#fundido').style.opacity = 1; setTimeout(go, 380);
 }
