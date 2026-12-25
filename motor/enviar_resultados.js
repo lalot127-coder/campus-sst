@@ -13,11 +13,12 @@
     total: 'De', porcentaje: 'Porcentaje', pct: 'Porcentaje', criticos: 'Errores críticos', errores: 'Errores', segundos: 'Tiempo (s)',
     resultado: 'Resultado', resultado_examen: 'Resultado', folio: 'Folio', forma: 'Forma', fecha: 'Fecha' };
   function texto(f) {
-    if (typeof f === 'string') return f;
+    const pie = window.LEYENDA ? '\n\n' + window.LEYENDA : '';   // (24/12/2026) solo existe en el campus: motor/leyenda.js
+    if (typeof f === 'string') return f + pie;
     const lin = [`📋 ${document.title.replace(/\s*·.*$/, '')} · Campus SST`];
     Object.keys(ETQ).forEach(k => { if (f[k] !== undefined && f[k] !== '' && f[k] !== null) lin.push(`${ETQ[k]}: ${f[k]}${(k === 'porcentaje' || k === 'pct') && !String(f[k]).includes('%') ? '%' : ''}`); });
     if (!f.fecha) lin.push('Fecha: ' + new Date().toLocaleString('es-MX'));
-    return lin.join('\n');
+    return lin.join('\n') + pie;
   }
   const pareceResultado = o => o && typeof o === 'object' && !Array.isArray(o) &&
     ['puntos', 'porcentaje', 'pct', 'aciertos', 'resultado', 'resultado_examen'].some(k => k in o);
@@ -74,7 +75,7 @@
   //    o al campus publicado. No se muestra en páginas que ya tienen su barra (sub-mundos con motor.js, aula, cafetería).
   const CAMPUS = 'https://lalot127-coder.github.io/campus-sst/index.html';
   function navegacion() {
-    if (document.getElementById('barra') || document.getElementById('auAtras') || document.getElementById('navSalida') || window.SIN_NAV_SALIDA) return;
+    if (document.getElementById('barra') || document.getElementById('jBarra') || document.getElementById('auAtras') || document.getElementById('navSalida') || window.SIN_NAV_SALIDA) return;
     let volver = null; try { volver = new URLSearchParams(location.search).get('volver'); if (volver) sessionStorage.setItem('nav_volver_' + location.pathname, volver); else volver = sessionStorage.getItem('nav_volver_' + location.pathname); } catch (e) { }
     const base = volver ? volver.split('?')[0] : (location.protocol === 'file:' ? null : CAMPUS);
     const ir = q => { location.href = base ? base + q : CAMPUS + q; };

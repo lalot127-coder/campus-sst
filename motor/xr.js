@@ -53,10 +53,13 @@ window.CampusXR = window.CampusXR || (() => { const ua = navigator.userAgent || 
 
     function leer() {   // qué hay en pantalla ahora
       const conf = $('conf'), modal = visible(conf) ? conf : $('modal'), toast = $('toast');   // conf = confirmación Sí/No (motor.js)
-      let titulo, cuerpo, els;
+      let titulo, cuerpo, els, pie = '';
       if (visible(modal)) {
         const tarj = modal.firstElementChild, c = tarj.cloneNode(true); c.querySelectorAll('button,input,script,style').forEach(e => e.remove());
         const h = c.querySelector('h2,h3'); titulo = h ? h.textContent : ''; if (h) h.remove();
+        const ley = c.querySelector('.leyenda'); if (ley) { pie = ley.textContent; ley.remove(); }   // va chica al pie, sin quitar renglones a los errores
+        // (24/12/2026) el clon no está en la página y su innerText pega los textos: «5.1» y «2 · Paso» se leían «5.12»
+        c.querySelectorAll('p,br,div,li,td,th,tr').forEach(e => e.after(e.tagName === 'TR' ? '\n' : /T[DH]/.test(e.tagName) && e.nextElementSibling ? ' — ' : ' '));
         cuerpo = c.innerText.replace(/\n{2,}/g, '\n').trim();
         els = [...tarj.querySelectorAll('button')].filter(b => !/print\(/.test(b.getAttribute('onclick') || '') && b.id !== 'bCsv' && b.id !== 'bBorrar');
       } else {
@@ -65,7 +68,7 @@ window.CampusXR = window.CampusXR || (() => { const ua = navigator.userAgent || 
         els = [...$('acciones').querySelectorAll('button')];
         const atras = $('bAtrasM'); if (atras) els.push(atras);   // con manos libres no hay botón B/Y: «Atrás» va en el panel
       }
-      return { titulo, cuerpo, els, toast: visible(toast) ? { tipo: toast.className, txt: toast.innerText } : null };
+      return { titulo, cuerpo, els, pie, toast: visible(toast) ? { tipo: toast.className, txt: toast.innerText } : null };
     }
 
     function pintar() {
@@ -81,9 +84,11 @@ window.CampusXR = window.CampusXR || (() => { const ua = navigator.userAgent || 
         const h = 24 + ls.length * 38; caja(20, y, ANCHO - 40, h, 20, d.toast.tipo === 'ok' ? '#2E7D32' : d.toast.tipo === 'no' ? '#C62828' : css('--azul'));
         g.fillStyle = '#fff'; ls.forEach((l, i) => g.fillText(l, 40, y + 30 + i * 38)); y += h + 16;
       }
-      g.fillStyle = '#1B2633'; g.font = '32px Calibri, sans-serif';
+      g.fillStyle = '#5B6B7C'; g.font = '24px Calibri, sans-serif'; const lp = d.pie ? lineas(d.pie, ANCHO - 60) : [], altoP = lp.length * 28;
       const nb = d.els.length, altoB = nb > 6 ? 66 : 80, zonaB = nb * (altoB + 12);
-      const maxL = Math.max(2, Math.floor((ALTO - 40 - zonaB - y) / 40));
+      lp.forEach((l, i) => g.fillText(l, 30, ALTO - 22 - zonaB - altoP + i * 28));
+      g.fillStyle = '#1B2633'; g.font = '32px Calibri, sans-serif';
+      const maxL = Math.max(2, Math.floor((ALTO - 40 - zonaB - altoP - y) / 40));
       const ls = lineas(d.cuerpo, ANCHO - 60); ls.slice(0, maxL).forEach((l, i) => g.fillText(i === maxL - 1 && ls.length > maxL ? l + ' …' : l, 30, y + 20 + i * 40));
       let by = ALTO - 30 - zonaB;
       d.els.forEach(el => {

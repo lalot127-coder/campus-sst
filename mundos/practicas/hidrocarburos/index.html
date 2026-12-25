@@ -9,6 +9,7 @@
 <script src="../../../motor/realismo.js"></script>
 <script src="../../../motor/senales.js"></script>
 <script src="../../../motor/sonido.js"></script>
+<script src="../../../motor/leyenda.js"></script>
 <style>
 :root{--bg:#0f1720;--fg:#f2f5f7;--acc:#f5b400;--ok:#2fbf71;--bad:#e5484d;--panel:rgba(15,23,32,.92)}
 html,body{margin:0;height:100%;background:var(--bg);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--fg)}
@@ -925,13 +926,14 @@ function placePanel(){
   pan.position.copy(cp).addScaledVector(dir,-2.9); pan.position.y=cp.y-0.1;
   pan.lookAt(cp.x, pan.position.y, cp.z);
 }
-function showPanel({title,body='',options=[],tone='#1d2a36'}){
+function showPanel({title,body='',options=[],tone='#1d2a36',pie=''}){
   const p=$('#panel'); while(p.firstChild) p.removeChild(p.firstChild);
   const W=2.9,H=2.6;
   el('a-plane',{width:W,height:H,color:tone,material:'transparent:true;opacity:0.96;shader:flat'},p);
   el('a-plane',{position:P(0,H/2-0.03,0.001),width:W,height:0.06,color:'#f5b400',material:'shader:flat'},p);
   el('a-text',{value:T(title),position:P(0,1.08,0.01),align:'center',color:'#f5b400',width:3.2,wrapCount:34},p);
   el('a-text',{value:T(body),position:P(0,0.88,0.01),align:'center',anchor:'center',baseline:'top',color:'#ffffff',width:2.7,wrapCount:50},p);
+  if(pie) el('a-text',{value:T(pie),position:P(0,-0.96,0.01),align:'center',anchor:'center',baseline:'top',color:'#b8c7d3',width:2.6,wrapCount:84},p);   // leyenda de los resultados (24/12/2026)
   const two=options.length>4, cols=two?2:1, bw=two?1.35:2.6, bh=0.26;
   options.forEach((o,i)=>{
     const col=two?(i%2):0, row=two?Math.floor(i/2):i;
@@ -1036,7 +1038,7 @@ function finishPeligros(){
   const sc=STATE.sc, n=sc.hazards.length, f=STATE.found.size;
   const missing=sc.hazards.filter(h=>!STATE.found.has(h.id)).map(h=>'- '+h.title).join('\n');
   saveResult(sc,'Identificar peligros',`${f}/${n} peligros, ${STATE.errors} errores`);
-  showPanel({title:'Resultado: identificar peligros',body:`Peligros encontrados: ${f} de ${n}\nSelecciones erroneas: ${STATE.errors}`+(missing?'\n\nNo identificados:\n'+missing:''),
+  showPanel({title:'Resultado: identificar peligros',pie:window.LEYENDA,body:`Peligros encontrados: ${f} de ${n}\nSelecciones erroneas: ${STATE.errors}`+(missing?'\n\nNo identificados:\n'+missing:''),
     options:[{label:'Repetir',onClick:()=>startMode('peligros')},{label:'Otro modo',onClick:()=>modeMenu(sc)},{label:'Menu principal',onClick:()=>{teleport(null);mainMenu();},color:'#4a3b3b'}]});
 }
 function pointAt(id){
@@ -1050,7 +1052,7 @@ function nextInspect(){
   if(STATE.qi>=list.length){
     saveResult(sc,'Inspeccion',`${STATE.ok}/${list.length} correctas`);
     if(STATE.arrow){ STATE.arrow.parentNode.removeChild(STATE.arrow); STATE.arrow=null; }
-    return showPanel({title:'Resultado: inspeccion',body:`Respuestas correctas: ${STATE.ok} de ${list.length}`,
+    return showPanel({title:'Resultado: inspeccion',pie:window.LEYENDA,body:`Respuestas correctas: ${STATE.ok} de ${list.length}`,
       options:[{label:'Repetir',onClick:()=>startMode('inspeccion')},{label:'Otro modo',onClick:()=>modeMenu(sc)},{label:'Menu principal',onClick:()=>{teleport(null);mainMenu();},color:'#4a3b3b'}]});
   }
   const it=list[STATE.qi]; pointAt(it.target);
@@ -1086,7 +1088,7 @@ function nextEmergency(){
   const sc=STATE.sc, st=sc.emergency.steps;
   if(STATE.qi>=st.length){
     saveResult(sc,'Respuesta a emergencia',`${STATE.ok}/${st.length} decisiones correctas`);
-    return showPanel({title:'Resultado: respuesta a emergencia',body:`Decisiones correctas: ${STATE.ok} de ${st.length}\n\nRecuerda: la GRE orienta la fase inicial de incidentes de transporte. En una instalacion rige su Plan de Respuesta a Emergencias.`,
+    return showPanel({title:'Resultado: respuesta a emergencia',pie:window.LEYENDA,body:`Decisiones correctas: ${STATE.ok} de ${st.length}\n\nRecuerda: la GRE orienta la fase inicial de incidentes de transporte. En una instalacion rige su Plan de Respuesta a Emergencias.`,
       options:[{label:'Repetir',onClick:()=>startMode('emergencia')},{label:'Otro modo',onClick:()=>modeMenu(sc)},{label:'Menu principal',onClick:()=>{teleport(null);mainMenu();},color:'#4a3b3b'}]});
   }
   const s=st[STATE.qi];
@@ -1103,7 +1105,7 @@ function shortRef(r){ return r? r.t.split(' - ')[0].split(',')[0] : ''; }
 function saveResult(sc,m,v){ RESULTS[sc.name]=RESULTS[sc.name]||{}; RESULTS[sc.name][m]=v; }
 function showResults(){
   const lines=Object.keys(RESULTS).map(k=>k+':\n'+Object.entries(RESULTS[k]).map(([m,v])=>'  '+m+': '+v).join('\n')).join('\n');
-  showPanel({title:'Resultados de la sesion',body:lines||'Aun no hay resultados en esta sesion.',options:[{label:'Volver',onClick:mainMenu}]});
+  showPanel({title:'Resultados de la sesion',pie:window.LEYENDA,body:lines||'Aun no hay resultados en esta sesion.',options:[{label:'Volver',onClick:mainMenu}]});
 }
 function refsPanel(){
   showPanel({title:'Fuentes',body:REFS.slice(0,6).map(r=>'- '+shortRef(r)).join('\n')+'\n'+REFS.slice(6).map(r=>'- '+shortRef(r)).join('\n')+'\n\nEnlaces completos: boton Fuentes de la barra superior.',

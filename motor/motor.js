@@ -112,6 +112,7 @@ function crearMundo(THREE, OrbitControls, cfg) {
     if (window.Compartir) Compartir.abrir(u.href, `${cfg.icono} ${cfg.titulo} · Campus SST`); else { navigator.clipboard && navigator.clipboard.writeText(u.href); toast('info', '🔗 Enlace copiado: ' + u.href); } };
   if (!window.Compartir) { const s = document.createElement('script'); s.src = new URL('compartir.js', BASE_MOTOR).href; document.head.appendChild(s); }
   if (!window.EnviarRes) { const s = document.createElement('script'); s.src = new URL('enviar_resultados.js', BASE_MOTOR).href; document.head.appendChild(s); }
+  if (!window.LEYENDA) { const s = document.createElement('script'); s.src = new URL('leyenda.js', BASE_MOTOR).href; document.head.appendChild(s); }   // pie de los resultados (24/12/2026)
   // sonidos generados por código (12/10/2026): motor/sonido.js; la cámara es el oyente
   const conSonido = f => { if (window.Sonido) return f(window.Sonido); const ex = document.querySelector('script[data-sonido]'); if (ex) { ex.addEventListener('load', () => f(window.Sonido)); return; }
     const s = document.createElement('script'); s.src = new URL('sonido.js', BASE_MOTOR).href; s.dataset.sonido = '1'; s.onload = () => f(window.Sonido); document.head.appendChild(s); };
@@ -350,6 +351,7 @@ function crearMundo(THREE, OrbitControls, cfg) {
      <p><b>${S.nombre}</b> · ${cfg.titulo}${S.caso ? ' · ' + S.caso : ''}<br>Puntaje: <b>${S.pts}/${max} (${pct}%)</b> · Errores críticos: <b>${S.criticos}</b> · Tiempo: ${Math.floor(s / 60)} min ${s % 60} s<br>
      Criterio: ${crit.pct}% o más${crit.sinCriticos ? ' y sin errores críticos' : ''}.</p><p class="ficticio" id="estReg">Enviando a la persona instructora…</p>
      ${S.errores.length ? '<table><tr><th>Paso</th><th>Qué pasó</th><th>Fuente</th></tr>' + S.errores.map(e => `<tr><td>${e.paso}</td><td>${e.critico ? '⛔ ' : ''}${e.txt}</td><td>${e.f || ''}</td></tr>`).join('') + '</table>' : '<p>Sin errores. 👏</p>'}
+     <p class="ficticio leyenda">${window.LEYENDA || ''}</p>
      <br><button class="prim" onclick="location.reload()">Siguiente participante</button> <button class="sec" onclick="print()">Imprimir / PDF</button> <button class="prim" id="bEnviar" style="background:#25D366">📤 Enviar resultados</button> <button class="sec" id="bGrupo">Resultados del grupo</button> <button class="sec" id="bVolver2">⬅ Regresar al campus</button>`;
     $('bVolver2').onclick = () => alCampus();
     if (window.EnviarRes) EnviarRes.ofrecer(reg); $('bEnviar').onclick = () => window.EnviarRes ? (EnviarRes.ofrecer(reg), EnviarRes.abrir()) : toast('info', Object.entries(reg).map(([k, v]) => k + ': ' + v).join(' · '), '', 9000);   // alert() congela el visor (regla 2)
@@ -360,7 +362,8 @@ function crearMundo(THREE, OrbitControls, cfg) {
   function grupo() {
     const a = leer();
     $('mCont').innerHTML = `<h2>Resultados en este dispositivo (${a.length})</h2><table><tr><th>Nombre</th><th>Caso</th><th>%</th><th>Críticos</th><th>Resultado</th></tr>
-     ${a.map(r => `<tr><td>${r.nombre}</td><td>${r.caso || ''}</td><td>${r.porcentaje}%</td><td>${r.criticos}</td><td>${r.resultado}</td></tr>`).join('') || '<tr><td colspan=5>Sin registros</td></tr>'}</table><br>
+     ${a.map(r => `<tr><td>${r.nombre}</td><td>${r.caso || ''}</td><td>${r.porcentaje}%</td><td>${r.criticos}</td><td>${r.resultado}</td></tr>`).join('') || '<tr><td colspan=5>Sin registros</td></tr>'}</table>
+     <p class="ficticio leyenda">${window.LEYENDA || ''}</p><br>
      <button class="prim" id="bCsv">Descargar CSV</button> <button class="sec" onclick="location.reload()">Cerrar</button> <button class="sec" id="bBorrar">Borrar</button>`;
     $('modal').style.display = 'flex';
     $('bCsv').onclick = () => { const t = 'Modulo,Nombre,Caso,Fecha,Puntos,Porcentaje,Criticos,Errores,Segundos,Resultado\n' + a.map(r => [r.modulo, r.nombre, r.caso, r.fecha, r.puntos, r.porcentaje, r.criticos, r.errores, r.segundos, r.resultado].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');

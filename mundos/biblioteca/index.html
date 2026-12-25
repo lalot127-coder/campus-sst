@@ -38,6 +38,7 @@ button{font-family:inherit;cursor:pointer}.sec{background:var(--hielo);color:var
 </style>
 <script src="../../motor/senales.js"></script>
 <script src="../../motor/compartir.js"></script>
+<script src="../../motor/leyenda.js"></script>
 <script src="../../biblioteca/catalogo.js"></script>
 <script src="../../motor/acceso.js"></script>
 <script src="../../motor/realismo.js"></script>
@@ -218,7 +219,7 @@ async function finReto() {
   try { const k = 'sim_biblioteca_reto', a = JSON.parse(localStorage.getItem(k) || '[]'); a.push(reg); localStorage.setItem(k, JSON.stringify(a)); } catch (e) { }
   let ok = false; if (location.protocol.startsWith('http')) try { ok = (await fetch('/api/registro', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tipo: 'simulador', fila: reg }) })).ok; } catch (e) { }
   $('#mCont').innerHTML = `<h2>${pct >= 80 ? '🏆 ¡Excelente búsqueda!' : '💪 Sigue practicando'}</h2><p><b>${nombre}</b> · ${RETO.pts}/${max} puntos (${pct}%) · ${RETO.fallas} intento(s) fallido(s) · ${Math.floor(s / 60)} min ${s % 60} s</p>
-    <p class="aviso">${ok ? '✅ Resultado registrado en la computadora de la persona instructora.' : 'Resultado guardado en este dispositivo.'}</p><div class="acc"><button class="prim" id="bOtra">Jugar otra vez</button><button class="sec" id="bFin">Seguir explorando</button></div>`;
+    <p class="aviso">${ok ? '✅ Resultado registrado en la computadora de la persona instructora.' : 'Resultado guardado en este dispositivo.'}</p><p class="aviso">${window.LEYENDA || ''}</p><div class="acc"><button class="prim" id="bOtra">Jugar otra vez</button><button class="sec" id="bFin">Seguir explorando</button></div>`;
   $('#modal').style.display = 'flex'; $('#bOtra').onclick = () => { $('#modal').style.display = 'none'; elegirTemasReto(); }; $('#bFin').onclick = () => { $('#modal').style.display = 'none'; $('#cReto').style.display = 'none'; };
 }
 $('#bReto').onclick = iniciarReto;

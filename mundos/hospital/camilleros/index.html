@@ -41,7 +41,7 @@
   @media print{#barra,#panel,canvas,#toast{display:none!important}.modal{position:static;background:none}.tarjeta{max-height:none}}
 </style>
 <script type="importmap">{"imports":{"three":"../../../motor/vendor/three/build/three.module.js","three/addons/":"../../../motor/vendor/three/examples/jsm/"}}</script>
-<script src="../../../motor/motor.js"></script><script src="../../../motor/avatar.js"></script><script src="../../../motor/acceso.js"></script><script>addEventListener('load', () => Acceso.proteger('🛏️ Camilleros: traslado seguro', '../../../index.html?mundo=hospital'));</script>
+<script src="../../../motor/motor.js"></script><script src="../../../motor/leyenda.js"></script><script src="../../../motor/avatar.js"></script><script src="../../../motor/acceso.js"></script><script>addEventListener('load', () => Acceso.proteger('🛏️ Camilleros: traslado seguro', '../../../index.html?mundo=hospital'));</script>
 </head>
 <body>
 <div id="barra">
@@ -302,13 +302,15 @@ function reporte(){
    Puntaje: <b>${S.pts}/${max} (${pct}%)</b> · Errores críticos: <b>${S.criticos}</b> · Tiempo: ${Math.floor(s/60)} min ${s%60} s<br>
    Criterio: aprobar con 80% o más y sin errores críticos.</p>
    ${S.errores.length?'<table><tr><th>Paso</th><th>Qué pasó</th><th>Fuente</th></tr>'+S.errores.map(e=>`<tr><td>${e.paso}</td><td>${e.critico?'⛔ ':''}${e.txt}</td><td>${e.f}</td></tr>`).join('')+'</table>':'<p>Sin errores. 👏</p>'}
+   <p class="ficticio leyenda">${window.LEYENDA || ''}</p>
    <br><button class="prim" onclick="location.reload()">Siguiente participante</button> <button class="sec" onclick="print()">Imprimir</button> <button class="sec" id="bGrupo">Resultados del grupo</button>`;
   $('modal').style.display='flex'; $('bGrupo').onclick=grupo;
 }
 function grupo(){
   const a=leer();
   $('mCont').innerHTML=`<h2>Resultados del grupo (${a.length})</h2><table><tr><th>Nombre</th><th>Caso</th><th>%</th><th>Críticos</th><th>Resultado</th></tr>
-   ${a.map(r=>`<tr><td>${r.nombre}</td><td>${r.caso}</td><td>${r.porcentaje}%</td><td>${r.criticos}</td><td>${r.resultado}</td></tr>`).join('')||'<tr><td colspan=5>Sin registros</td></tr>'}</table><br>
+   ${a.map(r=>`<tr><td>${r.nombre}</td><td>${r.caso}</td><td>${r.porcentaje}%</td><td>${r.criticos}</td><td>${r.resultado}</td></tr>`).join('')||'<tr><td colspan=5>Sin registros</td></tr>'}</table>
+   <p class="ficticio leyenda">${window.LEYENDA || ''}</p><br>
    <button class="prim" id="bCsv">Descargar CSV</button> <button class="sec" onclick="location.reload()">Cerrar</button> <button class="sec" id="bBorrar">Borrar</button>`;
   $('modal').style.display='flex';
   $('bCsv').onclick=()=>{const t='Nombre,Caso,Fecha,Puntos,Porcentaje,Criticos,Errores,Segundos,Resultado\n'+a.map(r=>[r.nombre,r.caso,r.fecha,r.puntos,r.porcentaje,r.criticos,r.errores,r.segundos,r.resultado].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');

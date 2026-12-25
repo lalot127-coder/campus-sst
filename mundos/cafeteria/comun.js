@@ -36,11 +36,13 @@ function iniciar(cfg) {
   document.title = `${cfg.titulo} · Cafetería · Campus SST`;
   const proteger = () => Acceso.proteger(`${cfg.icono} ${cfg.titulo}`, base + 'index.html?mundo=cafeteria');
   if (window.Acceso) proteger(); else { const s = document.createElement('script'); s.src = base + 'motor/acceso.js'; s.onload = proteger; document.head.appendChild(s); }
+  if (!window.LEYENDA) { const s = document.createElement('script'); s.src = base + 'motor/leyenda.js'; document.head.appendChild(s); }   // pie de los resultados (24/12/2026)
   if (!window.EnviarRes) { const s = document.createElement('script'); s.src = base + 'motor/enviar_resultados.js'; document.head.appendChild(s); }
 }
 function nombre() { try { return JSON.parse(localStorage.getItem('campus_perfil') || '{}').nombre || ''; } catch (e) { return ''; } }
 function toast(html, cls = 'info', ms) { const t = document.getElementById('jToast'); t.className = cls; t.innerHTML = html; t.style.display = 'block'; clearTimeout(t._t); t._t = setTimeout(() => t.style.display = 'none', ms || (cls === 'no' ? 4200 : 2600)); }
-function modal(html, fijo) { const c = document.getElementById('jCaja'); c.innerHTML = html; if (fijo) c.dataset.fijo = 1; else delete c.dataset.fijo; document.getElementById('jModal').style.display = 'flex'; }
+// fijo = pregunta o temas; sin fijo = final de la partida, que lleva la leyenda (motor/leyenda.js)
+function modal(html, fijo) { const c = document.getElementById('jCaja'); c.innerHTML = html + (fijo ? '' : `<p class="fuente">${window.LEYENDA || ''}</p>`); if (fijo) c.dataset.fijo = 1; else delete c.dataset.fijo; document.getElementById('jModal').style.display = 'flex'; }
 const cerrar = () => document.getElementById('jModal').style.display = 'none';
 async function registrar(r) {
   const reg = { modulo: r.modulo, nombre: r.nombre || nombre() || 'Participante', caso: r.caso || '', fecha: new Date().toLocaleString('es-MX'), puntos: r.puntos, porcentaje: r.porcentaje ?? '', criticos: 0, errores: r.errores ?? '', segundos: r.segundos ?? '', resultado: r.resultado || '' };
