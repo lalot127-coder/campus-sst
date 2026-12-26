@@ -3006,15 +3006,15 @@ window.BANCO_TRIVIA = [
 "rf": ""
 },
 {
-"p": "Al soldar en un espacio confinado, ¿cuánto tiempo seguido se puede estar adentro?",
+"p": "Al soldar en un espacio confinado, ¿cuánto tiempo te puedes quedar adentro?",
 "o": [
-"Cuatro horas seguidas",
-"Toda la jornada",
-"Una hora, con descanso de al menos 15 minutos afuera",
-"Dos horas sin descanso"
+"Lo que tarde la soldadura",
+"Hasta que te sientas mal",
+"El tiempo máximo que diga la autorización",
+"Dos turnos, si hay ventilación"
 ],
 "r": 2,
-"f": "NOM-027-STPS-2008, 10.5 j)",
+"f": "NOM-033-STPS-2015, 9.1 w)",
 "rf": ""
 },
 {
