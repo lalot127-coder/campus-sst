@@ -229,7 +229,7 @@ if (VENTA) addEventListener('click', e => {
   if (!e.target.closest('#envBtn, #bEnviar') || estado.modo !== 'publico' || estado.valido || estado.cursos.some(c => c.activo)) return;
   e.preventDefault(); e.stopImmediatePropagation();
   const d = avisoSesion('<h2 style="color:#0E3A6B;margin:.2rem 0">Llevarte tu resultado es parte de la suscripción</h2><p>Jugar es gratis. Con la suscripción también lo descargas y lo mandas. Si estás en un curso, entra con el QR de tu curso.</p>',
-    [['Ver la suscripción', () => { location.href = 'https://portal-sst-cers.pages.dev/suscripcion/'; }, true], ['Ahora no', () => d.remove()]]);
+    [['Ver la suscripción', () => { location.href = 'https://cers.com.mx/suscripcion/'; }, true], ['Ahora no', () => d.remove()]]);
 }, true);
 window.Acceso = { listo, estado, puede, idPuerta, idPagina, bloquear, proteger, whatsapp, textoEstado, fecha, WHATSAPP, sesionUnica };
 })();
