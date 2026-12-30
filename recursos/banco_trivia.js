@@ -2922,7 +2922,7 @@ window.BANCO_TRIVIA = [
 "rf": ""
 },
 {
-"p": "¿Y para los electrodos de un sistema de pararrayos?",
+"p": "¿Cuál es la resistencia a tierra máxima de los electrodos de un sistema de pararrayos?",
 "o": [
 "10 ohms",
 "500 ohms",
@@ -3534,7 +3534,7 @@ window.BANCO_TRIVIA = [
 "rf": ""
 },
 {
-"p": "¿Y a 93 decibeles?",
+"p": "¿Cuánto tiempo se puede estar expuesto, como máximo, a 93 decibeles?",
 "o": [
 "8 horas",
 "10 horas",
