@@ -108,9 +108,9 @@ const CASOS = {
       { t: 'Sanitario-ecológico', ok: false, fb: 'Ese se refiere a epidemias, plagas y contaminación.', f: 'LGPC art. 2 fr. XXVI' },
     ], 'LGPC art. 2 fr. XXIII'),
     decide(W, 'Medio ambiente', '¿Cuándo se presenta un estudio de riesgo ambiental ante SEMARNAT?', [
-      { t: 'Cuando se realizan actividades altamente riesgosas en los términos del reglamento de la LGEEPA', ok: true, fb: 'Junto con el programa para la prevención de accidentes.', f: 'LGEEPA art. 147' },
-      { t: 'Siempre, para cualquier oficina', ok: false, fb: 'Solo aplica a actividades altamente riesgosas.', f: 'LGEEPA arts. 146-147' },
-    ], 'LGEEPA art. 147'),
+      { t: 'Cuando se realizan actividades altamente riesgosas en los términos del reglamento correspondiente', ok: true, fb: 'Junto con los programas para la prevención de accidentes. Desde el 31/12/2026 la LGEEPA fue sustituida por la LGPEJA.', f: 'LGPEJA art. 224 (antes LGEEPA art. 147)' },
+      { t: 'Siempre, para cualquier oficina', ok: false, fb: 'Solo aplica a actividades altamente riesgosas.', f: 'LGPEJA arts. 222-224 (antes LGEEPA arts. 146-147)' },
+    ], 'LGPEJA art. 224'),
     decide(W, 'La matriz', 'La matriz de frecuencia y severidad de la NOM-031-STPS-2011, ¿es obligatoria para esta planta metalmecánica?', [
       { t: 'Es obligatoria en construcción; aquí se puede usar como método de referencia validado en una NOM', ok: true, fb: 'Aclararlo evita confusiones en una inspección.', f: 'NOM-031-STPS-2011, 2 y 8.3; criterio del curso' },
       { t: 'Sí, todas las empresas deben usarla por ley', ok: false, fb: 'Su campo de aplicación son las obras de construcción.', f: 'NOM-031-STPS-2011, 2' },
@@ -120,7 +120,7 @@ const CASOS = {
 
 W.inicio([{ id: 'sup', txt: '🦺 <b>Caso 1:</b> Inspección STPS — el diagnóstico y sus análisis' }, { id: 'pc', txt: '🚨 <b>Caso 2:</b> Protección civil y medio ambiente' }],
   id => CASOS[id](),
-  'Basado en: RFSST (DOF 13/11/2014) arts. 7, 20, 22, 25, 30, 31 y 48; NOM-030-STPS-2009 6.1 y 7.1; NOM-004, 005, 027, 029, 033 y 031 de la STPS; LGPC art. 2; Reglamento LGPC arts. 75-76; LGEEPA art. 147. Empresa ficticia. 🥽 En visor: botón VR.');
+  'Basado en: RFSST (DOF 13/11/2014) arts. 7, 20, 22, 25, 30, 31 y 48; NOM-030-STPS-2009 6.1 y 7.1; NOM-004, 005, 027, 029, 033 y 031 de la STPS; LGPC art. 2; Reglamento LGPC arts. 75-76; LGPEJA (DOF 30/12/2026) arts. 222-224. Empresa ficticia. 🥽 En visor: botón VR.');
 
 if (location.search.includes('qa')) window.__qa = { S: Object.fromEntries(Object.entries(S).map(([k, v]) => [k, v.marco])), tocar: W.tocar, estado: W.qa };
 </script>
