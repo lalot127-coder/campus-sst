@@ -20,15 +20,18 @@ h1{color:var(--navy);margin:.2rem 0 .4rem;font-size:1.45rem}.tenue{color:var(--t
 #jModal h2{color:var(--navy);margin-top:0}
 @media (max-width:640px){.txt{display:none}}`;
 const base = location.pathname.includes('/mundos/') ? '../../' : './';
+// Quien llega desde la página pública (?volver=) regresa a ella y no al campus. Solo vale esa dirección: aceptar cualquiera serviría para ligas engañosas
+const pedida = new URLSearchParams(location.search).get('volver') || '', PAGINA = pedida.startsWith('https://cers.com.mx/') ? pedida : '';
 function iniciar(cfg) {
   document.head.insertAdjacentHTML('beforeend', `<style>${CSS}</style>`);
   document.body.insertAdjacentHTML('afterbegin', `<div id="jBarra"><img src="${base}recursos/logo_cers.png" alt="CERS"><b>${cfg.icono} ${cfg.titulo}</b>
    <div class="der"><button class="sec" id="jAtras" title="Regresar a la cafetería">⬅<span class="txt"> Atrás</span></button><button class="sec" id="jReini" title="Reiniciar el juego">↺<span class="txt"> Reiniciar</span></button>
    <button class="sec" id="jInicio" title="Inicio del campus">🏠<span class="txt"> Inicio</span></button><button class="sec" id="jComp" title="Compartir">🔗</button><button class="sec rojo" id="jSalir" title="Salir">✖<span class="txt"> Salir</span></button></div></div>
    <div id="jToast"></div><div id="jModal"><div class="caja" id="jCaja"></div></div>`);
-  const ir = q => location.href = base + 'index.html' + q;
+  const ir = q => location.href = PAGINA || base + 'index.html' + q;
+  if (PAGINA) { document.getElementById('jInicio').remove(); for (const b of ['jAtras', 'jSalir']) document.getElementById(b).title = 'Regresar a la página'; }
   document.getElementById('jAtras').onclick = () => ir('?mundo=cafeteria');
-  document.getElementById('jInicio').onclick = () => ir('?plaza');
+  if (!PAGINA) document.getElementById('jInicio').onclick = () => ir('?plaza');
   document.getElementById('jSalir').onclick = () => ir('?salir');
   document.getElementById('jReini').onclick = () => { if (confirm('¿Reiniciar el juego?')) location.reload(); };
   document.getElementById('jComp').onclick = () => window.Compartir ? Compartir.abrir(Compartir.url(location.pathname.split('/').pop()), `${cfg.icono} ${cfg.titulo} · Cafetería del Campus SST`) : null;
@@ -42,7 +45,7 @@ function iniciar(cfg) {
 function nombre() { try { return JSON.parse(localStorage.getItem('campus_perfil') || '{}').nombre || ''; } catch (e) { return ''; } }
 function toast(html, cls = 'info', ms) { const t = document.getElementById('jToast'); t.className = cls; t.innerHTML = html; t.style.display = 'block'; clearTimeout(t._t); t._t = setTimeout(() => t.style.display = 'none', ms || (cls === 'no' ? 4200 : 2600)); }
 // fijo = pregunta o temas; sin fijo = final de la partida, que lleva la leyenda (motor/leyenda.js)
-function modal(html, fijo) { const c = document.getElementById('jCaja'); c.innerHTML = html + (fijo ? '' : `<p class="fuente">${window.LEYENDA || ''}</p>`); if (fijo) c.dataset.fijo = 1; else delete c.dataset.fijo; document.getElementById('jModal').style.display = 'flex'; }
+function modal(html, fijo) { const c = document.getElementById('jCaja'); c.innerHTML = html + (fijo ? '' : `${PAGINA ? ` <a class="sec" style="display:inline-block;text-decoration:none" href="${encodeURI(PAGINA).replace(/"/g, '')}">Regresar a la página</a>` : ''}<p class="fuente">${window.LEYENDA || ''}</p>`); if (fijo) c.dataset.fijo = 1; else delete c.dataset.fijo; document.getElementById('jModal').style.display = 'flex'; }
 const cerrar = () => document.getElementById('jModal').style.display = 'none';
 async function registrar(r) {
   const reg = { modulo: r.modulo, nombre: r.nombre || nombre() || 'Participante', caso: r.caso || '', fecha: new Date().toLocaleString('es-MX'), puntos: r.puntos, porcentaje: r.porcentaje ?? '', criticos: 0, errores: r.errores ?? '', segundos: r.segundos ?? '', resultado: r.resultado || '' };
