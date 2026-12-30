@@ -103,7 +103,7 @@ const listo = (async () => {
     estado.valido = !!r.valido; estado.motivo = r.motivo || '';
     if (estado.valido && ctl && (ctl.r || []).includes(r.datos.i)) { estado.valido = false; estado.motivo = 'Tu código de acceso fue desactivado por el propietario.'; }
     else if (estado.valido && ctl && (ctl.z || []).includes(r.datos.i)) { estado.valido = false; estado.motivo = 'Tu código de acceso está en pausa. Pide a la persona instructora que lo reactive.'; } }
-  else estado.motivo = 'Aún no tienes código de acceso.';
+  else estado.motivo = 'Aquí aún no has puesto tu código de acceso. Si ya tienes uno, es el mismo: pégalo otra vez.';   // cada dirección del campus guarda el suyo (30/12/2026)
   const ahora = Date.now() / 1000;
   estado.cursos = claves.map(c => { const k = ctl && ctl.c && ctl.c[c]; return { clave: c, n: (k && k.n) || c, activo: !!(k && !k.z && k.e > ahora), pausa: !!(k && k.z), p: (k && k.p) || [], vence: k ? new Date(k.e * 1000) : null }; });
   const act = estado.cursos.filter(c => c.activo);

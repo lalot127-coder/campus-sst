@@ -73,7 +73,7 @@
   // 3) Navegación de salida (12/10/2026): en juegos y páginas sin barra propia aparece «⬅ Regresar · 🏙️ Campus · 🚪 Salir».
   //    El campus abre cada puerta con ?volver=<campus/index.html?mundo=área>; sin ese dato regresa con el historial
   //    o al campus publicado. No se muestra en páginas que ya tienen su barra (sub-mundos con motor.js, aula, cafetería).
-  const CAMPUS = 'https://lalot127-coder.github.io/campus-sst/index.html';
+  const CAMPUS = /(^|\.)(cers\.com\.mx|pages\.dev)$/.test(location.hostname) ? location.origin + '/index.html' : 'https://lalot127-coder.github.io/campus-sst/index.html';   // en el campus, el mismo sitio: ahí está guardado su código
   function navegacion() {
     if (document.getElementById('barra') || document.getElementById('jBarra') || document.getElementById('auAtras') || document.getElementById('navSalida') || window.SIN_NAV_SALIDA) return;
     let volver = null; try { volver = new URLSearchParams(location.search).get('volver'); if (volver) sessionStorage.setItem('nav_volver_' + location.pathname, volver); else volver = sessionStorage.getItem('nav_volver_' + location.pathname); } catch (e) { }
