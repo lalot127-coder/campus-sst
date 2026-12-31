@@ -30,11 +30,11 @@ const l3 = letrero('EXTRA: 9→12 dobles + 4 triples', 2.0, 0.32, '#FFFFFF', '#C
 // mostrador
 caja(3.4, 1.0, 0.6, 0x2F5D95, 0, 0.5, -1.6); caja(3.5, 0.06, 0.7, 0xE0A23C, 0, 1.03, -1.6);
 // personas trabajadoras en fila (cada una con su duda)
-const COLORES = [0xC62828, 0x2E7D32, 0x6A1FA0, 0xE0A23C, 0x1F6FB2, 0x8D6E63, 0x00838F, 0x5B6B7C];
+const COLORES = [0xC62828, 0x2E7D32, 0x6A1FA0, 0xE0A23C, 0x1F6FB2, 0x8D6E63, 0x00838F, 0x5B6B7C, 0x3949AB];
 const PERS = {};
 function persona(id, nombre, x, z, color) {
   // figura detallada del campus (motor/avatar.js) en vez de cápsula con bola de cabeza; el cabello sale de la semilla
-  const sexo = /a$/.test(nombre.split(' ')[0]) ? 'f' : 'm';   // Ana, Carla, Marta, Sofía · Jorge, Luis, Pedro, Raúl
+  const sexo = /a$/.test(nombre.split(' ')[0]) ? 'f' : 'm';   // Ana, Carla, Elena, Marta, Sofía · Jorge, Luis, Pedro, Raúl
   const a = Avatar.persona(THREE, { ropa: color, sexo, semilla: x * 7.31 + z * 3.17 }), g = a.grupo; g.position.set(x, 0, z); scene.add(g);
   const c = a.torso;
   const q = letrero('?', 0.28, 0.28, '#E0A23C', '#14284B'); q.position.set(0, 1.85, 0); g.add(q);
@@ -65,8 +65,8 @@ const Q = {
     { t: 'Sí, si tus padres firman', critico: true, fb: 'Está prohibido el tiempo extraordinario a menores de 18 años.' },
     { t: 'No: a menores de 18 años está prohibido el tiempo extraordinario', ok: true, fb: 'Correcto. Si se viola, se paga al 200% adicional y hay multa (art. 995).' },
     { t: 'Sí, máximo 4 horas', critico: true, fb: 'No hay excepción: prohibido para menores de 18.' }] },
-  jorge: { nombre: 'Jorge · hospital', p: 'En 2027 haré 4 guardias de 12 h por semana. ¿Está permitido?', f: 'LFT arts. 61, 66 y 68; Transitorio Cuarto', ops: [
-    { t: 'Sí, en hospitales no hay límite', critico: true, fb: 'La LFT aplica: 12 h = 8 ordinarias + 4 extra.' },
+  jorge: { nombre: 'Jorge · hospital privado', p: 'En 2027 haré 4 guardias de 12 h por semana. ¿Está permitido?', f: 'LFT arts. 61, 66 y 68; Transitorio Cuarto', ops: [
+    { t: 'Sí, en hospitales no hay límite', critico: true, fb: 'En un hospital privado (apartado A) la LFT aplica: 12 h = 8 ordinarias + 4 extra.' },
     { t: 'No: son 16 h extra y el máximo es 13 (9 dobles + 4 triples)', ok: true, fb: 'Correcto: hay que rediseñar relevos.' },
     { t: 'Sí, si se pagan triples', critico: true, fb: 'Pagar no legaliza rebasar el máximo de tiempo extraordinario.' }] },
   carla: { nombre: 'Carla · línea 2', p: 'Como en el comedor de la planta y no me dejan salir. ¿Cuenta como jornada?', f: 'LFT arts. 63 y 64', ops: [
@@ -77,8 +77,12 @@ const Q = {
     { t: 'Sí, siempre', fb: 'No está obligado a trabajar más del tiempo permitido; la STPS señala que el extra es voluntario.' },
     { t: 'No estás obligado a trabajar más de lo permitido; la STPS señala que el tiempo extra es voluntario', ok: true, fb: 'Correcto: se recomienda autorización previa y por escrito.' },
     { t: 'Solo si pagan triple', fb: 'El pago no cambia el límite ni la voluntariedad.' }] },
+  elena: { nombre: 'Elena · hospital público', p: 'En mi hospital de la Secretaría de Salud trabajo 12 h y descanso 36. ¿Lo puede copiar una empresa privada como jornada normal?', f: 'LFT arts. 61, 66 y 68; LFTSE arts. 22 a 24; Condiciones Generales de Trabajo de la Secretaría de Salud (2016) art. 59 fr. III', ops: [
+    { t: 'Sí: si es legal en el gobierno, es legal en la empresa', critico: true, fb: 'Son reglas distintas: la empresa privada está en el apartado A (LFT) y tu hospital en el apartado B.' },
+    { t: 'No: ese turno viene de las condiciones de trabajo de la Secretaría de Salud (apartado B); en la empresa (apartado A) lo que pasa de 8 h es tiempo extra', ok: true, fb: 'Correcto. Y el apartado B tampoco lo permite en general: su regla también es de 8, 7.5 y 7 h al día.' },
+    { t: 'Sí, si el trabajador firma que está de acuerdo', critico: true, fb: 'Firmar no quita el tope diario del art. 61.' }] },
 };
-const pos = [[-2.4, 0.3], [-0.8, 0.6], [0.8, 0.6], [2.4, 0.3], [-2.4, 1.8], [-0.8, 2.1], [0.8, 2.1], [2.4, 1.8]];
+const pos = [[-2.4, 0.3], [-0.8, 0.6], [0.8, 0.6], [2.4, 0.3], [-2.4, 1.8], [-0.8, 2.1], [0.8, 2.1], [2.4, 1.8], [0, 1.2]];
 Object.keys(Q).forEach((k, i) => persona(k, Q[k].nombre, pos[i][0], pos[i][1], COLORES[i]));
 
 function elegir(titulo, ops, fuente, alAcertar) {
@@ -108,9 +112,9 @@ const final = { titulo: 'Pregunta final', texto: 'Una última decisión.', fuent
     'LFT Transitorio Segundo (DOF 01/05/2026)', () => W.siguiente()); } };
 
 W.inicio([{ id: 'r1', txt: '🏭 <b>Ronda 1:</b> planta · Ana, Luis, Pedro, Sofía y Carla' },
-  { id: 'r2', txt: '🏢 <b>Ronda 2:</b> oficina y servicios · Marta, Jorge, Raúl, Ana y Pedro' }],
+  { id: 'r2', txt: '🏢 <b>Ronda 2:</b> oficina y servicios · Marta, Jorge, Elena, Raúl, Ana y Pedro' }],
   id => id === 'r1' ? [intro('Turno de planta: cinco personas esperan su respuesta.'), ...['ana', 'luis', 'pedro', 'sofia', 'carla'].map(pasoPersona), final]
-                    : [intro('Oficina y servicios 24/7: cinco personas esperan su respuesta.'), ...['marta', 'jorge', 'raul', 'ana', 'pedro'].map(pasoPersona), final],
+                    : [intro('Oficina y servicios 24/7: seis personas esperan su respuesta.'), ...['marta', 'jorge', 'elena', 'raul', 'ana', 'pedro'].map(pasoPersona), final],
   'Basado en la LFT reformada (DOF 01/05/2026), la reforma constitucional (DOF 03/03/2026) y las Preguntas frecuentes de la STPS (25/03/2026). Personas y situaciones ficticias.');
 
 if (location.search.includes('qa')) window.__qa = { PERS, Q, tocar: W.tocar, estado: W.qa };
