@@ -107,9 +107,9 @@ const PASO_SEMANA = paso('Registro semanal (2027)', 'Toca la <b>computadora</b> 
 
 const PASO_NOCTURNO = paso('Turno nocturno', 'Toca la <b>computadora</b> otra vez: registro de Mario (turno nocturno).', 'pc', () =>
   elegir('Mario entra a las 22:00 y sale a las 06:00, cinco noches. ¿Qué detectas?', [
-    { t: 'Nada: 8 h es la jornada normal', fb: 'De 20:00 a 06:00 es jornada nocturna y su tope diario es de 7 h.' },
+    { t: 'Nada: 8 h es la jornada normal', critico: true, fb: 'De 20:00 a 06:00 es jornada nocturna y su tope diario es de 7 h.' },
     { t: 'Excede 1 h diaria el tope nocturno (7 h): son 5 h extra en 5 noches, y eso no es legal', ok: true, fb: 'Correcto: el extra cabe en máximo 4 días. Ajusta a 22:00–05:00; pagarlo no lo vuelve legal.' },
-    { t: 'Está bien porque el máximo semanal de 2027 es 46 h', fb: 'Se revisan las dos reglas: el tope DIARIO del turno también se debe respetar.' },
+    { t: 'Está bien porque el máximo semanal de 2027 es 46 h', critico: true, fb: 'Se revisan las dos reglas: el tope DIARIO del turno también se debe respetar.' },
   ], F.diario, () => W.siguiente(), tabla([['Lunes a viernes', '22:00', '06:00', '8 h nocturnas c/u'], ['TOTAL', '', '', '40 h']])), F.diario);
 
 const PASO_CONTRATO = paso('Contratos', 'Toca el <b>archivero de contratos</b>.', 'archivero', () =>
@@ -150,7 +150,7 @@ const PASO_MULTA = { titulo: 'Cierre de la auditoría', texto: 'Una última preg
 // Caso 2: hospital 24/7 (guardias)
 const PASO_GUARDIAS = paso('Guardias de 12 h (2027)', 'Toca la <b>computadora</b>: registro de Jorge, enfermero de guardias.', 'pc', () =>
   elegir('Jorge hace 4 guardias diurnas de 12 h por semana en 2027. ¿Es legal?', [
-    { t: 'Sí: 48 h y es sector salud', fb: 'Cada guardia son 8 h ordinarias + 4 extra: 16 h extra a la semana.' },
+    { t: 'Sí: 48 h y es sector salud', critico: true, fb: 'Cada guardia son 8 h ordinarias + 4 extra: 16 h extra a la semana.' },
     { t: 'No: son 16 h extra y el máximo es 13 (9 dobles + 4 triples)', ok: true, fb: 'Correcto: rediseña relevos (más personal o guardias de 8 h).' },
     { t: 'Sí, si se pagan todas al triple', critico: true, fb: 'Pagar no legaliza rebasar el máximo de tiempo extraordinario.' },
   ], F.ext, () => W.siguiente(), tabla([['Lun, Mié, Vie, Dom', '07:00', '19:00', '12 h c/u'], ['TOTAL', '', '', '48 h (32 ordinarias + 16 extra)']])), F.ext);

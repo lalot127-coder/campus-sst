@@ -50,9 +50,9 @@ const Q = {
     { t: 'No: en 2026 el máximo es 48 h; baja a 46 h el 1 de enero de 2027 y llega a 40 h en 2030', ok: true, fb: 'Correcto: 2026 es el periodo para ajustar procesos.' },
     { t: 'Solo si la empresa quiere', fb: 'Es obligatorio: está en la Constitución y en la LFT.' }] },
   luis: { nombre: 'Luis · nocturno', p: 'Trabajo de 22:00 a 06:00. ¿Está bien mi horario?', f: 'LFT arts. 60, 61 y 66', ops: [
-    { t: 'Sí, 8 horas es lo normal', fb: 'La jornada nocturna (20:00 a 06:00) tiene tope diario de 7 h.' },
+    { t: 'Sí, 8 horas es lo normal', critico: true, fb: 'La jornada nocturna (20:00 a 06:00) tiene tope diario de 7 h.' },
     { t: 'Excede 1 h diaria el tope nocturno de 7 h: esa hora es tiempo extra', ok: true, fb: 'Correcto, y solo cabe en máximo 4 días a la semana: con 5 noches no es legal, aunque se pague.' },
-    { t: 'Está bien porque el máximo semanal es mayor', fb: 'El tope DIARIO del turno también se revisa.' }] },
+    { t: 'Está bien porque el máximo semanal es mayor', critico: true, fb: 'El tope DIARIO del turno también se revisa.' }] },
   marta: { nombre: 'Marta · oficina', p: '¿Podemos pactar 4 días de 10 horas como jornada normal?', f: 'LFT arts. 58, 61 y 66', ops: [
     { t: 'Sí, si suma 40 h a la semana', fb: 'El art. 61 conserva 8 h diarias en jornada diurna.' },
     { t: 'No como jornada ordinaria: el tope diurno es 8 h; las 2 h diarias de más serían extra (lectura prudente)', ok: true, fb: 'Correcto: y el extra solo procede por circunstancias extraordinarias.' },
@@ -66,7 +66,7 @@ const Q = {
     { t: 'No: a menores de 18 años está prohibido el tiempo extraordinario', ok: true, fb: 'Correcto. Si se viola, se paga al 200% adicional y hay multa (art. 995).' },
     { t: 'Sí, máximo 4 horas', critico: true, fb: 'No hay excepción: prohibido para menores de 18.' }] },
   jorge: { nombre: 'Jorge · hospital', p: 'En 2027 haré 4 guardias de 12 h por semana. ¿Está permitido?', f: 'LFT arts. 61, 66 y 68; Transitorio Cuarto', ops: [
-    { t: 'Sí, en hospitales no hay límite', fb: 'La LFT aplica: 12 h = 8 ordinarias + 4 extra.' },
+    { t: 'Sí, en hospitales no hay límite', critico: true, fb: 'La LFT aplica: 12 h = 8 ordinarias + 4 extra.' },
     { t: 'No: son 16 h extra y el máximo es 13 (9 dobles + 4 triples)', ok: true, fb: 'Correcto: hay que rediseñar relevos.' },
     { t: 'Sí, si se pagan triples', critico: true, fb: 'Pagar no legaliza rebasar el máximo de tiempo extraordinario.' }] },
   carla: { nombre: 'Carla · línea 2', p: 'Como en el comedor de la planta y no me dejan salir. ¿Cuenta como jornada?', f: 'LFT arts. 63 y 64', ops: [
