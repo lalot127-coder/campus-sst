@@ -49,9 +49,9 @@ const Q = {
     { t: 'Sí, desde mayo de 2026', fb: 'En 2026 el máximo sigue siendo 48 h.' },
     { t: 'No: en 2026 el máximo es 48 h; baja a 46 h el 1 de enero de 2027 y llega a 40 h en 2030', ok: true, fb: 'Correcto: 2026 es el periodo para ajustar procesos.' },
     { t: 'Solo si la empresa quiere', fb: 'Es obligatorio: está en la Constitución y en la LFT.' }] },
-  luis: { nombre: 'Luis · nocturno', p: 'Trabajo de 22:00 a 06:00. ¿Está bien mi horario?', f: 'LFT arts. 60 y 61', ops: [
+  luis: { nombre: 'Luis · nocturno', p: 'Trabajo de 22:00 a 06:00. ¿Está bien mi horario?', f: 'LFT arts. 60, 61 y 66', ops: [
     { t: 'Sí, 8 horas es lo normal', fb: 'La jornada nocturna (20:00 a 06:00) tiene tope diario de 7 h.' },
-    { t: 'Excede 1 h diaria el tope nocturno de 7 h: esa hora es tiempo extra', ok: true, fb: 'Correcto: se ajusta el horario o se paga y registra como extra.' },
+    { t: 'Excede 1 h diaria el tope nocturno de 7 h: esa hora es tiempo extra', ok: true, fb: 'Correcto, y solo cabe en máximo 4 días a la semana: con 5 noches no es legal, aunque se pague.' },
     { t: 'Está bien porque el máximo semanal es mayor', fb: 'El tope DIARIO del turno también se revisa.' }] },
   marta: { nombre: 'Marta · oficina', p: '¿Podemos pactar 4 días de 10 horas como jornada normal?', f: 'LFT arts. 58, 61 y 66', ops: [
     { t: 'Sí, si suma 40 h a la semana', fb: 'El art. 61 conserva 8 h diarias en jornada diurna.' },

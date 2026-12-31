@@ -18,7 +18,7 @@ const F = {
   multa: 'LFT arts. 992 y 994 fr. IV Bis',
   cal: 'LFT art. 59 y Transitorio Segundo (DOF 01/05/2026)',
   ext: 'LFT arts. 66 y 68; Transitorio Cuarto',
-  diario: 'LFT arts. 60 y 61',
+  diario: 'LFT arts. 60, 61 y 66',
   contrato: 'LFT art. 25 fr. V',
   rit: 'LFT arts. 423 fr. I, 424 fr. II y 425',
   salario: 'LFT Transitorio Séptimo; CPEUM Transitorio Cuarto (DOF 03/03/2026)',
@@ -108,7 +108,7 @@ const PASO_SEMANA = paso('Registro semanal (2027)', 'Toca la <b>computadora</b> 
 const PASO_NOCTURNO = paso('Turno nocturno', 'Toca la <b>computadora</b> otra vez: registro de Mario (turno nocturno).', 'pc', () =>
   elegir('Mario entra a las 22:00 y sale a las 06:00, cinco noches. ¿Qué detectas?', [
     { t: 'Nada: 8 h es la jornada normal', fb: 'De 20:00 a 06:00 es jornada nocturna y su tope diario es de 7 h.' },
-    { t: 'Excede 1 h diaria el tope nocturno (7 h): son 5 h extra a la semana', ok: true, fb: 'Correcto: ajusta el horario (p. ej., 22:00–05:00) o paga y registra esa hora como extra.' },
+    { t: 'Excede 1 h diaria el tope nocturno (7 h): son 5 h extra en 5 noches, y eso no es legal', ok: true, fb: 'Correcto: el extra cabe en máximo 4 días. Ajusta a 22:00–05:00; pagarlo no lo vuelve legal.' },
     { t: 'Está bien porque el máximo semanal de 2027 es 46 h', fb: 'Se revisan las dos reglas: el tope DIARIO del turno también se debe respetar.' },
   ], F.diario, () => W.siguiente(), tabla([['Lunes a viernes', '22:00', '06:00', '8 h nocturnas c/u'], ['TOTAL', '', '', '40 h']])), F.diario);
 
@@ -136,7 +136,7 @@ const PASO_NOMINA = paso('Nómina', 'Toca el <b>folder de nómina 2027</b> (escr
 const PASO_PERSONA = paso('"Se queda porque quiere"', 'Son las 19:00. Toca a <b>Laura</b>: su salida es a las 17:00 y sigue cerrando pedidos.', 'persona', () =>
   elegir('Laura dice que se queda "porque quiere". ¿Qué haces?', [
     { t: 'Nada: es su tiempo personal', critico: true, fb: 'Si trabaja para la empresa, está a disposición del patrón: es jornada o tiempo extra.' },
-    { t: 'Se registra y se paga como tiempo extra (o se reorganiza su carga para que salga a su hora)', ok: true, fb: 'Correcto; y si es diario, no es "circunstancia extraordinaria": rediseña la carga.' },
+    { t: 'Se registra y se paga como tiempo extra (o se reorganiza su carga para que salga a su hora)', ok: true, fb: 'Correcto. Si es diario no es legal, aunque se pague: el extra cabe en máximo 4 días. Rediseña su carga.' },
     { t: 'Se borra del registro para no rebasar el tope', critico: true, fb: 'Jornada real ≠ registrada: sin registros fieles se presume cierto lo que afirme el trabajador.' },
   ], F.jornada + '; ' + F.prueba, () => W.siguiente()), F.jornada);
 
